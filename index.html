@@ -1,3220 +1,608 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>متجر كتب محمد حلاق</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Cairo', sans-serif;
-        }
-        
-        :root {
-            --primary-color: #2c3e50;
-            --secondary-color: #e74c3c;
-            --accent-color: #3498db;
-            --light-color: #f8f9fa;
-            --dark-color: #2c3e50;
-            --gray-color: #7f8c8d;
-            --success-color: #27ae60;
-            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            --border-radius: 8px;
-        }
-        
-        body {
-            background-color: #f5f7fa;
-            color: var(--dark-color);
-            line-height: 1.6;
-            overflow-x: hidden;
-        }
-        
-        .container {
-            width: 100%;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 15px;
-        }
-        
-        /* Header & Navigation */
-        header {
-            background-color: var(--primary-color);
-            color: white;
-            padding: 15px 0;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            box-shadow: var(--shadow);
-        }
-        
-        .header-content {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        .logo {
-            display: flex;
-            align-items: center;
-        }
-        
-        .logo h1 {
-            font-size: 24px;
-            margin-right: 10px;
-        }
-        
-        .logo i {
-            color: var(--accent-color);
-            font-size: 28px;
-        }
-        
-        .nav-links {
-            display: flex;
-            list-style: none;
-        }
-        
-        .nav-links li {
-            margin-left: 20px;
-        }
-        
-        .nav-links a {
-            color: white;
-            text-decoration: none;
-            font-weight: 500;
-            font-size: 16px;
-            transition: color 0.3s;
-            padding: 5px 10px;
-            border-radius: var(--border-radius);
-        }
-        
-        .nav-links a:hover {
-            color: var(--accent-color);
-            background-color: rgba(255, 255, 255, 0.1);
-        }
-        
-        .nav-links a.active {
-            color: var(--accent-color);
-            background-color: rgba(255, 255, 255, 0.1);
-        }
-        
-        .mobile-menu-btn {
-            display: none;
-            background: none;
-            border: none;
-            color: white;
-            font-size: 24px;
-            cursor: pointer;
-            z-index: 1001;
-        }
-        
-        .cart-icon {
-            position: relative;
-        }
-        
-        .cart-count {
-            position: absolute;
-            top: -8px;
-            right: -8px;
-            background-color: var(--secondary-color);
-            color: white;
-            border-radius: 50%;
-            width: 20px;
-            height: 20px;
-            font-size: 12px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        
-        /* User Profile in Header */
-        .user-profile {
-            display: flex;
-            align-items: center;
-            margin-right: 20px;
-        }
-        
-        .user-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            overflow: hidden;
-            margin-left: 10px;
-            border: 2px solid var(--accent-color);
-            cursor: pointer;
-        }
-        
-        .user-avatar img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        
-        .user-menu {
-            position: relative;
-        }
-        
-        .dropdown-menu {
-            position: absolute;
-            top: 50px;
-            left: 0;
-            background: white;
-            min-width: 200px;
-            border-radius: var(--border-radius);
-            box-shadow: var(--shadow);
-            padding: 10px 0;
-            display: none;
-            z-index: 1000;
-        }
-        
-        .dropdown-menu.active {
-            display: block;
-        }
-        
-        .dropdown-menu a {
-            display: block;
-            padding: 10px 20px;
-            color: var(--dark-color);
-            text-decoration: none;
-            transition: background 0.3s;
-        }
-        
-        .dropdown-menu a:hover {
-            background: var(--light-color);
-        }
-        
-        /* Hero Section */
-        .hero {
-            background: linear-gradient(rgba(44, 62, 80, 0.9), rgba(44, 62, 80, 0.9)), url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
-            background-size: cover;
-            background-position: center;
-            color: white;
-            padding: 100px 0;
-            text-align: center;
-        }
-        
-        .hero h2 {
-            font-size: 42px;
-            margin-bottom: 20px;
-        }
-        
-        .hero p {
-            font-size: 18px;
-            max-width: 800px;
-            margin: 0 auto 30px;
-        }
-        
-        .btn {
-            display: inline-block;
-            background-color: var(--accent-color);
-            color: white;
-            padding: 12px 30px;
-            border-radius: var(--border-radius);
-            text-decoration: none;
-            font-weight: 600;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        
-        .btn:hover {
-            background-color: #2980b9;
-            transform: translateY(-3px);
-            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
-        }
-        
-        /* Books Categories */
-        .section-title {
-            text-align: center;
-            margin: 60px 0 30px;
-            font-size: 32px;
-            color: var(--primary-color);
-            position: relative;
-        }
-        
-        .section-title::after {
-            content: '';
-            position: absolute;
-            width: 100px;
-            height: 3px;
-            background-color: var(--accent-color);
-            bottom: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-        }
-        
-        .categories {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 15px;
-            margin-bottom: 50px;
-        }
-        
-        .category {
-            background-color: white;
-            border-radius: var(--border-radius);
-            padding: 15px 20px;
-            box-shadow: var(--shadow);
-            cursor: pointer;
-            transition: all 0.3s;
-            text-align: center;
-            min-width: 130px;
-            flex: 1;
-            max-width: 200px;
-        }
-        
-        .category:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
-        }
-        
-        .category i {
-            font-size: 30px;
-            color: var(--accent-color);
-            margin-bottom: 10px;
-        }
-        
-        .category.active {
-            background-color: var(--primary-color);
-            color: white;
-        }
-        
-        .category.active i {
-            color: white;
-        }
-        
-        /* Books Grid */
-        .books-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 25px;
-            margin-bottom: 60px;
-        }
-        
-        .book-card {
-            background-color: white;
-            border-radius: var(--border-radius);
-            overflow: hidden;
-            box-shadow: var(--shadow);
-            transition: all 0.3s;
-        }
-        
-        .book-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.15);
-        }
-        
-        .book-image {
-            height: 250px;
-            overflow: hidden;
-            position: relative;
-        }
-        
-        .book-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.5s;
-        }
-        
-        .book-card:hover .book-image img {
-            transform: scale(1.05);
-        }
-        
-        .book-badge {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            background-color: var(--secondary-color);
-            color: white;
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: bold;
-            z-index: 2;
-        }
-        
-        .book-slider {
-            display: flex;
-            transition: transform 0.5s;
-            height: 100%;
-        }
-        
-        .slider-btn {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            background: rgba(0, 0, 0, 0.5);
-            color: white;
-            border: none;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            transition: background 0.3s;
-            z-index: 2;
-        }
-        
-        .slider-btn:hover {
-            background: rgba(0, 0, 0, 0.8);
-        }
-        
-        .slider-prev {
-            right: 15px;
-        }
-        
-        .slider-next {
-            left: 15px;
-        }
-        
-        .slider-controls {
-            position: absolute;
-            bottom: 10px;
-            left: 0;
-            right: 0;
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-        }
-        
-        .slider-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background-color: rgba(255, 255, 255, 0.5);
-            cursor: pointer;
-        }
-        
-        .slider-dot.active {
-            background-color: white;
-        }
-        
-        .book-info {
-            padding: 20px;
-        }
-        
-        .book-title {
-            font-size: 20px;
-            margin-bottom: 10px;
-            color: var(--primary-color);
-        }
-        
-        .book-author {
-            color: var(--gray-color);
-            margin-bottom: 10px;
-        }
-        
-        .book-description {
-            font-size: 14px;
-            margin-bottom: 15px;
-            color: #555;
-            height: 60px;
-            overflow: hidden;
-        }
-        
-        .book-meta {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 15px;
-            font-size: 14px;
-        }
-        
-        .book-price {
-            font-size: 24px;
-            font-weight: bold;
-            color: var(--primary-color);
-        }
-        
-        .book-old-price {
-            text-decoration: line-through;
-            color: var(--gray-color);
-            font-size: 16px;
-            margin-left: 10px;
-        }
-        
-        .book-discount {
-            color: var(--success-color);
-            font-weight: bold;
-            background-color: rgba(39, 174, 96, 0.1);
-            padding: 3px 8px;
-            border-radius: 4px;
-        }
-        
-        .book-actions {
-            display: flex;
-            justify-content: space-between;
-        }
-        
-        .availability {
-            font-size: 14px;
-            display: flex;
-            align-items: center;
-        }
-        
-        .available {
-            color: var(--success-color);
-        }
-        
-        .unavailable {
-            color: var(--secondary-color);
-        }
-        
-        /* Admin Controls */
-        .admin-controls {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            z-index: 999;
-        }
-        
-        .admin-btn {
-            background: var(--primary-color);
-            color: white;
-            border: none;
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            cursor: pointer;
-            box-shadow: var(--shadow);
-            font-size: 20px;
-            transition: all 0.3s;
-        }
-        
-        .admin-btn:hover {
-            transform: scale(1.1);
-            background: var(--accent-color);
-        }
-        
-        .admin-panel {
-            position: fixed;
-            top: 0;
-            left: -400px;
-            width: 400px;
-            height: 100vh;
-            background: white;
-            box-shadow: var(--shadow);
-            padding: 20px;
-            overflow-y: auto;
-            transition: left 0.3s;
-            z-index: 1001;
-        }
-        
-        .admin-panel.active {
-            left: 0;
-        }
-        
-        .admin-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            display: none;
-            z-index: 1000;
-        }
-        
-        .admin-overlay.active {
-            display: block;
-        }
-        
-        /* About Section */
-        .about-section {
-            background-color: white;
-            padding: 80px 0;
-            margin: 60px 0;
-        }
-        
-        .about-content {
-            display: flex;
-            align-items: center;
-            gap: 50px;
-        }
-        
-        .about-text {
-            flex: 1;
-        }
-        
-        .about-text h2 {
-            font-size: 32px;
-            margin-bottom: 20px;
-            color: var(--primary-color);
-        }
-        
-        .about-text p {
-            margin-bottom: 20px;
-            color: #555;
-        }
-        
-        .about-image {
-            flex: 1;
-            border-radius: var(--border-radius);
-            overflow: hidden;
-            box-shadow: var(--shadow);
-        }
-        
-        .about-image img {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
-        
-        /* Contact Section */
-        .contact-section {
-            padding: 80px 0;
-            background-color: var(--light-color);
-        }
-        
-        .contact-container {
-            display: flex;
-            gap: 50px;
-        }
-        
-        .contact-info {
-            flex: 1;
-        }
-        
-        .contact-form {
-            flex: 1;
-            background-color: white;
-            padding: 30px;
-            border-radius: var(--border-radius);
-            box-shadow: var(--shadow);
-        }
-        
-        .contact-item {
-            display: flex;
-            align-items: center;
-            margin-bottom: 25px;
-        }
-        
-        .contact-item i {
-            background-color: var(--accent-color);
-            color: white;
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 20px;
-            margin-left: 15px;
-        }
-        
-        .form-group {
-            margin-bottom: 20px;
-        }
-        
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 500;
-        }
-        
-        .form-group input,
-        .form-group textarea,
-        .form-group select {
-            width: 100%;
-            padding: 12px 15px;
-            border: 1px solid #ddd;
-            border-radius: var(--border-radius);
-            font-size: 16px;
-        }
-        
-        .form-group textarea {
-            height: 150px;
-            resize: vertical;
-        }
-        
-        .whatsapp-btn {
-            background-color: #25D366;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-        
-        .whatsapp-btn:hover {
-            background-color: #128C7E;
-        }
-        
-        /* Cart Section */
-        .cart-section {
-            padding: 80px 0;
-            min-height: 500px;
-        }
-        
-        .cart-container {
-            display: flex;
-            gap: 40px;
-        }
-        
-        .cart-items {
-            flex: 2;
-        }
-        
-        .cart-summary {
-            flex: 1;
-            background-color: white;
-            padding: 25px;
-            border-radius: var(--border-radius);
-            box-shadow: var(--shadow);
-            height: fit-content;
-            position: sticky;
-            top: 100px;
-        }
-        
-        .cart-item {
-            display: flex;
-            background-color: white;
-            padding: 20px;
-            border-radius: var(--border-radius);
-            box-shadow: var(--shadow);
-            margin-bottom: 20px;
-        }
-        
-        .cart-item-image {
-            width: 120px;
-            height: 150px;
-            overflow: hidden;
-            border-radius: var(--border-radius);
-            margin-left: 20px;
-        }
-        
-        .cart-item-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        
-        .cart-item-details {
-            flex: 1;
-        }
-        
-        .cart-item-title {
-            font-size: 20px;
-            margin-bottom: 10px;
-        }
-        
-        .cart-item-price {
-            font-size: 22px;
-            font-weight: bold;
-            color: var(--primary-color);
-            margin-bottom: 15px;
-        }
-        
-        .cart-item-quantity {
-            display: flex;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-        
-        .quantity-btn {
-            width: 30px;
-            height: 30px;
-            background-color: var(--light-color);
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        
-        .quantity-input {
-            width: 50px;
-            text-align: center;
-            margin: 0 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            padding: 5px;
-        }
-        
-        .remove-item {
-            color: var(--secondary-color);
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-size: 14px;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-        
-        .cart-summary h3 {
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid #eee;
-        }
-        
-        .summary-item {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 15px;
-        }
-        
-        .summary-total {
-            font-size: 22px;
-            font-weight: bold;
-            color: var(--primary-color);
-            padding-top: 15px;
-            border-top: 1px solid #eee;
-        }
-        
-        /* Login Section */
-        .login-section {
-            padding: 80px 0;
-            min-height: 600px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        
-        .login-container {
-            background-color: white;
-            padding: 40px;
-            border-radius: var(--border-radius);
-            box-shadow: var(--shadow);
-            width: 100%;
-            max-width: 500px;
-        }
-        
-        .login-form h2 {
-            text-align: center;
-            margin-bottom: 30px;
-            color: var(--primary-color);
-        }
-        
-        .profile-preview {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            overflow: hidden;
-            margin: 0 auto 20px;
-            border: 5px solid var(--light-color);
-            cursor: pointer;
-        }
-        
-        .profile-preview img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        
-        /* Reviews Section */
-        .reviews-section {
-            padding: 80px 0;
-            background-color: white;
-        }
-        
-        .reviews-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 30px;
-            margin-top: 40px;
-        }
-        
-        .review-card {
-            background-color: var(--light-color);
-            padding: 25px;
-            border-radius: var(--border-radius);
-            box-shadow: var(--shadow);
-        }
-        
-        .review-header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 15px;
-        }
-        
-        .reviewer-img {
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            overflow: hidden;
-            margin-left: 15px;
-        }
-        
-        .reviewer-img img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        
-        .review-stars {
-            color: #f1c40f;
-            margin-bottom: 10px;
-        }
-        
-        /* Footer */
-        footer {
-            background-color: var(--primary-color);
-            color: white;
-            padding: 60px 0 20px;
-            margin-top: 60px;
-        }
-        
-        .footer-content {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            margin-bottom: 40px;
-        }
-        
-        .footer-column {
-            flex: 1;
-            min-width: 250px;
-            margin-bottom: 30px;
-        }
-        
-        .footer-column h3 {
-            font-size: 20px;
-            margin-bottom: 20px;
-            color: var(--accent-color);
-        }
-        
-        .social-links {
-            display: flex;
-            gap: 15px;
-            margin-top: 20px;
-        }
-        
-        .social-links a {
-            color: white;
-            background-color: rgba(255, 255, 255, 0.1);
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            text-decoration: none;
-            transition: all 0.3s;
-        }
-        
-        .social-links a:hover {
-            background-color: var(--accent-color);
-            transform: translateY(-3px);
-        }
-        
-        .footer-bottom {
-            text-align: center;
-            padding-top: 20px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        
-        /* Map */
-        .map-container {
-            height: 300px;
-            margin: 40px 0;
-            border-radius: var(--border-radius);
-            overflow: hidden;
-            box-shadow: var(--shadow);
-        }
-        
-        /* Page Sections */
-        .page-section {
-            display: none;
-            opacity: 0;
-            transition: opacity 0.5s;
-        }
-        
-        .page-section.active {
-            display: block;
-            opacity: 1;
-        }
-        
-        /* Visitor Counter */
-        .visitor-counter {
-            background-color: var(--primary-color);
-            color: white;
-            padding: 10px 20px;
-            border-radius: var(--border-radius);
-            font-size: 14px;
-            margin-top: 20px;
-            text-align: center;
-        }
-        
-        /* Book Pagination */
-        .pagination {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin: 40px 0;
-        }
-        
-        .pagination-btn {
-            padding: 8px 15px;
-            border: 1px solid #ddd;
-            background: white;
-            border-radius: var(--border-radius);
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        
-        .pagination-btn.active {
-            background: var(--accent-color);
-            color: white;
-            border-color: var(--accent-color);
-        }
-        
-        .pagination-btn:hover:not(.active) {
-            background: var(--light-color);
-        }
-        
-        /* Book Search */
-        .book-search {
-            margin: 30px 0;
-            position: relative;
-        }
-        
-        .search-input {
-            width: 100%;
-            padding: 15px 20px;
-            border: 2px solid #ddd;
-            border-radius: var(--border-radius);
-            font-size: 16px;
-            padding-right: 50px;
-        }
-        
-        .search-btn {
-            position: absolute;
-            left: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: none;
-            border: none;
-            color: var(--gray-color);
-            font-size: 18px;
-            cursor: pointer;
-        }
-        
-        /* Manage Availability */
-        .availability-toggle {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 10px;
-        }
-        
-        .toggle-switch {
-            position: relative;
-            display: inline-block;
-            width: 50px;
-            height: 24px;
-        }
-        
-        .toggle-switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-        
-        .toggle-slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: #ccc;
-            transition: .4s;
-            border-radius: 24px;
-        }
-        
-        .toggle-slider:before {
-            position: absolute;
-            content: "";
-            height: 16px;
-            width: 16px;
-            left: 4px;
-            bottom: 4px;
-            background-color: white;
-            transition: .4s;
-            border-radius: 50%;
-        }
-        
-        input:checked + .toggle-slider {
-            background-color: var(--success-color);
-        }
-        
-        input:checked + .toggle-slider:before {
-            transform: translateX(26px);
-        }
-        
-        /* Mobile Navigation Menu */
-.mobile-nav-links {
-    position: fixed;
-    top: 70px;
-    right: -100%;
-    flex-direction: column;
-    background-color: var(--primary-color);
-    width: 100%;
-    text-align: center;
-    padding: 20px 0;
-    transition: right 0.3s ease-in-out;
-    box-shadow: var(--shadow);
-    z-index: 999;
-    list-style: none;
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بين السطور — كل سطر حكاية</title>
+<meta name="description" content="بين السطور: كتب عربية مختارة بعناية مع توصيل لكل لبنان. اطلب كتابك عبر واتساب.">
+<meta name="theme-color" content="#F2E9DC">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238C3B2E'/%3E%3Cpath d='M14 24h36M14 34h36M14 44h22' stroke='%23F2E9DC' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1F1A17; --paper:#F2E9DC; --paper-2:#FAF6EF; --bur:#8C3B2E;
+  --muted:#5A4D44; --line:rgba(31,26,23,.16); --r:14px;
+  --serif:'Amiri','FreeSerif',serif; --sans:'Cairo',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.7;overflow-x:hidden}
+img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--bur);outline-offset:2px}
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.logo{display:inline-flex;flex-direction:column;align-items:stretch;color:var(--ink);text-decoration:none;--fs:26px;--lw:2px}
+.logo .l1{display:block;height:var(--lw);background:currentColor}
+.logo .w{display:block;font-family:var(--serif);font-weight:700;font-size:var(--fs);line-height:1.3;text-align:center;padding:0 calc(var(--fs)*.4)}
+.logo .l2{display:flex;align-items:center;height:calc(var(--lw)*2)}
+.logo .l2 i{display:block;width:calc(var(--fs)*.9);height:calc(var(--lw)*2);background:var(--bur)}
+.logo .l2 b{display:block;flex:1;height:var(--lw);background:currentColor}
+.logo--xl{--fs:clamp(56px,13vw,110px);--lw:3px}
+.logo--light{color:var(--paper)}
+.logo--light .l2 i{background:var(--paper)}
+
+.site-header{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;min-height:72px}
+.nav{display:flex;gap:4px;margin-inline-start:auto}
+.nav a{padding:8px 14px;border-radius:10px;text-decoration:none;font-weight:600}
+.nav a:hover{background:rgba(140,59,46,.1)}
+.actions{display:flex;gap:8px}
+.icon-btn{position:relative;width:46px;height:46px;border:1px solid var(--line);background:var(--paper-2);border-radius:12px;display:grid;place-items:center;cursor:pointer}
+.icon-btn:hover{border-color:var(--bur)}
+.icon-btn svg,.btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.count{position:absolute;top:-7px;inset-inline-end:-7px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--bur);color:var(--paper-2);font-size:12px;font-weight:700;display:grid;place-items:center}
+.menu-btn{display:none}
+@media (max-width:760px){
+  .menu-btn{display:grid}
+  .nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:var(--paper);padding:8px 18px 16px;border-bottom:1px solid var(--line)}
+  .nav.open{display:flex}
+  .bar{justify-content:space-between}
+  .actions{margin-inline-start:auto}
 }
 
-.mobile-nav-links.active {
-    right: 0;
-}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 22px;border-radius:12px;border:2px solid var(--bur);background:var(--bur);color:var(--paper-2);font-weight:700;text-decoration:none;cursor:pointer;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-2px);background:#74301f;border-color:#74301f}
+.btn--ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn--ghost:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
 
-.mobile-nav-links li {
-    margin: 15px 0;
-}
-/* إصلاح الروابط في القائمة المتنقلة */
-.mobile-nav-links a {
-    color: white !important; /* لجعل النص أبيض */
-    text-decoration: none !important; /* لإزالة الخط التحتي */
-    display: block;
-    padding: 12px 20px;
-    font-size: 18px;
-    font-weight: 500;
-    transition: all 0.3s;
-}
+.hero{padding:70px 0 56px;text-align:center;background:repeating-linear-gradient(to bottom,transparent 0 47px,rgba(31,26,23,.06) 47px 48px)}
+.hero .tag{font-family:var(--serif);font-size:clamp(24px,5vw,36px);color:var(--bur);margin-top:14px}
+.hero p.sub{max-width:560px;margin:14px auto 26px;color:var(--muted);font-size:18px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.strip{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px;margin-top:34px;font-weight:600;color:var(--muted)}
+.strip span::before{content:"";display:inline-block;width:18px;height:4px;background:var(--bur);margin-inline-end:10px;vertical-align:middle}
 
-.mobile-nav-links a:hover {
-    background-color: rgba(255, 255, 255, 0.1);
-    color: var(--accent-color) !important;
-}
+section{padding:60px 0}
+.sec-title{display:flex;align-items:center;gap:18px;margin-bottom:30px}
+.sec-title h2{font-family:var(--serif);font-size:clamp(30px,6vw,42px);line-height:1.2;white-space:nowrap}
+.sec-title .ln{flex:1;height:2px;background:var(--ink);opacity:.8}
+.sec-title .ln:last-child{background:linear-gradient(to left,var(--bur) 0 40px,var(--ink) 40px)}
 
-.mobile-nav-links a.active {
-    color: var(--accent-color) !important;
-    background-color: rgba(255, 255, 255, 0.1);
-}
+.toolbar{display:flex;flex-direction:column;gap:14px;margin-bottom:22px}
+.search{position:relative}
+.search input{width:100%;min-height:50px;padding:10px 46px 10px 16px;border:1.5px solid var(--ink);border-radius:12px;background:var(--paper-2);font-size:16px}
+.search svg{position:absolute;right:14px;top:14px;width:22px;height:22px;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;pointer-events:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.chip{flex:none;min-height:42px;padding:6px 18px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
+.chip:hover{background:rgba(31,26,23,.08)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.status{color:var(--muted);margin:4px 0 16px;font-size:15px}
 
-/* إصلاح خاص لعداد السلة في القائمة المتنقلة */
-.mobile-nav-links .cart-count {
-    position: relative;
-    top: auto;
-    right: auto;
-    display: inline-block;
-    margin-right: 8px;
-}
-        
-        /* Responsive Design */
-        @media (max-width: 992px) {
-            .about-content,
-            .contact-container,
-            .cart-container {
-                flex-direction: column;
-            }
-            
-            .about-image {
-                order: -1;
-            }
-            
-            .hero h2 {
-                font-size: 32px;
-            }
-            
-            .admin-panel {
-                width: 300px;
-                left: -300px;
-            }
-            
-            .categories {
-                gap: 10px;
-            }
-            
-            .category {
-                min-width: 120px;
-                padding: 12px 15px;
-            }
-            
-            .category i {
-                font-size: 26px;
-            }
-        }
-        
-        @media (max-width: 768px) {
-            .nav-links {
-                display: none;
-            }
-            
-            .mobile-menu-btn {
-                display: block;
-            }
-            
-            .hero {
-                padding: 70px 0;
-            }
-            
-            .hero h2 {
-                font-size: 28px;
-            }
-            
-            .section-title {
-                font-size: 28px;
-            }
-            
-            .user-profile span {
-                display: none;
-            }
-            
-            .categories {
-                justify-content: flex-start;
-                overflow-x: auto;
-                padding-bottom: 10px;
-                margin-bottom: 30px;
-            }
-            
-            .category {
-                flex: 0 0 auto;
-            }
-            
-            .books-grid {
-                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-                gap: 20px;
-            }
-        }
-        
-        @media (max-width: 576px) {
-            .book-card {
-                margin: 0 auto;
-                max-width: 300px;
-            }
-            
-            .cart-item {
-                flex-direction: column;
-            }
-            
-            .cart-item-image {
-                width: 100%;
-                height: 200px;
-                margin-left: 0;
-                margin-bottom: 15px;
-            }
-            
-            .login-container {
-                padding: 30px 20px;
-            }
-            
-            .admin-panel {
-                width: 100%;
-                left: -100%;
-            }
-            
-            .hero h2 {
-                font-size: 24px;
-            }
-            
-            .hero p {
-                font-size: 16px;
-            }
-            
-            .section-title {
-                font-size: 24px;
-            }
-            
-            .book-search {
-                margin: 20px 0;
-            }
-            
-            .search-input {
-                padding: 12px 15px;
-                font-size: 14px;
-            }
-        }
-        
-        @media (max-width: 400px) {
-            .books-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .book-card {
-                max-width: 100%;
-            }
-            
-            .category {
-                min-width: 100px;
-                padding: 10px;
-            }
-            
-            .category h3 {
-                font-size: 14px;
-            }
-        }
-    </style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+.card{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 28px rgba(31,26,23,.1)}
+.media{position:relative;aspect-ratio:4/5;background:var(--paper);border-bottom:1px solid var(--line)}
+.slides{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.slides img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:rgba(31,26,23,.72);color:var(--paper);cursor:pointer;font-size:22px;line-height:1}
+.arrow.prev{right:8px}.arrow.next{left:8px}
+.badge{position:absolute;top:12px;inset-inline-start:12px;background:var(--bur);color:var(--paper-2);padding:2px 12px;border-radius:999px;font-size:13px;font-weight:700}
+.cover{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;padding:26px 22px;position:relative}
+.cover::before,.cover::after{content:"";position:absolute;left:22px;right:22px;height:2px;background:currentColor;opacity:.8}
+.cover::before{top:22px}.cover::after{bottom:22px}
+.cover .ct{font-family:var(--serif);font-weight:700;font-size:28px;line-height:1.3}
+.cover .ca{font-size:15px;opacity:.85}
+.c0{background:var(--ink);color:var(--paper)}
+.c1{background:var(--bur);color:var(--paper)}
+.c2{background:var(--paper);color:var(--ink)}
+.info{padding:16px 16px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.info h3{font-family:var(--serif);font-size:23px;line-height:1.3}
+.author{color:var(--bur);font-weight:600;font-size:15px}
+.desc{color:var(--muted);font-size:14.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:4.5em}
+.price-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:6px}
+.price{font-family:var(--serif);font-weight:700;font-size:26px}
+.old{color:var(--muted);text-decoration:line-through}
+.off{color:var(--bur);font-weight:700;font-size:14px}
+.ask{color:var(--muted);font-weight:600}
+.actions-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:12px}
+.avail{font-size:14px;font-weight:600}
+.avail.out{color:var(--muted)}
+.more{display:flex;justify-content:center;margin-top:28px}
+.empty{grid-column:1/-1;text-align:center;padding:50px 0;color:var(--muted);font-size:18px}
+
+.about{display:grid;grid-template-columns:1.3fr 1fr;gap:34px;align-items:center}
+.about p{margin-bottom:14px;font-size:18px;color:var(--muted)}
+.quote{background:var(--ink);color:var(--paper);border-radius:var(--r);padding:44px 28px;text-align:center}
+.quote .logo{--fs:46px;--lw:2px}
+.quote .tag{font-family:var(--serif);font-size:26px;margin-top:14px;color:var(--paper)}
+.reviews{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.review{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.review header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--bur);color:var(--paper-2);display:grid;place-items:center;font-weight:700;flex:none}
+.stars{color:var(--bur);font-size:15px}
+.contact{display:grid;grid-template-columns:1fr 1.1fr;gap:30px}
+.info-list{display:flex;flex-direction:column;gap:18px;list-style:none}
+.info-list li{display:flex;flex-direction:column;border-inline-start:4px solid var(--bur);padding-inline-start:14px}
+.info-list b{font-family:var(--serif);font-size:20px}
+.info-list span,.info-list a{color:var(--muted);text-decoration:none}
+.form{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-weight:600;font-size:15px}
+.field input,.field select,.field textarea{width:100%;min-height:46px;padding:9px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--bur);outline:none}
+.field textarea{min-height:110px;resize:vertical}
+@media (max-width:820px){.about,.contact{grid-template-columns:1fr}}
+
+footer{background:var(--ink);color:var(--paper);padding:48px 0 22px;margin-top:20px}
+.foot{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:30px;margin-bottom:28px}
+.foot h3{font-family:var(--serif);font-size:22px;margin-bottom:10px}
+.foot p,.foot a{color:rgba(242,233,220,.82);text-decoration:none}
+.foot ul{list-style:none;display:flex;flex-direction:column;gap:6px}
+.foot a:hover{color:#fff;text-decoration:underline}
+.social{display:flex;gap:10px;margin-top:14px}
+.social a{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(242,233,220,.4);border-radius:10px;padding:6px 14px;min-height:42px}
+.social svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.copy{border-top:1px solid rgba(242,233,220,.2);padding-top:18px;text-align:center;color:rgba(242,233,220,.7);font-size:14px}
+@media (max-width:820px){.foot{grid-template-columns:1fr}}
+
+.overlay{position:fixed;inset:0;background:rgba(31,26,23,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:90}
+.overlay.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(440px,100%);background:var(--paper);z-index:100;overflow-y:auto;display:flex;flex-direction:column;transform:translateX(-105%);transition:transform .3s;box-shadow:12px 0 30px rgba(0,0,0,.2)}
+.drawer.on{transform:none}
+.drawer header{position:sticky;top:0;background:var(--paper);z-index:2;display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.drawer h2{font-family:var(--serif);font-size:28px}
+.items{flex:none;min-height:120px;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+.empty-cart{text-align:center;color:var(--muted);padding:40px 10px}
+.line{display:grid;grid-template-columns:56px 1fr;gap:12px;background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.thumb{width:56px;height:70px;border-radius:8px;overflow:hidden;background:var(--paper);border:1px solid var(--line)}
+.thumb img{width:100%;height:100%;object-fit:contain}
+.thumb.c0{background:var(--ink)}.thumb.c1{background:var(--bur)}.thumb.c2{background:var(--paper)}
+.line h4{font-family:var(--serif);font-size:18px;line-height:1.3}
+.line .u{color:var(--muted);font-size:14px}
+.qty{display:flex;align-items:center;gap:8px;margin-top:6px}
+.qty button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:18px}
+.qty output{min-width:24px;text-align:center;font-weight:700}
+.qty .rm{margin-inline-start:auto;width:auto;padding:0 10px;font-size:14px;color:var(--bur);border-color:transparent;background:transparent}
+.checkout{border-top:1px solid var(--line);padding:14px 18px 0;display:flex;flex-direction:column;gap:10px;background:var(--paper-2);flex:1}
+.checkout>.btn{position:sticky;bottom:0;margin:6px -18px 0;border-radius:0;min-height:54px}
+.sum{display:flex;justify-content:space-between;color:var(--muted)}
+.sum.total{color:var(--ink);font-weight:700;font-size:20px;border-top:1px solid var(--line);padding-top:8px}
+.note{font-size:13px;color:var(--muted)}
+.toast{position:fixed;top:84px;left:50%;max-width:calc(100% - 32px);text-align:center;transform:translate(-50%,-20px);background:var(--ink);color:var(--paper);padding:10px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:all .25s;z-index:200;font-weight:600}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+#books{padding-top:30px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
-    <!-- Header & Navigation -->
-    <header>
-        <div class="container header-content">
-            <div class="logo">
-                <i class="fas fa-book"></i>
-                <h1>متجر كتب محمد حلاق</h1>
-            </div>
-            
-            <button class="mobile-menu-btn" id="mobileMenuBtn">
-                <i class="fas fa-bars"></i>
-            </button>
-            
-            <div class="user-profile user-menu" id="userProfileContainer" style="display: none;">
-                <div class="user-avatar" id="headerUserAvatar">
-                    <img src="https://randomuser.me/api/portraits/men/75.jpg" alt="صورة المستخدم">
-                </div>
-                <span id="userNameHeader"></span>
-                <div class="dropdown-menu" id="userDropdown">
-                    <a href="#login" class="nav-link" data-section="login">الملف الشخصي</a>
-                    <a href="#" id="userLogout">تسجيل الخروج</a>
-                </div>
-            </div>
-            
-            <ul class="nav-links" id="desktopNavLinks">
-                <li><a href="#home" class="nav-link active" data-section="home">الرئيسية</a></li>
-                <li><a href="#books" class="nav-link" data-section="books">الكتب</a></li>
-                <li><a href="#cart" class="nav-link" data-section="cart">السلة <span class="cart-count">0</span></a></li>
-                <li><a href="#about" class="nav-link" data-section="about">من نحن</a></li>
-                <li><a href="#contact" class="nav-link" data-section="contact">اتصل بنا</a></li>
-                <li><a href="#reviews" class="nav-link" data-section="reviews">التقييمات</a></li>
-                <li id="loginNavItem"><a href="#login" class="nav-link" data-section="login">تسجيل الدخول</a></li>
-            </ul>
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="logo" href="#home" aria-label="بين السطور — الرئيسية"><span class="l1"></span><span class="w">بين السطور</span><span class="l2"><i></i><b></b></span></a>
+    <nav class="nav" id="nav" aria-label="القائمة الرئيسية">
+      <a href="#home">الرئيسية</a>
+      <a href="#books">الكتب</a>
+      <a href="#about">من نحن</a>
+      <a href="#reviews">آراء القرّاء</a>
+      <a href="#contact">تواصل معنا</a>
+    </nav>
+    <div class="actions">
+      <button class="icon-btn" id="cartBtn" aria-label="فتح سلة الطلب">
+        <svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 016 0"/></svg>
+        <span class="count" id="cartCount">0</span>
+      </button>
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="القائمة" aria-expanded="false" aria-controls="nav">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="home" style="padding-top:70px">
+    <div class="wrap">
+      <h1 class="logo logo--xl"><span class="l1"></span><span class="w">بين السطور</span><span class="l2"><i></i><b></b></span></h1>
+      <p class="tag">كل سطر حكاية</p>
+      <p class="sub">كتب عربية مختارة بعناية، تصلك إلى بابك في كل لبنان.</p>
+      <div class="cta">
+        <a class="btn" href="#books">تصفّح الكتب</a>
+        <a class="btn btn--ghost" href="https://wa.me/96181400899" target="_blank" rel="noopener">اطلب عبر واتساب</a>
+      </div>
+      <div class="strip"><span>توصيل لكل لبنان</span><span>الطلب عبر واتساب</span></div>
+    </div>
+  </section>
+
+  <section id="books">
+    <div class="wrap">
+      <div class="sec-title"><span class="ln"></span><h2>الكتب</h2><span class="ln"></span></div>
+      <div class="toolbar">
+        <div class="search">
+          <label class="sr" for="q">ابحث عن كتاب أو كاتب</label>
+          <input id="q" type="search" placeholder="ابحث عن كتاب أو كاتب…" autocomplete="off">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
         </div>
-        
-        <!-- Mobile Navigation Menu -->
-        <ul class="mobile-nav-links" id="mobileNavLinks">
-            <li><a href="#home" class="nav-link active" data-section="home">الرئيسية</a></li>
-            <li><a href="#books" class="nav-link" data-section="books">الكتب</a></li>
-            <li><a href="#cart" class="nav-link" data-section="cart">السلة <span class="cart-count">0</span></a></li>
-            <li><a href="#about" class="nav-link" data-section="about">من نحن</a></li>
-            <li><a href="#contact" class="nav-link" data-section="contact">اتصل بنا</a></li>
-            <li><a href="#reviews" class="nav-link" data-section="reviews">التقييمات</a></li>
-            <li id="mobileLoginNavItem"><a href="#login" class="nav-link" data-section="login">تسجيل الدخول</a></li>
+        <div class="chips" id="chips" role="group" aria-label="فئات الكتب"></div>
+      </div>
+      <p class="status" id="status" aria-live="polite">جارٍ تحميل الكتب…</p>
+      <div class="grid" id="grid"></div>
+      <div class="more"><button class="btn btn--ghost" id="more" hidden>عرض المزيد</button></div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-title"><span class="ln"></span><h2>من نحن</h2><span class="ln"></span></div>
+      <div class="about">
+        <div>
+          <p>بين السطور متجر كتب عربية يبدأ من فكرة بسيطة: لكل سطر حكاية، ولكل قارئ كتاب ينتظره.</p>
+          <p>نختار الكتب بعناية ونوصلها إلى بابك في كل لبنان. تصفّح الكتب، أضف ما يعجبك إلى السلة، وأرسل طلبك عبر واتساب، ونتولى الباقي.</p>
+        </div>
+        <div class="quote">
+          <div class="logo logo--light"><span class="l1"></span><span class="w">بين السطور</span><span class="l2"><i></i><b></b></span></div>
+          <p class="tag">كل سطر حكاية</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews">
+    <div class="wrap">
+      <div class="sec-title"><span class="ln"></span><h2>آراء القرّاء</h2><span class="ln"></span></div>
+      <div class="reviews">
+        <article class="review"><header><span class="avatar" aria-hidden="true">J</span><div><b>Judy Baltaji</b><div class="stars" aria-label="5 من 5">★★★★★</div></div></header><p>تجربة رائعة! الكتاب وصل بسرعة وكان بحالة ممتازة.</p></article>
+        <article class="review"><header><span class="avatar" aria-hidden="true">M</span><div><b>Mariam Osman</b><div class="stars" aria-label="5 من 5">★★★★★</div></div></header><p>أفضل متجر كتب في لبنان! الكتب أصلية والسعر مناسب.</p></article>
+        <article class="review"><header><span class="avatar" aria-hidden="true">H</span><div><b>Hiba Hallak</b><div class="stars" aria-label="4.5 من 5">★★★★½</div></div></header><p>مجموعة رائعة من الكتب في مختلف المجالات.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="sec-title"><span class="ln"></span><h2>تواصل معنا</h2><span class="ln"></span></div>
+      <div class="contact">
+        <ul class="info-list">
+          <li><b>العنوان</b><span>لبنان، طرابلس — توصيل لكل لبنان</span></li>
+          <li><b>الهاتف / واتساب</b><a href="https://wa.me/96181400899" dir="ltr" style="text-align:right">+961 81 400 899</a></li>
+          <li><b>البريد الإلكتروني</b><a href="mailto:mhammadhallak085@gmail.com" dir="ltr" style="text-align:right">mhammadhallak085@gmail.com</a></li>
+          <li><b>أوقات العمل</b><span>السبت – الخميس: 9 صباحاً – 6 مساءً</span><span>الجمعة: 10 صباحاً – 4 مساءً</span></li>
         </ul>
-    </header>
-
-    <!-- Home Section -->
-    <section id="home" class="page-section active">
-        <div class="hero">
-            <div class="container">
-                <h2>مرحباً بكم في متجر كتب محمد حلاق</h2>
-                <p>اكتشف مجموعة رائعة من الكتب في مختلف المجالات: العلوم الاجتماعية، السياسة، القصص والروايات، تطوير الذات، علم النفس وغيرها الكثير. نحن نقدم أجمل الكتب بأفضل الأسعار.</p>
-                <a href="#books" class="btn">استعرض الكتب</a>
-            </div>
-        </div>
-
-        <div class="container">
-            <h2 class="section-title">فئات الكتب</h2>
-            <div class="categories">
-                <div class="category active" data-category="all">
-                    <i class="fas fa-book-open"></i>
-                    <h3>جميع الكتب</h3>
-                </div>
-                <div class="category" data-category="psychology">
-                    <i class="fas fa-brain"></i>
-                    <h3>علم النفس</h3>
-                </div>
-                <div class="category" data-category="sociology">
-                    <i class="fas fa-users"></i>
-                    <h3>علم الاجتماع</h3>
-                </div>
-                <div class="category" data-category="novels">
-                    <i class="fas fa-book-reader"></i>
-                    <h3>روايات</h3>
-                </div>
-                <div class="category" data-category="horror">
-                    <i class="fas fa-ghost"></i>
-                    <h3>رعب</h3>
-                </div>
-                <div class="category" data-category="selfdev">
-                    <i class="fas fa-user-check"></i>
-                    <h3>تطوير الذات</h3>
-                </div>
-                <div class="category" data-category="philosophy">
-                    <i class="fas fa-search"></i>
-                    <h3>فلسفة</h3>
-                </div>
-                <div class="category" data-category="politics">
-                    <i class="fas fa-landmark"></i>
-                    <h3>سياسية</h3>
-                </div>
-                <div class="category" data-category="science">
-                    <i class="fas fa-flask"></i>
-                    <h3>علوم</h3>
-                </div>
-                <div class="category" data-category="history">
-                    <i class="fas fa-history"></i>
-                    <h3>تاريخ</h3>
-                </div>
-                <div class="category" data-category="religion">
-                    <i class="fas fa-pray"></i>
-                    <h3>دينية</h3>
-                </div>
-                <div class="category" data-category="children">
-                    <i class="fas fa-child"></i>
-                    <h3>أطفال</h3>
-                </div>
-            </div>
-
-            <h2 class="section-title">أجمل الكتب</h2>
-            
-            <div class="book-search">
-                <input type="text" class="search-input" id="bookSearch" placeholder="ابحث عن كتاب...">
-                <button class="search-btn" id="searchBtn">
-                    <i class="fas fa-search"></i>
-                </button>
-            </div>
-            
-            <div class="books-grid" id="featuredBooks">
-                <!-- Featured books will be loaded here by JavaScript -->
-            </div>
-            
-            <div class="pagination" id="featuredPagination">
-                <!-- Pagination will be added here by JavaScript -->
-            </div>
-        </div>
-    </section>
-
-    <!-- Books Section -->
-    <section id="books" class="page-section">
-        <div class="container">
-            <h2 class="section-title">جميع الكتب</h2>
-            
-            <div class="book-search">
-                <input type="text" class="search-input" id="allBookSearch" placeholder="ابحث عن كتاب...">
-                <button class="search-btn" id="allSearchBtn">
-                    <i class="fas fa-search"></i>
-                </button>
-            </div>
-            
-            <div class="books-grid" id="allBooks">
-                <!-- All books will be loaded here by JavaScript -->
-            </div>
-            
-            <div class="pagination" id="allBooksPagination">
-                <!-- Pagination will be added here by JavaScript -->
-            </div>
-        </div>
-    </section>
-
-    <!-- Cart Section -->
-    <section id="cart" class="page-section">
-        <div class="container cart-section">
-            <h2 class="section-title">سلة التسوق</h2>
-            <div class="cart-container">
-                <div class="cart-items" id="cartItems">
-                    <!-- Cart items will be loaded here by JavaScript -->
-                    <div class="empty-cart-message" id="emptyCartMessage">
-                        <p>سلة التسوق فارغة. أضف بعض الكتب من صفحة الكتب.</p>
-                        <a href="#books" class="btn">استعرض الكتب</a>
-                    </div>
-                </div>
-                
-                <div class="cart-summary">
-                    <h3>ملخص الطلب</h3>
-                    <div class="summary-item">
-                        <span>عدد الكتب:</span>
-                        <span id="summaryItemsCount">0</span>
-                    </div>
-                    <div class="summary-item">
-                        <span>المجموع:</span>
-                        <span id="summarySubtotal">$0.00</span>
-                    </div>
-                    <div class="summary-item">
-                        <span>التخفيض:</span>
-                        <span id="summaryDiscount">$0.00</span>
-                    </div>
-                    <div class="summary-item summary-total">
-                        <span>المجموع الكلي:</span>
-                        <span id="summaryTotal">$0.00</span>
-                    </div>
-                    <button class="btn whatsapp-btn" id="checkoutBtn">
-                        <i class="fab fa-whatsapp"></i> <span>إتمام الطلب عبر واتساب</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- About Section -->
-    <section id="about" class="page-section">
-        <div class="container about-section">
-            <h2 class="section-title">من نحن</h2>
-            <div class="about-content">
-                <div class="about-text">
-                    <h2>مرحباً، أنا محمد حلاق</h2>
-                    <p>أنا مؤسس متجر كتب محمد حلاق، شغوف بالكتب والمعرفة. بدأت هذا المشروع بهدف توفير أجمل الكتب في مختلف المجالات للقراء العرب.</p>
-                    <p>نحن نؤمن بأهمية القراءة في تنمية الفرد والمجتمع، ونسعى جاهدين لتقديم أفضل الكتب في العلوم الاجتماعية، السياسة، القصص والروايات، تطوير الذات، علم النفس وغيرها من المجالات.</p>
-                    <p>متجرنا يقع في لبنان، طرابلس، ونقدم خدمة التوصيل في جميع أنحاء لبنان. يمكنكم التواصل معنا عبر الهاتف أو عبر البريد الإلكتروني: mhammadhallak085@gmail.com</p>
-                    <div class="visitor-counter">
-                        <p>عدد زوار الموقع: <span id="visitorCount">0</span></p>
-                    </div>
-                </div>
-                <div class="about-image">
-                    <img src="https://images.unsplash.com/photo-1529148482759-b35b25c5f217?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="متجر كتب محمد حلاق">
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section id="contact" class="page-section">
-        <div class="container contact-section">
-            <h2 class="section-title">اتصل بنا</h2>
-            <div class="contact-container">
-                <div class="contact-info">
-                    <h3>معلومات الاتصال</h3>
-                    <div class="contact-item">
-                        <i class="fas fa-map-marker-alt"></i>
-                        <div>
-                            <h4>العنوان</h4>
-                            <p>لبنان، طرابلس</p>
-                        </div>
-                    </div>
-                    <div class="contact-item">
-                        <i class="fas fa-phone"></i>
-                        <div>
-                            <h4>الهاتف</h4>
-                            <p>+961 81 400 899</p>
-                        </div>
-                    </div>
-                    <div class="contact-item">
-                        <i class="fas fa-envelope"></i>
-                        <div>
-                            <h4>البريد الإلكتروني</h4>
-                            <p>mhammadhallak085@gmail.com</p>
-                        </div>
-                    </div>
-                    <div class="contact-item">
-                        <i class="fas fa-clock"></i>
-                        <div>
-                            <h4>ساعات العمل</h4>
-                            <p>الاثنين - السبت: 9 صباحاً - 6 مساءً</p>
-                            <p>الجمعة: 10 صباحاً - 4 مساءً</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="contact-form">
-                    <h3>تواصل معنا</h3>
-                    <form id="contactForm">
-                        <div class="form-group">
-                            <label for="name">الاسم الكامل</label>
-                            <input type="text" id="name" name="name" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="phone">رقم الهاتف</label>
-                            <input type="tel" id="phone" name="phone" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="email">البريد الإلكتروني</label>
-                            <input type="email" id="email" name="email">
-                        </div>
-                        <div class="form-group">
-                            <label for="subject">الموضوع</label>
-                            <select id="subject" name="subject">
-                                <option value="general">استعلام عام</option>
-                                <option value="order">استفسار عن طلب</option>
-                                <option value="book">استفسار عن كتاب</option>
-                                <option value="other">موضوع آخر</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="message">الرسالة</label>
-                            <textarea id="message" name="message" required></textarea>
-                        </div>
-                        <button type="submit" class="btn whatsapp-btn">
-                            <i class="fab fa-whatsapp"></i> <span>إرسال عبر واتساب</span>
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Reviews Section -->
-    <section id="reviews" class="page-section">
-        <div class="container reviews-section">
-            <h2 class="section-title">تقييمات العملاء</h2>
-            <div class="reviews-grid">
-                <div class="review-card">
-                    <div class="review-header">
-                        <div class="reviewer-img">
-                            <img src="https://image2url.com/r2/default/images/1767526952233-b051e39e-07c1-4dca-838c-f39e017a3e06.png" alt="عميل">
-                        </div>
-                        <div>
-                            <h4> Judy Baltaji</h4>
-                            <p>منذ أسبوع</p>
-                        </div>
-                    </div>
-                    <div class="review-stars">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <p>تجربة رائعة! الكتاب وصل بسرعة وكان بحالة ممتازة. شكراً لمتجر كتب محمد حلاق على الخدمة المميزة.</p>
-                </div>
-<!--                 
-                <div class="review-card">
-                    <div class="review-header">
-                        <div class="reviewer-img">
-                            <img src="https://image2url.com/r2/default/images/1767527006014-15b04188-2c01-434c-860f-69c118fccf06.png" alt="عميلة">
-                        </div>
-                        <div>
-                            <h4>Hiba Hallak </h4>
-                            <p>منذ 3 أيام</p>
-                        </div>
-                    </div>
-                    <div class="review-stars">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star-half-alt"></i>
-                    </div>
-                    <p>مجموعة رائعة من الكتب في مختلف المجالات. أنصح الجميع بزيارة هذا المتجر الرائع.</p>
-                </div> -->
-                <!-- <div class="review-card">
-                    <div class="review-header">
-                        <div class="reviewer-img">
-                            <img src="https://image2url.com/r2/default/images/1767527006014-15b04188-2c01-434c-860f-69c118fccf06.png" alt="عميلة">
-                        </div>
-                        <div>
-                            <h4>Hiba Hallak </h4>
-                            <p>منذ 3 أيام</p>
-                        </div>
-                    </div>
-                    <div class="review-stars">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star-half-alt"></i>
-                    </div>
-                    <p>مجموعة رائعة من الكتب في مختلف المجالات. أنصح الجميع بزيارة هذا المتجر الرائع.</p>
-                </div>
-                <div class="review-card">
-                    <div class="review-header">
-                        <div class="reviewer-img">
-                            <img src="https://image2url.com/r2/default/images/1767527006014-15b04188-2c01-434c-860f-69c118fccf06.png" alt="عميلة">
-                        </div>
-                        <div>
-                            <h4>Hiba Hallak </h4>
-                            <p>منذ 3 أيام</p>
-                        </div>
-                    </div>
-                    <div class="review-stars">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star-half-alt"></i>
-                    </div>
-                    <p>مجموعة رائعة من الكتب في مختلف المجالات. أنصح الجميع بزيارة هذا المتجر الرائع.</p>
-                </div>
-                <div class="review-card">
-                    <div class="review-header">
-                        <div class="reviewer-img">
-                            <img src="https://image2url.com/r2/default/images/1767527006014-15b04188-2c01-434c-860f-69c118fccf06.png" alt="عميلة">
-                        </div>
-                        <div>
-                            <h4>Hiba Hallak </h4>
-                            <p>منذ 3 أيام</p>
-                        </div>
-                    </div>
-                    <div class="review-stars">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star-half-alt"></i>
-                    </div>
-                    <p>مجموعة رائعة من الكتب في مختلف المجالات. أنصح الجميع بزيارة هذا المتجر الرائع.</p>
-                </div> -->
-                <div class="review-card">
-                    <div class="review-header">
-                        <div class="reviewer-img">
-                            <img src="https://image2url.com/r2/default/images/1767527006014-15b04188-2c01-434c-860f-69c118fccf06.png" alt="عميلة">
-                        </div>
-                        <div>
-                            <h4>Hiba Hallak </h4>
-                            <p>منذ 3 أيام</p>
-                        </div>
-                    </div>
-                    <div class="review-stars">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star-half-alt"></i>
-                    </div>
-                    <p>مجموعة رائعة من الكتب في مختلف المجالات. أنصح الجميع بزيارة هذا المتجر الرائع.</p>
-                </div>
-                
-                <div class="review-card">
-                    <div class="review-header">
-                        <div class="reviewer-img">
-                            <img src="https://image2url.com/r2/default/images/1767527102340-fdb51aba-fc8a-437b-b20a-b82719dce2bc.png" alt="عميل">
-                        </div>
-                        <div>
-                            <h4>Mariam Osman </h4>
-                            <p>منذ شهر</p>
-                        </div>
-                    </div>
-                    <div class="review-stars">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <p>أفضل متجر كتب في لبنان! الكتب أصلية والسعر مناسب. شكراً جزيلاً على الخدمة المميزة.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Login Section -->
-    <section id="login" class="page-section">
-        <div class="container login-section">
-            <div class="login-container" id="loginContainer">
-                <div class="login-form" id="loginFormSection">
-                    <h2>تسجيل الدخول</h2>
-                    <div class="profile-preview" id="profilePreview">
-                        <img src="https://randomuser.me/api/portraits/men/75.jpg" alt="صورة المستخدم" id="profileImage">
-                    </div>
-                    <form id="loginForm">
-                        <div class="form-group">
-                            <label for="loginName">الاسم الكامل</label>
-                            <input type="text" id="loginName" name="loginName" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="loginPhone">رقم الهاتف</label>
-                            <input type="tel" id="loginPhone" name="loginPhone" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="profilePicture">صورة شخصية (اختياري)</label>
-                            <input type="file" id="profilePicture" name="profilePicture" accept="image/*">
-                        </div>
-                        <button type="submit" class="btn">تسجيل الدخول</button>
-                    </form>
-                    <div class="visitor-counter" id="userStats" style="display: none; margin-top: 20px;">
-                        <p>مرحباً <span id="userName"></span>!</p>
-                        <p>عدد مرات دخولك: <span id="loginCount">0</span></p>
-                        <p>آخر دخول: <span id="lastLogin">-</span></p>
-                    </div>
-                </div>
-                
-                <div class="profile-edit-form" id="profileEditSection" style="display: none;">
-                    <h2>تعديل الملف الشخصي</h2>
-                    <div class="profile-preview" id="editProfilePreview">
-                        <img src="https://randomuser.me/api/portraits/men/75.jpg" alt="صورة المستخدم" id="editProfileImage">
-                    </div>
-                    <form id="editProfileForm">
-                        <div class="form-group">
-                            <label for="editName">الاسم الكامل</label>
-                            <input type="text" id="editName" name="editName" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editPhone">رقم الهاتف</label>
-                            <input type="tel" id="editPhone" name="editPhone" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editProfilePicture">تغيير الصورة الشخصية</label>
-                            <input type="file" id="editProfilePicture" name="editProfilePicture" accept="image/*">
-                        </div>
-                        <div class="form-group">
-                            <label for="editEmail">البريد الإلكتروني</label>
-                            <input type="email" id="editEmail" name="editEmail">
-                        </div>
-                        <button type="submit" class="btn">حفظ التغييرات</button>
-                        <button type="button" class="btn" id="logoutBtn" style="background: var(--secondary-color); margin-top: 10px;">تسجيل الخروج</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer>
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-column">
-                    <h3>متجر كتب محمد حلاق</h3>
-                    <p>نقدم أجمل الكتب في مختلف المجالات بأفضل الأسعار. نحن نؤمن بأهمية القراءة في تنمية الفرد والمجتمع.</p>
-                    <div class="social-links">
-                        <a href="https://www.facebook.com/mohammad.hallak.287951"><i class="fab fa-facebook-f"></i></a>
-                        <a href="https://www.instagram.com/mohammad.phallak/"><i class="fab fa-instagram"></i></a>
-                        <a href="https://x.com/Mohamma4893376"><i class="fab fa-twitter"></i></a>
-                        <a href="https://wa.me/96181400899" target="_blank"><i class="fab fa-whatsapp"></i></a>
-                    </div>
-                </div>
-                
-                <div class="footer-column">
-                    <h3>روابط سريعة</h3>
-                    <ul style="list-style: none;">
-                        <li style="margin-bottom: 10px;"><a href="#home" style="color: #ddd; text-decoration: none;">الرئيسية</a></li>
-                        <li style="margin-bottom: 10px;"><a href="#books" style="color: #ddd; text-decoration: none;">الكتب</a></li>
-                        <li style="margin-bottom: 10px;"><a href="#about" style="color: #ddd; text-decoration: none;">من نحن</a></li>
-                        <li style="margin-bottom: 10px;"><a href="#contact" style="color: #ddd; text-decoration: none;">اتصل بنا</a></li>
-                    </ul>
-                </div>
-                
-                <div class="footer-column">
-                    <h3>معلومات الاتصال</h3>
-                    <p><i class="fas fa-map-marker-alt" style="margin-left: 8px;"></i> لبنان، طرابلس</p>
-                    <p><i class="fas fa-phone" style="margin-left: 8px;"></i> +961 81 400 899</p>
-                    <p><i class="fas fa-envelope" style="margin-left: 8px;"></i> mhammadhallak085@gmail.com</p>
-                </div>
-            </div>
-            
-            <div class="footer-bottom">
-                <p>© 2023 متجر كتب محمد حلاق. جميع الحقوق محفوظة.</p>
-            </div>
-        </div>
-    </footer>
-
-    <!-- Admin Panel -->
-    <div class="admin-overlay" id="adminOverlay"></div>
-    <div class="admin-panel" id="adminPanel">
-        <h2>لوحة التحكم</h2>
-        <div class="form-group">
-            <label>إدارة توفر الكتب</label>
-            <div id="bookAvailabilityList">
-                <!-- Book availability controls will be added here -->
-            </div>
-        </div>
-        <button class="btn" id="closeAdminPanel">إغلاق</button>
+        <form class="form" id="contactForm">
+          <div class="field"><label for="cName">الاسم</label><input id="cName" required autocomplete="name"></div>
+          <div class="field"><label for="cPhone">رقم الهاتف</label><input id="cPhone" type="tel" required autocomplete="tel" inputmode="tel"></div>
+          <div class="field"><label for="cSubject">الموضوع</label>
+            <select id="cSubject"><option>استعلام عام</option><option>استفسار عن طلب</option><option>استفسار عن كتاب</option><option>موضوع آخر</option></select></div>
+          <div class="field"><label for="cMsg">الرسالة</label><textarea id="cMsg" required></textarea></div>
+          <button class="btn" type="submit">إرسال عبر واتساب</button>
+        </form>
+      </div>
     </div>
-    
-    <div class="admin-controls">
-        <button class="admin-btn" id="adminToggle" title="لوحة التحكم">
-            <i class="fas fa-cog"></i>
-        </button>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <div class="logo logo--light"><span class="l1"></span><span class="w">بين السطور</span><span class="l2"><i></i><b></b></span></div>
+        <p style="margin-top:12px">كل سطر حكاية. كتب عربية بتوصيل لكل لبنان.</p>
+        <div class="social">
+          <a href="https://www.instagram.com/baina.al.soutour/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".6"/></svg>إنستغرام</a>
+          <a href="https://wa.me/96181400899" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4.2A8 8 0 1112 20a8 8 0 01-3.8-1L4 20z"/></svg>واتساب</a>
+        </div>
+      </div>
+      <div><h3>روابط</h3><ul><li><a href="#home">الرئيسية</a></li><li><a href="#books">الكتب</a></li><li><a href="#about">من نحن</a></li><li><a href="#contact">تواصل معنا</a></li><li><a href="admin.html">لوحة الإدارة</a></li></ul></div>
+      <div><h3>تواصل</h3><p>لبنان، طرابلس</p><p dir="ltr" style="text-align:right">+961 81 400 899</p></div>
     </div>
+    <div class="copy">© <span id="year"></span> بين السطور. جميع الحقوق محفوظة.</div>
+  </div>
+</footer>
 
-    <script>
-        // بيانات الكتب المحدثة مع المزيد من الكتب
-        const books = [
-            // علم النفس
-            {
-                id: 1,
-                title: "العادات الذرية",
-                author: "جيمس كلير",
-                description: "كتاب رائع عن كيفية بناء عادات جيدة والتخلص من العادات السيئة باستخدام استراتيجيات فعالة.",
-                price: 2.00,
-                oldPrice: 3.00,
-                discount: 13,
-                category: "psychology",
-                images: [
-                    "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1512820790803-83ca734da794?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 1250,
-                readers: 3200,
-                available: true,
-                isNew: true,
-                rating: 4.8
-            },
-            {
-                id: 2,
-                title: "الذكاء العاطفي",
-                author: "دانيال جولمان",
-                description: "كتاب رائد في مجال الذكاء العاطفي وأهميته في النجاح الشخصي والمهني.",
-                price: 2.00,
-                oldPrice: 3.00,
-                discount: 15,
-                category: "psychology",
-                images: [
-                    "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1532012197267-da84d127e765?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 1120,
-                readers: 2800,
-                available: true,
-                isNew: false,
-                rating: 4.7
-            },
-            {
-                id: 3,
-                title: "قوة العقل الباطن",
-                author: "جوزيف ميرفي",
-                description: "كتاب كلاسيكي يشرح كيفية استخدام قوة العقل الباطن لتحقيق النجاح والسعادة.",
-                price: 2.00,
-                oldPrice: 0,
-                discount: 0,
-                category: "psychology",
-                images: [
-                    "https://images.unsplash.com/photo-1532094349884-543bc11b234d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 890,
-                readers: 2100,
-                available: true,
-                isNew: true,
-                rating: 4.6
-            },
-            // علم الاجتماع
-            {
-                id: 4,
-                title: "علم النفس الاجتماعي",
-                author: "ديفيد مايرس",
-                description: "مرجع شامل في علم النفس الاجتماعي يشرح كيف يؤثر الأشخاص بعضهم في بعض في المواقف الاجتماعية.",
-                price: 2.00,
-                oldPrice: 0,
-                discount: 0,
-                category: "sociology",
-                images: [
-                    "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1532094349884-543bc11b234d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 540,
-                readers: 1200,
-                available: true,
-                isNew: true,
-                rating: 4.6
-            },
-            {
-                id: 5,
-                title: "بنية الثورات العلمية",
-                author: "توماس كون",
-                description: "كتاب فلسفي مهم يشرح كيفية تطور العلوم من خلال الثورات العلمية.",
-                price: 2.00,
-                oldPrice: 0,
-                discount: 0,
-                category: "sociology",
-                images: [
-                    "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1541963463532-d68292c34b19?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 420,
-                readers: 950,
-                available: false,
-                isNew: false,
-                rating: 4.4
-            },
-            // روايات
-            {
-                id: 6,
-                title: "1984",
-                author: "جورج أورويل",
-                description: "رواية ديستوبية كلاسيكية تحذر من مخاطر الحكومات الشمولية ومراقبة الدولة للفرد.",
-                price: 2.00,
-                oldPrice: 0,
-                discount: 0,
-                category: "novels",
-                images: [
-                    "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1516979187457-637abb4f9353?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 2100,
-                readers: 4500,
-                available: true,
-                isNew: false,
-                rating: 4.9
-            },
-            {
-                id: 7,
-                title: "الأب الغني والأب الفقير",
-                author: "روبرت كيوساكي",
-                description: "كتاب كلاسيكي في مجال التمويل الشخصي يعلمك كيفية بناء الثروة والاستقلال المالي.",
-                price: 2.00,
-                oldPrice: 3.00,
-                discount: 18,
-                category: "novels",
-                images: [
-                    "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1532012197267-da84d127e765?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 980,
-                readers: 2100,
-                available: true,
-                isNew: false,
-                rating: 4.7
-            },
-            // رعب
-            {
-                id: 8,
-                title: "دراكولا",
-                author: "برام ستوكر",
-                description: "رواية رعب كلاسيكية عن مصاص الدماء الكونت دراكولا الذي ينتقل من قلعته في ترانسيلفانيا إلى إنجلترا.",
-                price: 2.00,
-                oldPrice: 0,
-                discount: 0,
-                category: "horror",
-                images: [
-                    "https://images.unsplash.com/photo-1541963463532-d68292c34b19?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1512820790803-83ca734da794?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 760,
-                readers: 1800,
-                available: true,
-                isNew: false,
-                rating: 4.5
-            },
-            {
-                id: 9,
-                title: "فرانكنشتاين",
-                author: "ماري شيلي",
-                description: "رواية رعب قوطية عن عالم يخلق كائناً حياً في مختبره ويندم على فعلته عندما يتحول المخلوق إلى وحش.",
-                price: 2.00,
-                oldPrice: 3.00,
-                discount: 16,
-                category: "horror",
-                images: [
-                    "https://images.unsplash.com/photo-1532009877282-334007c3c154?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1533735380053-eb8d0759b24a?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 680,
-                readers: 1500,
-                available: true,
-                isNew: false,
-                rating: 4.6
-            },
-            // تطوير الذات
-            {
-                id: 10,
-                title: "فن اللامبالاة",
-                author: "مارك مانسون",
-                description: "كتاب عن كيفية عيش حياة جيدة من خلال الاهتمام بما هو مهم حقاً.",
-                price: 2.00,
-                oldPrice: 3.00,
-                discount: 17,
-                category: "selfdev",
-                images: [
-                    "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1512820790803-83ca734da794?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 1340,
-                readers: 2900,
-                available: true,
-                isNew: true,
-                rating: 4.7
-            },
-            {
-                id: 11,
-                title: "الأسبوع الذي غير حياتي",
-                author: "روبين شارما",
-                description: "كتاب عن تحويل حياتك في أسبوع واحد من خلال عادات وتفكير جديد.",
-                price: 2.00,
-                oldPrice: 0,
-                discount: 0,
-                category: "selfdev",
-                images: [
-                    "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1541963463532-d68292c34b19?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 920,
-                readers: 2100,
-                available: true,
-                isNew: false,
-                rating: 4.3
-            },
-            // فلسفة
-            {
-                id: 12,
-                title: "هكذا تكلم زرادشت",
-                author: "فريدريك نيتشه",
-                description: "عمل فلسفي أدبي يعرض فلسفة نيتشه حول الإنسان المتفوق وقيم الحياة.",
-                price: 2.00,
-                oldPrice: 3.00,
-                discount: 16,
-                category: "philosophy",
-                images: [
-                    "https://images.unsplash.com/photo-1532094349884-543bc11b234d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 680,
-                readers: 1500,
-                available: true,
-                isNew: false,
-                rating: 4.6
-            },
-            {
-                id: 13,
-                title: "جمهورية أفلاطون",
-                author: "أفلاطون",
-                description: "حوار فلسفي كلاسيكي يناقش العدالة والنظام السياسي المثالي.",
-                price: 2.00,
-                oldPrice: 0,
-                discount: 0,
-                category: "philosophy",
-                images: [
-                    "https://images.unsplash.com/photo-1541963463532-d68292c34b19?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1512820790803-83ca734da794?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 540,
-                readers: 1200,
-                available: true,
-                isNew: false,
-                rating: 4.4
-            },
-            // سياسية
-            {
-                id: 14,
-                title: "صراع الحضارات",
-                author: "صموئيل هنتنغتون",
-                description: "تحليل عميق للعلاقات الدولية بعد الحرب الباردة ونظرية صراع الحضارات.",
-                price: 2.00,
-                oldPrice: 3.00,
-                discount: 14,
-                category: "politics",
-                images: [
-                    "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1541963463532-d68292c34b19?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 760,
-                readers: 1600,
-                available: true,
-                isNew: true,
-                rating: 4.5
-            },
-            {
-                id: 15,
-                title: "الأمير",
-                author: "نيكولو مكيافيلي",
-                description: "كتاب سياسي كلاسيكي يناقش فن الحكم واستخدام القوة في السياسة.",
-                price: 2.00,
-                oldPrice: 0,
-                discount: 0,
-                category: "politics",
-                images: [
-                    "https://images.unsplash.com/photo-1541963463532-d68292c34b19?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1512820790803-83ca734da794?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 890,
-                readers: 1900,
-                available: true,
-                isNew: false,
-                rating: 4.4
-            },
-            // علوم
-            {
-                id: 16,
-                title: "تاريخ موجز للزمن",
-                author: "ستيفن هوكينج",
-                description: "كتاب علمي شهير يشرح مفاهيم الكون والفيزياء بطريقة مبسطة.",
-                price: 2.00,
-                oldPrice: 3.00,
-                discount: 15,
-                category: "science",
-                images: [
-                    "https://images.unsplash.com/photo-1532094349884-543bc11b234d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 1120,
-                readers: 2500,
-                available: true,
-                isNew: true,
-                rating: 4.8
-            },
-            {
-                id: 17,
-                title: "الجين الأناني",
-                author: "ريتشارد دوكينز",
-                description: "كتاب علمي بيولوجي يشرح نظرية التطور من منظور الجينات.",
-                price: 2.00,
-                oldPrice: 0,
-                discount: 0,
-                category: "science",
-                images: [
-                    "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1512820790803-83ca734da794?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 730,
-                readers: 1700,
-                available: true,
-                isNew: false,
-                rating: 4.5
-            },
-            // تاريخ
-            {
-                id: 18,
-                title: "تاريخ الحضارات",
-                author: "ويل ديورانت",
-                description: "سلسلة كتب تاريخية ضخمة تغطي تاريخ الحضارات الإنسانية من العصور القديمة إلى العصر الحديث.",
-                price: 2.00,
-                oldPrice: 3.00,
-                discount: 13,
-                category: "history",
-                images: [
-                    "https://images.unsplash.com/photo-1589998059171-988d887df646?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1505664194779-8beaceb93744?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 420,
-                readers: 1100,
-                available: true,
-                isNew: false,
-                rating: 4.7
-            },
-            // دينية
-            {
-                id: 19,
-                title: "تفسير القرآن الكريم",
-                author: "ابن كثير",
-                description: "من أشهر كتب تفسير القرآن الكريم، يتميز بمنهجه في تفسير القرآن بالقرآن والسنة النبوية.",
-                price: 2.00,
-                oldPrice: 0,
-                discount: 0,
-                category: "religion",
-                images: [
-                    "https://images.unsplash.com/photo-1593693399740-4c6c4b0c7f9a?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1603123857990-856c6c155e2c?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 980,
-                readers: 2200,
-                available: true,
-                isNew: false,
-                rating: 4.9
-            },
-            // أطفال
-            {
-                id: 20,
-                title: "مغامرات في بلاد العجائب",
-                author: "لويس كارول",
-                description: "قصة خيالية ممتعة للأطفال تحكي عن مغامرات أليس في بلاد العجائب الغريبة.",
-                price: 2.00,
-                oldPrice: 3.00,
-                discount: 20,
-                category: "children",
-                images: [
-                    "https://images.unsplash.com/photo-1544947950-fa07a98d237f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
-                    "https://images.unsplash.com/photo-1532012197267-da84d127e765?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
-                ],
-                buyers: 1340,
-                readers: 2900,
-                available: true,
-                isNew: true,
-                rating: 4.8
-            }
-        ];
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="سلة الطلب" aria-hidden="true">
+  <header><h2>سلة الطلب</h2><button class="icon-btn" id="closeCart" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div class="items" id="items"></div>
+  <form class="checkout" id="orderForm">
+    <div class="sum"><span>عدد الكتب</span><span id="sCount">0</span></div>
+    <div class="sum"><span>المجموع قبل الخصم</span><span id="sSub">$0.00</span></div>
+    <div class="sum"><span>الخصم</span><span id="sDisc">$0.00</span></div>
+    <div class="sum total"><span>الإجمالي</span><span id="sTotal">$0.00</span></div>
+    <div class="field"><label for="oName">الاسم</label><input id="oName" required autocomplete="name"></div>
+    <div class="field"><label for="oPhone">رقم الهاتف</label><input id="oPhone" type="tel" required autocomplete="tel" inputmode="tel"></div>
+    <div class="field"><label for="oArea">المنطقة / العنوان</label><input id="oArea" required autocomplete="street-address"></div>
+    <div class="field"><label for="oNote">ملاحظة (اختياري)</label><textarea id="oNote"></textarea></div>
+    <button class="btn" type="submit">إتمام الطلب عبر واتساب</button>
+  </form>
+</aside>
+<div class="toast" id="toast" role="status"></div>
 
-        // حالة التطبيق
-        const state = {
-            cart: [],
-            currentCategory: 'all',
-            currentUser: null,
-            visitorCount: 0,
-            userLoginCount: 0,
-            lastLogin: null,
-            currentPage: 1,
-            booksPerPage: 8,
-            searchQuery: '',
-            adminMode: false,
-            mobileMenuOpen: false
-        };
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        // تهيئة التطبيق
-        document.addEventListener('DOMContentLoaded', function() {
-            // تحميل البيانات من localStorage
-            loadFromLocalStorage();
-            
-            // تحديث عدد الزوار
-            updateVisitorCount();
-            
-            // إنشاء واجهة الكتب
-            renderBooks();
-            updateCartUI();
-            
-            // إعداد معالجات الأحداث
-            setupEventListeners();
-            
-            // إخفاء جميع الأقسام وإظهار القسم النشط
-            showActiveSection();
-            
-            // تحديث واجهة المستخدم حسب حالة تسجيل الدخول
-            updateUserUI();
-        });
+const firebaseConfig = {
+  apiKey: "AIzaSyA6ehqqjfFxg8o_jQmYfsXi12akns48yx8",
+  authDomain: "cerebonix.firebaseapp.com",
+  projectId: "cerebonix",
+  storageBucket: "cerebonix.firebasestorage.app",
+  messagingSenderId: "359951359017",
+  appId: "1:359951359017:web:69706761cf2845d95c5038",
+  measurementId: "G-XY6NMVKZFV"
+};
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 
-        // تحميل البيانات من localStorage
-        function loadFromLocalStorage() {
-            const savedCart = localStorage.getItem('bookstore_cart');
-            const savedUser = localStorage.getItem('bookstore_user');
-            const savedVisitorCount = localStorage.getItem('bookstore_visitor_count');
-            const savedUserLoginCount = localStorage.getItem('bookstore_user_login_count');
-            const savedLastLogin = localStorage.getItem('bookstore_last_login');
-            
-            if (savedCart) {
-                state.cart = JSON.parse(savedCart);
-            }
-            
-            if (savedUser) {
-                state.currentUser = JSON.parse(savedUser);
-            }
-            
-            if (savedVisitorCount) {
-                state.visitorCount = parseInt(savedVisitorCount);
-                document.getElementById('visitorCount').textContent = state.visitorCount;
-            }
-            
-            if (savedUserLoginCount) {
-                state.userLoginCount = parseInt(savedUserLoginCount);
-            }
-            
-            if (savedLastLogin) {
-                state.lastLogin = savedLastLogin;
-            }
-        }
+/* ============ إعدادات ============ */
+const WHATSAPP = '96181400899';
+const PAGE = 8;
+const CATS = {
+  psychology:'علم النفس', selfdev:'تطوير الذات', novels:'روايات',
+  horror:'رعب', philosophy:'فلسفة', politics:'سياسة',
+  science:'علوم', history:'تاريخ', religion:'دينية',
+  children:'أطفال', sociology:'علم الاجتماع', other:'متنوع'
+};
 
-        // حفظ البيانات في localStorage
-        function saveToLocalStorage() {
-            localStorage.setItem('bookstore_cart', JSON.stringify(state.cart));
-            if (state.currentUser) {
-                localStorage.setItem('bookstore_user', JSON.stringify(state.currentUser));
-            }
-            localStorage.setItem('bookstore_visitor_count', state.visitorCount.toString());
-            localStorage.setItem('bookstore_user_login_count', state.userLoginCount.toString());
-            if (state.lastLogin) {
-                localStorage.setItem('bookstore_last_login', state.lastLogin);
-            }
-            localStorage.setItem('bookstore_books_data', JSON.stringify(books));
-        }
+/* ============ تحميل الكتب من Firestore ============ */
+let BOOKS = [];
+try {
+  const q = query(collection(db, 'books'));
+  const snap = await getDocs(q);
+  BOOKS = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+} catch(e) {
+  console.error('خطأ بتحميل الكتب:', e);
+  document.getElementById('status').textContent = 'تعذّر تحميل الكتب. تأكد من إعدادات Firebase.';
+}
+// إذا لم توجد كتب بعد، نعرض رسالة
+if (BOOKS.length === 0) {
+  document.getElementById('status').innerHTML = 'لا توجد كتب بعد. أضف كتباً من <a href="admin.html">لوحة الإدارة</a>.';
+}
 
-        // تحديث عدد الزوار
-        function updateVisitorCount() {
-            state.visitorCount++;
-            document.getElementById('visitorCount').textContent = state.visitorCount;
-            saveToLocalStorage();
-        }
+/* ============ منطق الموقع ============ */
+const $ = s => document.querySelector(s);
+const grid = $('#grid');
+const chips = $('#chips');
+const statusEl = $('#status');
+const moreBtn = $('#more');
+const toastEl = $('#toast');
+const money = n => '$' + Number(n).toFixed(2);
+const norm = s => (s||'').toString().toLowerCase();
 
-        // إعداد معالجات الأحداث
-        function setupEventListeners() {
-            // التنقل بين الأقسام - الروابط العادية
-            const navLinks = document.querySelectorAll('.nav-link');
-            navLinks.forEach(link => {
-                link.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    const sectionId = this.getAttribute('data-section');
-                    
-                    // تحديث الروابط النشطة
-                    navLinks.forEach(l => l.classList.remove('active'));
-                    this.classList.add('active');
-                    
-                    // إغلاق القائمة المتنقلة على الأجهزة الصغيرة
-                    closeMobileMenu();
-                    
-                    // إظهار القسم المحدد
-                    showSection(sectionId);
-                });
-            });
+let state = { q:'', cat:'all', shown: PAGE };
+let cart = JSON.parse(localStorage.getItem('cart') || '[]');
 
-            // القائمة المتنقلة
-            document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobileMenu);
+/* بناء شرائح الفئات */
+const cats = ['all', ...new Set(BOOKS.map(b => b.category).filter(Boolean))];
+chips.innerHTML = cats.map(c => 
+  `<button class="chip" data-cat="${c}" aria-pressed="${c==='all'}">${c==='all'?'الكل':(CATS[c]||c)}</button>`
+).join('');
+chips.addEventListener('click', e => {
+  const btn = e.target.closest('.chip'); if(!btn) return;
+  state.cat = btn.dataset.cat; state.shown = PAGE;
+  chips.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === state.cat));
+  render();
+});
 
-            // إغلاق القائمة المتنقلة عند النقر على رابط
-            const mobileNavLinks = document.querySelectorAll('#mobileNavLinks .nav-link');
-            mobileNavLinks.forEach(link => {
-                link.addEventListener('click', function(e) {
-                    closeMobileMenu();
-                });
-            });
+/* البحث */
+$('#q').addEventListener('input', e => { state.q = e.target.value.trim(); state.shown = PAGE; render(); });
 
-            // تصفية الكتب حسب الفئة
-            const categories = document.querySelectorAll('.category');
-            categories.forEach(category => {
-                category.addEventListener('click', function() {
-                    const categoryType = this.getAttribute('data-category');
-                    
-                    // تحديث الفئة النشطة
-                    categories.forEach(c => c.classList.remove('active'));
-                    this.classList.add('active');
-                    
-                    // تصفية الكتب
-                    state.currentCategory = categoryType;
-                    state.currentPage = 1;
-                    renderBooks();
-                });
-            });
+/* عرض البطاقات */
+function filtered() {
+  return BOOKS.filter(b => {
+    if (state.cat !== 'all' && b.category !== state.cat) return false;
+    if (state.q) {
+      const hay = norm(b.title)+' '+norm(b.author)+' '+norm(b.description);
+      if (!hay.includes(norm(state.q))) return false;
+    }
+    return true;
+  });
+}
 
-            // البحث عن الكتب
-            document.getElementById('searchBtn').addEventListener('click', performSearch);
-            document.getElementById('bookSearch').addEventListener('keyup', function(e) {
-                if (e.key === 'Enter') {
-                    performSearch();
-                }
-            });
-            
-            document.getElementById('allSearchBtn').addEventListener('click', performAllSearch);
-            document.getElementById('allBookSearch').addEventListener('keyup', function(e) {
-                if (e.key === 'Enter') {
-                    performAllSearch();
-                }
-            });
+function coverHTML(b) {
+  const palettes = ['c0','c1','c2'];
+  const c = palettes[(b.title||'').length % palettes.length];
+  return `<div class="cover ${c}">
+    <span class="ct">${b.title||''}</span>
+    <span class="ca">${b.author||''}</span>
+  </div>`;
+}
 
-            // نموذج الاتصال
-            document.getElementById('contactForm').addEventListener('submit', function(e) {
-                e.preventDefault();
-                
-                const name = document.getElementById('name').value;
-                const phone = document.getElementById('phone').value;
-                const email = document.getElementById('email').value || 'mhammadhallak085@gmail.com';
-                const subject = document.getElementById('subject').value;
-                const message = document.getElementById('message').value;
-                
-                const subjectText = document.querySelector(`#subject option[value="${subject}"]`).textContent;
-                
-                const whatsappMessage = `مرحباً، أنا ${name}%0Aرقم هاتفي: ${phone}%0Aالبريد الإلكتروني: ${email}%0Aالموضوع: ${subjectText}%0Aالرسالة: ${message}`;
-                const whatsappUrl = `https://wa.me/96181400899?text=${whatsappMessage}`;
-                
-                window.open(whatsappUrl, '_blank');
-                alert('سيتم فتح تطبيق واتساب لإرسال رسالتك. شكراً لتواصلك معنا!');
-                
-                // إعادة تعيين النموذج
-                this.reset();
-            });
+function cardHTML(b) {
+  const images = b.images || [];
+  const media = images.length
+    ? `<div class="slides">${images.map((src,i)=>`<img src="${src}" alt="${b.title||''} - صورة ${i+1}" loading="lazy">`).join('')}</div>`
+    : coverHTML(b);
+  const priceHTML = (b.price === null || b.price === undefined || b.price === '')
+    ? `<span class="ask">السعر عند التأكيد</span>`
+    : `<span class="price">${money(b.price)}</span>${b.oldPrice ? `<span class="old">${money(b.oldPrice)}</span>` : ''}`;
+  return `<article class="card" data-id="${b.id}">
+    <div class="media">
+      ${media}
+      ${b.badge ? `<span class="badge">${b.badge}</span>` : ''}
+      ${images.length>1 ? `<button class="arrow prev" aria-label="السابق">‹</button><button class="arrow next" aria-label="التالي">›</button>` : ''}
+    </div>
+    <div class="info">
+      <h3>${b.title||''}</h3>
+      ${b.author?`<div class="author">${b.author}</div>`:''}
+      ${b.description?`<p class="desc">${b.description}</p>`:''}
+      <div class="price-row">${priceHTML}</div>
+      <div class="actions-row">
+        <button class="btn add" ${b.available===false?'disabled':''}>${b.available===false?'غير متوفر':'أضف للسلة'}</button>
+        <span class="avail ${b.available===false?'out':''}">${b.available===false?'نفد':'متوفر'}</span>
+      </div>
+    </div>
+  </article>`;
+}
 
-            // نموذج تسجيل الدخول
-            document.getElementById('loginForm').addEventListener('submit', function(e) {
-                e.preventDefault();
-                
-                const name = document.getElementById('loginName').value;
-                const phone = document.getElementById('loginPhone').value;
-                const profilePicture = document.getElementById('profilePicture').files[0];
-                
-                let profileImage = 'https://randomuser.me/api/portraits/men/75.jpg';
-                
-                if (profilePicture) {
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        profileImage = e.target.result;
-                        completeLogin(name, phone, profileImage);
-                    };
-                    reader.readAsDataURL(profilePicture);
-                } else {
-                    completeLogin(name, phone, profileImage);
-                }
-            });
+function render() {
+  const list = filtered();
+  const shown = list.slice(0, state.shown);
+  if (!list.length) {
+    grid.innerHTML = `<div class="empty">لا توجد كتب مطابقة.</div>`;
+    statusEl.textContent = '';
+    moreBtn.hidden = true;
+    return;
+  }
+  statusEl.textContent = `عرض ${shown.length} من ${list.length} كتاب`;
+  grid.innerHTML = shown.map(cardHTML).join('');
+  moreBtn.hidden = shown.length >= list.length;
+}
 
-            // نموذج تعديل الملف الشخصي
-            document.getElementById('editProfileForm').addEventListener('submit', function(e) {
-                e.preventDefault();
-                
-                const name = document.getElementById('editName').value;
-                const phone = document.getElementById('editPhone').value;
-                const email = document.getElementById('editEmail').value;
-                const profilePicture = document.getElementById('editProfilePicture').files[0];
-                
-                if (profilePicture) {
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        updateProfile(name, phone, email, e.target.result);
-                    };
-                    reader.readAsDataURL(profilePicture);
-                } else {
-                    updateProfile(name, phone, email, state.currentUser.profileImage);
-                }
-            });
+moreBtn.addEventListener('click', () => { state.shown += PAGE; render(); });
 
-            // زر تسجيل الخروج
-            document.getElementById('logoutBtn').addEventListener('click', logout);
+/* أسهم تمرير الصور */
+grid.addEventListener('click', e => {
+  const card = e.target.closest('.card'); if(!card) return;
+  if (e.target.classList.contains('arrow')) {
+    const slides = card.querySelector('.slides'); if(!slides) return;
+    const w = slides.clientWidth;
+    slides.scrollBy({ left: e.target.classList.contains('prev') ? -w : w, behavior:'smooth' });
+    return;
+  }
+  if (e.target.classList.contains('add')) {
+    const b = BOOKS.find(x => x.id === card.dataset.id); if(!b) return;
+    addToCart(b.id);
+  }
+});
 
-            // تغيير صورة الملف الشخصي
-            document.getElementById('profilePicture').addEventListener('change', function(e) {
-                if (this.files && this.files[0]) {
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        document.getElementById('profileImage').src = e.target.result;
-                    };
-                    reader.readAsDataURL(this.files[0]);
-                }
-            });
-            
-            document.getElementById('editProfilePicture').addEventListener('change', function(e) {
-                if (this.files && this.files[0]) {
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        document.getElementById('editProfileImage').src = e.target.result;
-                    };
-                    reader.readAsDataURL(this.files[0]);
-                }
-            });
+/* ============ السلة ============ */
+function findBook(id) { return BOOKS.find(b => b.id === id); }
+function cartCount() { return cart.reduce((s,i) => s + i.qty, 0); }
+function cartSubtotal() {
+  return cart.reduce((s,i) => {
+    const b = findBook(i.id); if(!b) return s;
+    return s + (Number(b.price)||0) * i.qty;
+  }, 0);
+}
+function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); updateCartUI(); }
 
-            // زر إتمام الطلب عبر واتساب
-            document.getElementById('checkoutBtn').addEventListener('click', function() {
-                if (state.cart.length === 0) {
-                    alert('سلة التسوق فارغة. أضف بعض الكتب قبل إتمام الطلب.');
-                    return;
-                }
-                
-                let orderMessage = `مرحباً، أريد طلب الكتب التالية:%0A%0A`;
-                
-                state.cart.forEach((item, index) => {
-                    const book = books.find(b => b.id === item.id);
-                    orderMessage += `${index + 1}. ${book.title} - ${item.quantity} نسخة - $${(book.price * item.quantity).toFixed(2)}%0A`;
-                });
-                
-                const cartTotal = calculateCartTotal();
-                orderMessage += `%0Aالمجموع: $${cartTotal.total.toFixed(2)}%0A%0A`;
-                orderMessage += `الاسم: ${state.currentUser ? state.currentUser.name : 'زائر'}%0A`;
-                orderMessage += `رقم الهاتف: ${state.currentUser ? state.currentUser.phone : 'لم يتم التحديد'}`;
-                
-                const whatsappUrl = `https://wa.me/96181400899?text=${orderMessage}`;
-                window.open(whatsappUrl, '_blank');
-            });
+function addToCart(id) {
+  const b = findBook(id); if(!b || b.available === false) return;
+  const found = cart.find(i => i.id === id);
+  if (found) found.qty++; else cart.push({ id, qty: 1 });
+  saveCart();
+  toast('تمت الإضافة إلى السلة');
+}
+function setQty(id, q) {
+  const it = cart.find(i => i.id === id); if(!it) return;
+  it.qty = Math.max(0, q);
+  if (it.qty === 0) cart = cart.filter(i => i.id !== id);
+  saveCart();
+}
+function removeItem(id) { cart = cart.filter(i => i.id !== id); saveCart(); }
 
-            // لوحة التحكم
-            document.getElementById('adminToggle').addEventListener('click', function() {
-                if (state.currentUser) {
-                    state.adminMode = !state.adminMode;
-                    document.getElementById('adminPanel').classList.toggle('active');
-                    document.getElementById('adminOverlay').classList.toggle('active');
-                    renderBookAvailabilityControls();
-                } else {
-                    alert('يجب تسجيل الدخول للوصول إلى لوحة التحكم');
-                }
-            });
+function renderCart() {
+  const itemsEl = $('#items');
+  if (!cart.length) {
+    itemsEl.innerHTML = `<div class="empty-cart">السلة فارغة</div>`;
+  } else {
+    itemsEl.innerHTML = cart.map(i => {
+      const b = findBook(i.id); if(!b) return '';
+      const thumb = (b.images && b.images[0])
+        ? `<div class="thumb"><img src="${b.images[0]}" alt=""></div>`
+        : `<div class="thumb c${(b.title||'').length%3}"></div>`;
+      return `<div class="line">
+        ${thumb}
+        <div>
+          <h4>${b.title||''}</h4>
+          <div class="u">${b.price==null?'السعر عند التأكيد':money(b.price)}</div>
+          <div class="qty">
+            <button data-act="dec" aria-label="ناقص">−</button>
+            <output>${i.qty}</output>
+            <button data-act="inc" aria-label="زائد">+</button>
+            <button class="rm" data-act="rm">حذف</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  const c = cartCount();
+  $('#cartCount').textContent = c;
+  $('#sCount').textContent = c;
+  const sub = cartSubtotal();
+  $('#sSub').textContent = money(sub);
+  $('#sDisc').textContent = money(0);
+  $('#sTotal').textContent = money(sub);
+}
 
-            document.getElementById('closeAdminPanel').addEventListener('click', function() {
-                state.adminMode = false;
-                document.getElementById('adminPanel').classList.remove('active');
-                document.getElementById('adminOverlay').classList.remove('active');
-            });
+$('#items').addEventListener('click', e => {
+  const act = e.target.dataset.act; if(!act) return;
+  const line = e.target.closest('.line'); if(!line) return;
+  const id = cart.find(i => {
+    const b = findBook(i.id);
+    return b && line.querySelector('h4') && line.querySelector('h4').textContent === (b.title||'');
+  })?.id;
+  if(!id) return;
+  const it = cart.find(i => i.id === id);
+  if (act === 'inc') setQty(id, it.qty+1);
+  if (act === 'dec') setQty(id, it.qty-1);
+  if (act === 'rm') removeItem(id);
+});
 
-            document.getElementById('adminOverlay').addEventListener('click', function() {
-                state.adminMode = false;
-                document.getElementById('adminPanel').classList.remove('active');
-                this.classList.remove('active');
-            });
+function updateCartUI() { renderCart(); }
 
-            // معاينة صورة الملف الشخصي بالنقر
-            document.getElementById('profilePreview').addEventListener('click', function() {
-                document.getElementById('profilePicture').click();
-            });
-            
-            document.getElementById('editProfilePreview').addEventListener('click', function() {
-                document.getElementById('editProfilePicture').click();
-            });
+/* فتح/إغلاق السلة */
+const overlay = $('#overlay'), drawer = $('#drawer');
+function openCart() { overlay.classList.add('on'); drawer.classList.add('on'); drawer.setAttribute('aria-hidden','false'); }
+function closeCart() { overlay.classList.remove('on'); drawer.classList.remove('on'); drawer.setAttribute('aria-hidden','true'); }
+$('#cartBtn').addEventListener('click', openCart);
+$('#closeCart').addEventListener('click', closeCart);
+overlay.addEventListener('click', closeCart);
+$('#menuBtn').addEventListener('click', () => {
+  const nav = $('#nav'); nav.classList.toggle('open');
+  $('#menuBtn').setAttribute('aria-expanded', nav.classList.contains('open'));
+});
 
-            // تسجيل الخروج من القائمة المنسدلة
-            document.addEventListener('click', function(e) {
-                if (e.target.id === 'userLogout') {
-                    e.preventDefault();
-                    logout();
-                }
-            });
-        }
+/* إرسال الطلب عبر واتساب */
+$('#orderForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!cart.length) { toast('السلة فارغة'); return; }
+  const name = $('#oName').value.trim();
+  const phone = $('#oPhone').value.trim();
+  const area = $('#oArea').value.trim();
+  const note = $('#oNote').value.trim();
+  if (!name || !phone || !area) { toast('يرجى ملء الحقول المطلوبة'); return; }
+  let msg = `*طلب جديد من بين السطور*%0A%0A`;
+  msg += `*الاسم:* ${name}%0A*الهاتف:* ${phone}%0A*العنوان:* ${area}%0A%0A*الكتب:*%0A`;
+  cart.forEach((i,idx) => {
+    const b = findBook(i.id);
+    if (b) msg += `${idx+1}. ${b.title} × ${i.qty} ${b.price!=null?'— '+money(b.price):''}%0A`;
+  });
+  msg += `%0A*الإجمالي:* ${money(cartSubtotal())}`;
+  if (note) msg += `%0A*ملاحظة:* ${note}`;
+  window.open(`https://wa.me/${WHATSAPP}?text=${msg}`, '_blank');
+});
 
-        // تبديل القائمة المتنقلة
-        function toggleMobileMenu() {
-            state.mobileMenuOpen = !state.mobileMenuOpen;
-            const mobileNavLinks = document.getElementById('mobileNavLinks');
-            if (state.mobileMenuOpen) {
-                mobileNavLinks.classList.add('active');
-                document.getElementById('mobileMenuBtn').innerHTML = '<i class="fas fa-times"></i>';
-            } else {
-                mobileNavLinks.classList.remove('active');
-                document.getElementById('mobileMenuBtn').innerHTML = '<i class="fas fa-bars"></i>';
-            }
-        }
+/* نموذج التواصل */
+$('#contactForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#cName').value.trim();
+  const phone = $('#cPhone').value.trim();
+  const subject = $('#cSubject').value;
+  const body = $('#cMsg').value.trim();
+  if(!name||!phone||!body) { toast('يرجى ملء الحقول'); return; }
+  const msg = `*رسالة من موقع بين السطور*%0A*الاسم:* ${name}%0A*الهاتف:* ${phone}%0A*الموضوع:* ${subject}%0A*الرسالة:* ${body}`;
+  window.open(`https://wa.me/${WHATSAPP}?text=${msg}`, '_blank');
+});
 
-        // إغلاق القائمة المتنقلة
-        function closeMobileMenu() {
-            state.mobileMenuOpen = false;
-            document.getElementById('mobileNavLinks').classList.remove('active');
-            document.getElementById('mobileMenuBtn').innerHTML = '<i class="fas fa-bars"></i>';
-        }
+/* أدوات */
+function toast(m) {
+  toastEl.textContent = m;
+  toastEl.classList.add('on');
+  clearTimeout(toastEl._t);
+  toastEl._t = setTimeout(() => toastEl.classList.remove('on'), 1800);
+}
 
-        // البحث عن الكتب
-        function performSearch() {
-            state.searchQuery = document.getElementById('bookSearch').value.toLowerCase();
-            state.currentPage = 1;
-            renderBooks();
-        }
+$('#year').textContent = new Date().getFullYear();
 
-        function performAllSearch() {
-            state.searchQuery = document.getElementById('allBookSearch').value.toLowerCase();
-            state.currentPage = 1;
-            renderAllBooks();
-        }
-
-        // إكمال تسجيل الدخول
-        function completeLogin(name, phone, profileImage) {
-            state.currentUser = {
-                name: name,
-                phone: phone,
-                profileImage: profileImage,
-                email: ''
-            };
-            
-            // تحديث عدد مرات الدخول
-            state.userLoginCount++;
-            state.lastLogin = new Date().toLocaleString('ar-LB');
-            
-            // حفظ في localStorage
-            saveToLocalStorage();
-            
-            // تحديث واجهة المستخدم
-            updateUserUI();
-            
-            alert(`مرحباً ${name}! تم تسجيل دخولك بنجاح.`);
-            
-            // إعادة تعيين النموذج
-            document.getElementById('loginForm').reset();
-            
-            // عرض قسم تعديل الملف الشخصي
-            showProfileEditSection();
-        }
-
-        // تحديث الملف الشخصي
-        function updateProfile(name, phone, email, profileImage) {
-            state.currentUser.name = name;
-            state.currentUser.phone = phone;
-            state.currentUser.profileImage = profileImage;
-            if (email) state.currentUser.email = email;
-            
-            saveToLocalStorage();
-            updateUserUI();
-            
-            alert('تم تحديث الملف الشخصي بنجاح!');
-        }
-
-        // تسجيل الخروج
-        function logout() {
-            state.currentUser = null;
-            saveToLocalStorage();
-            updateUserUI();
-            
-            alert('تم تسجيل الخروج بنجاح');
-            
-            // العودة إلى قسم تسجيل الدخول
-            showLoginSection();
-            
-            // إغلاق القائمة المنسدلة
-            const dropdown = document.getElementById('userDropdown');
-            if (dropdown) {
-                dropdown.classList.remove('active');
-            }
-        }
-
-        // تحديث واجهة المستخدم حسب حالة تسجيل الدخول
-        function updateUserUI() {
-            const userProfileContainer = document.getElementById('userProfileContainer');
-            const loginNavItem = document.getElementById('loginNavItem');
-            const mobileLoginNavItem = document.getElementById('mobileLoginNavItem');
-            const userStats = document.getElementById('userStats');
-            
-            if (state.currentUser) {
-                // إظهار الملف الشخصي في الرأس
-                userProfileContainer.style.display = 'flex';
-                document.getElementById('headerUserAvatar').querySelector('img').src = state.currentUser.profileImage;
-                document.getElementById('userNameHeader').textContent = state.currentUser.name;
-                
-                // تحديث رابط تسجيل الدخول في القائمة
-                loginNavItem.querySelector('a').innerHTML = 'الملف الشخصي';
-                mobileLoginNavItem.querySelector('a').innerHTML = 'الملف الشخصي';
-                
-                // تحديث قسم تسجيل الدخول
-                document.getElementById('userName').textContent = state.currentUser.name;
-                document.getElementById('loginCount').textContent = state.userLoginCount;
-                document.getElementById('lastLogin').textContent = state.lastLogin || '-';
-                userStats.style.display = 'block';
-                
-                // تعبئة بيانات تعديل الملف الشخصي
-                document.getElementById('editName').value = state.currentUser.name;
-                document.getElementById('editPhone').value = state.currentUser.phone;
-                document.getElementById('editEmail').value = state.currentUser.email || '';
-                document.getElementById('editProfileImage').src = state.currentUser.profileImage;
-            } else {
-                // إخفاء الملف الشخصي من الرأس
-                userProfileContainer.style.display = 'none';
-                
-                // إعادة رابط تسجيل الدخول
-                loginNavItem.querySelector('a').innerHTML = 'تسجيل الدخول';
-                mobileLoginNavItem.querySelector('a').innerHTML = 'تسجيل الدخول';
-                
-                // إخفاء إحصائيات المستخدم
-                userStats.style.display = 'none';
-                
-                // إظهار قسم تسجيل الدخول
-                showLoginSection();
-            }
-        }
-
-        // إظهار قسم تسجيل الدخول
-        function showLoginSection() {
-            document.getElementById('loginFormSection').style.display = 'block';
-            document.getElementById('profileEditSection').style.display = 'none';
-        }
-
-        // إظهار قسم تعديل الملف الشخصي
-        function showProfileEditSection() {
-            document.getElementById('loginFormSection').style.display = 'none';
-            document.getElementById('profileEditSection').style.display = 'block';
-        }
-
-        // إظهار القسم النشط
-        function showActiveSection() {
-            const hash = window.location.hash || '#home';
-            const sectionId = hash.substring(1);
-            showSection(sectionId);
-            
-            // تحديث الروابط النشطة
-            const navLinks = document.querySelectorAll('.nav-link');
-            navLinks.forEach(link => {
-                if (link.getAttribute('data-section') === sectionId) {
-                    link.classList.add('active');
-                } else {
-                    link.classList.remove('active');
-                }
-            });
-        }
-
-        // إظهار قسم محدد
-        function showSection(sectionId) {
-            // إخفاء جميع الأقسام
-            const sections = document.querySelectorAll('.page-section');
-            sections.forEach(section => {
-                section.classList.remove('active');
-            });
-            
-            // إظهار القسم المطلوب
-            const targetSection = document.getElementById(sectionId);
-            if (targetSection) {
-                targetSection.classList.add('active');
-                
-                // إذا كان المستخدم مسجلاً دخولاً وقسم تسجيل الدخول، عرض تعديل الملف الشخصي
-                if (sectionId === 'login' && state.currentUser) {
-                    showProfileEditSection();
-                } else if (sectionId === 'login') {
-                    showLoginSection();
-                }
-            }
-            
-            // تحديث عنوان URL
-            window.location.hash = sectionId;
-            
-            // إذا كان القسم هو السلة، قم بتحديث واجهة المستخدم
-            if (sectionId === 'cart') {
-                updateCartUI();
-            }
-            
-            // إذا كان القسم هو الكتب، قم بعرض الكتب
-            if (sectionId === 'books') {
-                renderAllBooks();
-            }
-        }
-
-        // عرض الكتب مع التصفية والبحث
-        function renderBooks() {
-            const featuredBooksContainer = document.getElementById('featuredBooks');
-            const paginationContainer = document.getElementById('featuredPagination');
-            
-            // تصفية الكتب
-            let filteredBooks = books;
-            
-            if (state.currentCategory !== 'all') {
-                filteredBooks = filteredBooks.filter(book => book.category === state.currentCategory);
-            }
-            
-            if (state.searchQuery) {
-                filteredBooks = filteredBooks.filter(book => 
-                    book.title.toLowerCase().includes(state.searchQuery) || 
-                    book.author.toLowerCase().includes(state.searchQuery) ||
-                    book.description.toLowerCase().includes(state.searchQuery)
-                );
-            }
-            
-            // حساب عدد الصفحات
-            const totalPages = Math.ceil(filteredBooks.length / state.booksPerPage);
-            
-            // الحصول على الكتب للصفحة الحالية
-            const startIndex = (state.currentPage - 1) * state.booksPerPage;
-            const endIndex = startIndex + state.booksPerPage;
-            const booksToShow = filteredBooks.slice(startIndex, endIndex);
-            
-            // عرض الكتب
-            featuredBooksContainer.innerHTML = '';
-            
-            if (booksToShow.length === 0) {
-                const noBooksMessage = 'لا توجد كتب تطابق معايير البحث.';
-                featuredBooksContainer.innerHTML = `<p style="text-align: center; grid-column: 1/-1; font-size: 18px; padding: 40px 0;">${noBooksMessage}</p>`;
-                paginationContainer.innerHTML = '';
-                return;
-            }
-            
-            booksToShow.forEach(book => {
-                const bookElement = createBookElement(book);
-                featuredBooksContainer.appendChild(bookElement);
-            });
-            
-            // عرض أزرار الصفحات
-            renderPagination(paginationContainer, totalPages, 'featured');
-        }
-
-        // عرض جميع الكتب
-        function renderAllBooks() {
-            const allBooksContainer = document.getElementById('allBooks');
-            const paginationContainer = document.getElementById('allBooksPagination');
-            
-            // تصفية الكتب
-            let filteredBooks = books;
-            
-            if (state.searchQuery) {
-                filteredBooks = filteredBooks.filter(book => 
-                    book.title.toLowerCase().includes(state.searchQuery) || 
-                    book.author.toLowerCase().includes(state.searchQuery) ||
-                    book.description.toLowerCase().includes(state.searchQuery)
-                );
-            }
-            
-            // حساب عدد الصفحات
-            const totalPages = Math.ceil(filteredBooks.length / state.booksPerPage);
-            
-            // الحصول على الكتب للصفحة الحالية
-            const startIndex = (state.currentPage - 1) * state.booksPerPage;
-            const endIndex = startIndex + state.booksPerPage;
-            const booksToShow = filteredBooks.slice(startIndex, endIndex);
-            
-            // عرض الكتب
-            allBooksContainer.innerHTML = '';
-            
-            if (booksToShow.length === 0) {
-                const noBooksMessage = 'لا توجد كتب تطابق معايير البحث.';
-                allBooksContainer.innerHTML = `<p style="text-align: center; grid-column: 1/-1; font-size: 18px; padding: 40px 0;">${noBooksMessage}</p>`;
-                paginationContainer.innerHTML = '';
-                return;
-            }
-            
-            booksToShow.forEach(book => {
-                const bookElement = createBookElement(book);
-                allBooksContainer.appendChild(bookElement);
-            });
-            
-            // عرض أزرار الصفحات
-            renderPagination(paginationContainer, totalPages, 'all');
-        }
-
-        // عرض أزرار الصفحات
-        function renderPagination(container, totalPages, type) {
-            container.innerHTML = '';
-            
-            if (totalPages <= 1) return;
-            
-            // تحديد عدد أزرار الصفحات المرئية
-            const maxVisiblePages = 5;
-            let startPage = Math.max(1, state.currentPage - Math.floor(maxVisiblePages / 2));
-            let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
-            
-            if (endPage - startPage + 1 < maxVisiblePages) {
-                startPage = Math.max(1, endPage - maxVisiblePages + 1);
-            }
-            
-            // زر الصفحة الأولى
-            if (startPage > 1) {
-                const firstPageBtn = document.createElement('button');
-                firstPageBtn.className = 'pagination-btn';
-                firstPageBtn.textContent = 'الأولى';
-                firstPageBtn.addEventListener('click', () => {
-                    state.currentPage = 1;
-                    if (type === 'featured') {
-                        renderBooks();
-                    } else {
-                        renderAllBooks();
-                    }
-                });
-                container.appendChild(firstPageBtn);
-            }
-            
-            // أزرار الصفحات
-            for (let i = startPage; i <= endPage; i++) {
-                const pageBtn = document.createElement('button');
-                pageBtn.className = `pagination-btn ${i === state.currentPage ? 'active' : ''}`;
-                pageBtn.textContent = i;
-                pageBtn.addEventListener('click', () => {
-                    state.currentPage = i;
-                    if (type === 'featured') {
-                        renderBooks();
-                    } else {
-                        renderAllBooks();
-                    }
-                });
-                container.appendChild(pageBtn);
-            }
-            
-            // زر الصفحة الأخيرة
-            if (endPage < totalPages) {
-                const lastPageBtn = document.createElement('button');
-                lastPageBtn.className = 'pagination-btn';
-                lastPageBtn.textContent = 'الأخيرة';
-                lastPageBtn.addEventListener('click', () => {
-                    state.currentPage = totalPages;
-                    if (type === 'featured') {
-                        renderBooks();
-                    } else {
-                        renderAllBooks();
-                    }
-                });
-                container.appendChild(lastPageBtn);
-            }
-        }
-
-        // إنشاء عنصر كتاب
-        function createBookElement(book) {
-            const bookElement = document.createElement('div');
-            bookElement.className = 'book-card';
-            
-            bookElement.innerHTML = `
-                <div class="book-image">
-                    <div class="book-slider" id="slider-${book.id}">
-                        ${book.images.map(img => `<img src="${img}" alt="${book.title}">`).join('')}
-                    </div>
-                    ${book.isNew ? '<div class="book-badge">جديد</div>' : ''}
-                    <button class="slider-btn slider-prev" data-slider="${book.id}">
-                        <i class="fas fa-chevron-right"></i>
-                    </button>
-                    <button class="slider-btn slider-next" data-slider="${book.id}">
-                        <i class="fas fa-chevron-left"></i>
-                    </button>
-                    <div class="slider-controls">
-                        ${book.images.map((_, index) => `<div class="slider-dot ${index === 0 ? 'active' : ''}" data-slider="${book.id}" data-index="${index}"></div>`).join('')}
-                    </div>
-                </div>
-                <div class="book-info">
-                    <h3 class="book-title">${book.title}</h3>
-                    <p class="book-author">${book.author}</p>
-                    <p class="book-description">${book.description}</p>
-                    <div class="book-meta">
-                        <div>
-                            <span>المشترين: ${book.buyers.toLocaleString()}</span>
-                            <span> | القراء: ${book.readers.toLocaleString()}</span>
-                        </div>
-                        <div class="book-rating">
-                            <i class="fas fa-star" style="color: #f1c40f;"></i> ${book.rating}
-                        </div>
-                    </div>
-                    <div class="book-price">
-                        $${book.price.toFixed(2)}
-                        ${book.oldPrice ? `<span class="book-old-price">$${book.oldPrice.toFixed(2)}</span>` : ''}
-                        ${book.discount ? `<span class="book-discount">${book.discount}% تخفيض</span>` : ''}
-                    </div>
-                    <div class="book-actions">
-                        <div class="availability ${book.available ? 'available' : 'unavailable'}">
-                            <i class="fas ${book.available ? 'fa-check-circle' : 'fa-times-circle'}"></i>
-                            ${book.available ? 'متوفر' : 'غير متوفر'}
-                        </div>
-                        <button class="btn add-to-cart" data-id="${book.id}" ${!book.available ? 'disabled' : ''}>
-                            ${!book.available ? 'غير متوفر' : 'أضف إلى السلة'}
-                        </button>
-                    </div>
-                </div>
-            `;
-            
-            // إعداد معالج الأحداث لأزرار المنزلق
-            const sliderId = book.id;
-            let currentSlide = 0;
-            
-            // زر التالي
-            bookElement.querySelector('.slider-next').addEventListener('click', function() {
-                currentSlide = (currentSlide + 1) % book.images.length;
-                updateSlider(sliderId, currentSlide);
-            });
-            
-            // زر السابق
-            bookElement.querySelector('.slider-prev').addEventListener('click', function() {
-                currentSlide = (currentSlide - 1 + book.images.length) % book.images.length;
-                updateSlider(sliderId, currentSlide);
-            });
-            
-            // النقاط
-            const sliderDots = bookElement.querySelectorAll('.slider-dot');
-            sliderDots.forEach(dot => {
-                dot.addEventListener('click', function() {
-                    const index = parseInt(this.getAttribute('data-index'));
-                    currentSlide = index;
-                    updateSlider(sliderId, currentSlide);
-                });
-            });
-            
-            // زر إضافة إلى السلة
-            const addToCartBtn = bookElement.querySelector('.add-to-cart');
-            addToCartBtn.addEventListener('click', function() {
-                if (book.available) {
-                    addToCart(book.id);
-                }
-            });
-            
-            return bookElement;
-        }
-
-        // تحديث المنزلق
-        function updateSlider(sliderId, slideIndex) {
-            const slider = document.getElementById(`slider-${sliderId}`);
-            const dots = document.querySelectorAll(`.slider-dot[data-slider="${sliderId}"]`);
-            
-            if (slider) {
-                slider.style.transform = `translateX(-${slideIndex * 100}%)`;
-                
-                dots.forEach(dot => dot.classList.remove('active'));
-                if (dots[slideIndex]) {
-                    dots[slideIndex].classList.add('active');
-                }
-            }
-        }
-
-        // إضافة كتاب إلى السلة
-        function addToCart(bookId) {
-            const existingItem = state.cart.find(item => item.id === bookId);
-            
-            if (existingItem) {
-                existingItem.quantity += 1;
-            } else {
-                state.cart.push({
-                    id: bookId,
-                    quantity: 1
-                });
-            }
-            
-            // تحديث واجهة المستخدم
-            updateCartUI();
-            
-            // حفظ في localStorage
-            saveToLocalStorage();
-            
-            // عرض رسالة تأكيد
-            const book = books.find(b => b.id === bookId);
-            const message = `تمت إضافة "${book.title}" إلى سلة التسوق.`;
-            alert(message);
-        }
-
-        // تحديث واجهة سلة التسوق
-        function updateCartUI() {
-            const cartItemsContainer = document.getElementById('cartItems');
-            const emptyCartMessage = document.getElementById('emptyCartMessage');
-            const cartCountElements = document.querySelectorAll('.cart-count');
-            const summaryItemsCount = document.getElementById('summaryItemsCount');
-            const summarySubtotal = document.getElementById('summarySubtotal');
-            const summaryDiscount = document.getElementById('summaryDiscount');
-            const summaryTotal = document.getElementById('summaryTotal');
-            
-            // تحديث عدد العناصر في السلة
-            const totalItems = state.cart.reduce((sum, item) => sum + item.quantity, 0);
-            cartCountElements.forEach(element => {
-                element.textContent = totalItems;
-            });
-            
-            // إذا كانت السلة فارغة
-            if (state.cart.length === 0) {
-                emptyCartMessage.style.display = 'block';
-                cartItemsContainer.innerHTML = '';
-                cartItemsContainer.appendChild(emptyCartMessage);
-                
-                // تحديث الملخص
-                summaryItemsCount.textContent = '0';
-                summarySubtotal.textContent = '$0.00';
-                summaryDiscount.textContent = '$0.00';
-                summaryTotal.textContent = '$0.00';
-                
-                return;
-            }
-            
-            // إخفاء رسالة السلة الفارغة
-            emptyCartMessage.style.display = 'none';
-            
-            // عرض عناصر السلة
-            let cartItemsHTML = '';
-            
-            state.cart.forEach(cartItem => {
-                const book = books.find(b => b.id === cartItem.id);
-                const itemTotal = book.price * cartItem.quantity;
-                const itemDiscount = book.oldPrice ? (book.oldPrice - book.price) * cartItem.quantity : 0;
-                
-                cartItemsHTML += `
-                    <div class="cart-item" data-id="${book.id}">
-                        <div class="cart-item-image">
-                            <img src="${book.images[0]}" alt="${book.title}">
-                        </div>
-                        <div class="cart-item-details">
-                            <h3 class="cart-item-title">${book.title}</h3>
-                            <p class="book-author">${book.author}</p>
-                            <div class="cart-item-price">$${itemTotal.toFixed(2)}</div>
-                            <div class="cart-item-quantity">
-                                <button class="quantity-btn decrease-quantity" data-id="${book.id}">-</button>
-                                <input type="number" class="quantity-input" value="${cartItem.quantity}" min="1" data-id="${book.id}">
-                                <button class="quantity-btn increase-quantity" data-id="${book.id}">+</button>
-                            </div>
-                            <button class="remove-item" data-id="${book.id}">
-                                <i class="fas fa-trash"></i> إزالة
-                            </button>
-                        </div>
-                    </div>
-                `;
-            });
-            
-            cartItemsContainer.innerHTML = cartItemsHTML;
-            
-            // تحديث الملخص
-            const cartSummary = calculateCartTotal();
-            summaryItemsCount.textContent = totalItems;
-            summarySubtotal.textContent = `$${cartSummary.subtotal.toFixed(2)}`;
-            summaryDiscount.textContent = `-$${cartSummary.discount.toFixed(2)}`;
-            summaryTotal.textContent = `$${cartSummary.total.toFixed(2)}`;
-            
-            // إعداد معالجات الأحداث لعناصر السلة
-            setupCartEventListeners();
-        }
-
-        // إعداد معالجات الأحداث لعناصر السلة
-        function setupCartEventListeners() {
-            // زيادة الكمية
-            document.querySelectorAll('.increase-quantity').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const bookId = parseInt(this.getAttribute('data-id'));
-                    const cartItem = state.cart.find(item => item.id === bookId);
-                    
-                    if (cartItem) {
-                        cartItem.quantity += 1;
-                        updateCartUI();
-                        saveToLocalStorage();
-                    }
-                });
-            });
-            
-            // تقليل الكمية
-            document.querySelectorAll('.decrease-quantity').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const bookId = parseInt(this.getAttribute('data-id'));
-                    const cartItem = state.cart.find(item => item.id === bookId);
-                    
-                    if (cartItem) {
-                        if (cartItem.quantity > 1) {
-                            cartItem.quantity -= 1;
-                        } else {
-                            // إزالة العنصر إذا كانت الكمية 1
-                            state.cart = state.cart.filter(item => item.id !== bookId);
-                        }
-                        
-                        updateCartUI();
-                        saveToLocalStorage();
-                    }
-                });
-            });
-            
-            // تحديث الكمية يدوياً
-            document.querySelectorAll('.quantity-input').forEach(input => {
-                input.addEventListener('change', function() {
-                    const bookId = parseInt(this.getAttribute('data-id'));
-                    const newQuantity = parseInt(this.value);
-                    
-                    if (newQuantity < 1) {
-                        this.value = 1;
-                        return;
-                    }
-                    
-                    const cartItem = state.cart.find(item => item.id === bookId);
-                    
-                    if (cartItem) {
-                        cartItem.quantity = newQuantity;
-                        updateCartUI();
-                        saveToLocalStorage();
-                    }
-                });
-            });
-            
-            // إزالة العنصر
-            document.querySelectorAll('.remove-item').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const bookId = parseInt(this.getAttribute('data-id'));
-                    
-                    const confirmMessage = 'هل أنت متأكد من إزالة هذا الكتاب من السلة؟';
-                    
-                    if (confirm(confirmMessage)) {
-                        state.cart = state.cart.filter(item => item.id !== bookId);
-                        updateCartUI();
-                        saveToLocalStorage();
-                    }
-                });
-            });
-        }
-
-        // حساب إجمالي السلة
-        function calculateCartTotal() {
-            let subtotal = 0;
-            let discount = 0;
-            
-            state.cart.forEach(cartItem => {
-                const book = books.find(b => b.id === cartItem.id);
-                subtotal += book.price * cartItem.quantity;
-                
-                if (book.oldPrice) {
-                    discount += (book.oldPrice - book.price) * cartItem.quantity;
-                }
-            });
-            
-            const total = subtotal - discount;
-            
-            return {
-                subtotal,
-                discount,
-                total
-            };
-        }
-
-        // عرض عناصر التحكم في توفر الكتب
-        function renderBookAvailabilityControls() {
-            const container = document.getElementById('bookAvailabilityList');
-            container.innerHTML = '';
-            
-            books.forEach(book => {
-                const control = document.createElement('div');
-                control.className = 'availability-toggle';
-                control.innerHTML = `
-                    <span>${book.title}</span>
-                    <label class="toggle-switch">
-                        <input type="checkbox" ${book.available ? 'checked' : ''} data-id="${book.id}">
-                        <span class="toggle-slider"></span>
-                    </label>
-                `;
-                
-                const toggle = control.querySelector('input');
-                toggle.addEventListener('change', function() {
-                    const bookId = parseInt(this.getAttribute('data-id'));
-                    const bookIndex = books.findIndex(b => b.id === bookId);
-                    
-                    if (bookIndex !== -1) {
-                        books[bookIndex].available = this.checked;
-                        saveToLocalStorage();
-                        
-                        // تحديث عرض الكتب
-                        renderBooks();
-                        renderAllBooks();
-                    }
-                });
-                
-                container.appendChild(control);
-            });
-        }
-
-        // إضافة دعم تغيير حجم النافذة
-        window.addEventListener('resize', function() {
-            if (window.innerWidth > 768) {
-                closeMobileMenu();
-            }
-        });
-
-        // تحديث القسم النشط عند تغيير التجزئة
-        window.addEventListener('hashchange', showActiveSection);
-
-        // إضافة معالج الأحداث لفتح/إغلاق القائمة المنسدلة للمستخدم
-        document.addEventListener('click', function(e) {
-            const userProfileContainer = document.getElementById('userProfileContainer');
-            const userDropdown = document.getElementById('userDropdown');
-            
-            if (userProfileContainer && userDropdown) {
-                if (e.target.closest('#headerUserAvatar')) {
-                    // إذا تم النقر على الصورة الشخصية، قم بتبديل القائمة المنسدلة
-                    userDropdown.classList.toggle('active');
-                } else if (!e.target.closest('#userDropdown') && userDropdown.classList.contains('active')) {
-                    // إذا تم النقر خارج القائمة المنسدلة وكانت مفتوحة، قم بإغلاقها
-                    userDropdown.classList.remove('active');
-                }
-            }
-        });
-    </script>
+/* بدء العرض */
+render();
+updateCartUI();
+</script>
 </body>
 </html>
