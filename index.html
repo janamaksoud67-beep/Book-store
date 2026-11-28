@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>فيحاء — منصة المتاجر</title>
-<meta name="description" content="فيحاء: منصة متاجر في طرابلس ولبنان — ثلاثة متاجر مع طلب مباشر وتوصيل.">
+<meta name="description" content="فيحاء: منصة متاجر في طرابلس ولبنان — متاجر مع طلب مباشر وتوصيل.">
 <meta name="theme-color" content="#F2E9DC">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238C3B2E'/%3E%3Cpath d='M14 24h36M14 34h36M14 44h22' stroke='%23F2E9DC' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -232,11 +232,10 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
   <!-- لوحة الإدارة والطلبات الواردة (دائماً بالعربية) -->
   <section id="adminSection" dir="rtl" lang="ar" hidden>
     <div class="adminbar">
-      <b>إدارة فيحاء</b>
+      <b id="adminBadge">إدارة فيحاء</b>
       <button class="btn btn--sm" id="addStoreBtn" type="button">+ إضافة متجر</button>
       <button class="btn btn--sm" id="addItemBtn" type="button">+ إضافة منتج</button>
       <button class="btn btn--sm" id="xlBtn" type="button">📥 استيراد/تصدير Excel</button>
-      <button class="btn btn--ghost btn--sm" id="seedBtn" type="button" hidden>تحميل المتاجر الافتراضية</button>
       <button class="btn btn--ghost btn--sm" id="logoutBtn" type="button">خروج</button>
     </div>
 
@@ -323,10 +322,11 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
   </div>
 </dialog>
 
-<!-- دخول المدير -->
+<!-- دخول المدير / صاحب المتجر -->
 <dialog class="dlg" id="loginDlg" dir="rtl" lang="ar">
   <form id="loginForm" method="dialog">
-    <h2>دخول الإدارة</h2>
+    <h2>دخول الإدارة / المتجر</h2>
+    <p class="hint">أدخل البريد الإلكتروني وكلمة المرور الخاصة بحسابك (حساب الإدارة العام أو حساب صاحب المتجر).</p>
     <div class="field"><label for="lEmail">البريد الإلكتروني</label><input id="lEmail" type="email" required autocomplete="username" dir="ltr"></div>
     <div class="field"><label for="lPass">كلمة المرور</label><input id="lPass" type="password" required autocomplete="current-password" dir="ltr"></div>
     <p class="msg" id="lMsg" role="alert"></p>
@@ -338,10 +338,11 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
 <dialog class="dlg" id="storeDlg" dir="rtl" lang="ar">
   <form id="storeForm" method="dialog">
     <h2 id="storeT">متجر جديد</h2>
-    <div class="field"><label for="stName">اسم المتجر</label><input id="stName" required></div>
-    <div class="field"><label for="stType">تصنيف المتجر</label><input id="stType" required placeholder="مثال: كتب وروايات"></div>
+    <div class="field"><label for="stName">اسم المتجر</label><input id="stName" required placeholder="مثال: Angy Painting"></div>
+    <div class="field"><label for="stType">تصنيف المتجر</label><input id="stType" required placeholder="مثال: لوحات وفنون"></div>
     <div class="field"><label for="stMeta">مدة التوصيل والرسوم</label><input id="stMeta" placeholder="مثال: توصيل لكل لبنان"></div>
     <div class="field"><label for="stDesc">وصف المتجر</label><textarea id="stDesc" rows="2"></textarea></div>
+    <div class="field"><label for="stOwnerEmail">البريد الإلكتروني لصاحب المتجر</label><input id="stOwnerEmail" type="email" dir="ltr" placeholder="owner@store.com"><span class="hint">يجب أن يكون نفس الإيميل المسجّل لصاحب المتجر في Firebase Authentication لكي يفتح متجره وطلباته فقط.</span></div>
     <div class="row2">
       <div class="field"><label for="stTheme">مظهر المتجر الافتراضي</label>
         <select id="stTheme"><option value="light">فاتح (أبيض)</option><option value="dark">داكن (أسود)</option></select></div>
@@ -357,7 +358,7 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
   </form>
 </dialog>
 
-<!-- منتج -->
+<!-- منتج / لوحة -->
 <dialog class="dlg" id="itemDlg" dir="rtl" lang="ar">
   <form id="itemForm" method="dialog">
     <h2 id="itemT">منتج جديد</h2>
@@ -372,7 +373,7 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
     </div>
     <label class="check"><input id="itAvail" type="checkbox" checked> متوفر</label>
     <label class="check"><input id="itNew" type="checkbox"> شارة «جديد»</label>
-    <div class="field"><label for="itFiles">صور المنتج</label><input id="itFiles" type="file" accept="image/*" multiple></div>
+    <div class="field"><label for="itFiles">صور المنتج / اللوحة</label><input id="itFiles" type="file" accept="image/*" multiple></div>
     <div class="pvs" id="itPvs"></div>
     <p class="msg" id="itMsg" role="alert"></p>
     <div class="dlg-actions"><button class="btn" type="submit" id="itSave">حفظ</button><button class="btn btn--ghost" type="button" data-close>إلغاء</button></div>
@@ -416,13 +417,11 @@ const FIREBASE_CONFIG = {
   measurementId: "G-7ZBMWJ4K85"
 };
 const ADMIN_UID = 'W8Y6Fr5FE2YmWWXdIoJp8sHCu6b2';
-/* رقم واتساب الافتراضي (يُستعمل إذا لم يُضف رقم للمتجر). بالصيغة الدولية */
 const DEFAULT_WHATSAPP = '96181400899';
 const STORES_COL = 'bs_stores';
 const BOOKS_COL = 'bs_books';
 const ORDERS_COL = 'bs_orders';
 const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
-const FIRST = 'baina-al-soutour';
 const ACTIVE_ST = ['جديد', 'قيد التجهيز'];
 
 /* ================= النصوص حسب اللغة ================= */
@@ -433,7 +432,7 @@ const T = {
     cartTitle:'سلة الطلب', close:'إغلاق', items:'عدد العناصر', total:'الإجمالي', name:'الاسم', phone:'رقم الهاتف',
     address:'العنوان / المنطقة', note:'ملاحظة (اختياري)', sendApp:'إرسال الطلب عبر التطبيق', sendWa:'إرسال الطلب عبر واتساب',
     sending:'جارٍ الإرسال…', add:'أضف', avail:'✓ متوفر', out:'غير متوفر', isNew:'جديد', ask:'السعر عند التأكيد',
-    store:'المتجر', openStore:'فتح المتجر', stopped:'متوقف', noStores:'لا توجد متاجر مطابقة.',
+    store:'المتجر', openStore:'فتح المتجر', stopped:'متوقف', noStores:'لا توجد متاجر متاحة حالياً.',
     noItems:'لا توجد عناصر في هذا القسم حالياً.', allCats:'كل الأقسام', count:'عدد العناصر', emptyCart:'السلة فارغة.',
     remove:'إزالة', pending:n=>`${n} عنصر سعره عند التأكيد.`, added:n=>`أُضيف «${n}» إلى السلة`,
     diffStore:'السلة فيها منتجات من متجر آخر. تفريغها وإضافة هذا المنتج؟',
@@ -453,7 +452,7 @@ const T = {
     cartTitle:'Your order', close:'Close', items:'Items', total:'Total', name:'Name', phone:'Phone number',
     address:'Address / Area', note:'Note (optional)', sendApp:'Send order via the app', sendWa:'Send order via WhatsApp',
     sending:'Sending…', add:'Add', avail:'✓ In stock', out:'Out of stock', isNew:'New', ask:'Price on confirmation',
-    store:'Store', openStore:'Open store', stopped:'Paused', noStores:'No matching stores.',
+    store:'Store', openStore:'Open store', stopped:'Paused', noStores:'No stores available right now.',
     noItems:'No items in this category yet.', allCats:'All categories', count:'Items', emptyCart:'Your cart is empty.',
     remove:'Remove', pending:n=>`${n} item(s) priced on confirmation.`, added:n=>`“${n}” added to cart`,
     diffStore:'Your cart has items from another store. Clear it and add this item?',
@@ -469,46 +468,15 @@ const T = {
   }
 };
 const tr = (lang, k, ...a) => { const v = (T[lang] || T.ar)[k]; return typeof v === 'function' ? v(...a) : v; };
-/* اختيار الزبون (لغة/مظهر) له الأولوية على إعدادات المتجر */
 const langOf = st => state.pref.lang || (st && st.lang === 'en' ? 'en' : 'ar');
 const themeOf = st => state.pref.theme || (st && st.theme === 'dark' ? 'dark' : 'light');
-
-/* ================= بيانات افتراضية: ٣ متاجر ================= */
-const SEED_STORES = [
-  { id: FIRST, name: 'بين السطور', type: 'كتب وروايات', meta: 'كل سطر حكاية • توصيل لكل لبنان',
-    description: 'متجر بين السطور للكتب العربية المختارة بعناية في مختلف الأقسام.',
-    image: '', active: true, theme: 'light', lang: 'ar', whatsapp: '', order: 3000000, seed: true },
-  { id: 'store-2', name: 'بيت الأناقة', type: 'أزياء وإكسسوارات', meta: 'توصيل خلال 24 ساعة • طرابلس والشمال',
-    description: 'أزياء عصرية وإكسسوارات بأسعار مناسبة.',
-    image: '', active: true, theme: 'dark', lang: 'ar', whatsapp: '', order: 2000000, seed: true },
-  { id: 'store-3', name: 'Fresh Market', type: 'Grocery & Fresh', meta: 'Fast delivery • Tripoli',
-    description: 'Fresh groceries and daily essentials delivered to your door.',
-    image: '', active: true, theme: 'light', lang: 'en', whatsapp: '', order: 1000000, seed: true }
-];
-
-const P = (storeId, title, author, description, price, oldPrice, category, available=true, isNew=false) =>
-  ({title, author, description, price, oldPrice, category, storeId, available, isNew, images: []});
-
-const SEED_BOOKS = [
-  P(FIRST,'الوحوش','أيمن العتوم','رواية لأيمن العتوم عن دار الإبداع الفكري.',null,0,'روايات',true,true),
-  P(FIRST,'العادات الذرية','جيمس كلير','كتاب عن كيفية بناء عادات جيدة والتخلص من العادات السيئة.',2,3,'علم النفس',true,true),
-  P(FIRST,'1984','جورج أورويل','رواية ديستوبية كلاسيكية.',2,0,'روايات'),
-  P(FIRST,'فن اللامبالاة','مارك مانسون','كتاب عن التركيز على ما يهم حقاً في الحياة.',2,3,'تطوير الذات',true,true),
-  P(FIRST,'هكذا تكلم زرادشت','فريدريك نيتشه','عمل فلسفي أدبي كلاسيكي.',2,3,'فلسفة'),
-  P(FIRST,'تاريخ موجز للزمن','ستيفن هوكينج','مفاهيم الكون والفيزياء بطريقة مبسطة.',2,3,'علوم',true,true),
-  P('store-2','قميص كتان','رجالي','قميص كتان خفيف للصيف.',18,25,'رجالي',true,true),
-  P('store-2','فستان صيفي','نسائي','فستان قطني مريح بألوان هادئة.',29,0,'نسائي'),
-  P('store-2','حقيبة جلد','إكسسوارات','حقيبة يد جلد طبيعي.',35,45,'إكسسوارات'),
-  P('store-3','Olive Oil 1L','Pantry','Cold-pressed Lebanese olive oil.',9.5,11,'Pantry',true,true),
-  P('store-3','Fresh Strawberries','Fruit','Sweet seasonal strawberries, 500g.',4,0,'Fruit'),
-  P('store-3','Lebanese Bread (pack)','Bakery','Fresh baked every morning.',1.5,0,'Bakery')
-].map((b, i) => ({...b, id: 'seed' + i, order: 900000 - i, seed: true}));
 
 /* ================= أدوات ================= */
 const $ = (s, r=document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const usd = n => '$' + Number(n).toFixed(2);
 const norm = s => String(s ?? '').toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();
+const normEmail = s => String(s ?? '').trim().toLowerCase();
 const storeLS = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -520,7 +488,8 @@ const stLabel = (L, s) => tr(L, {new:'stNew', prep:'stPrep', done:'stDone', canc
 
 const state = {
   dbStores: [], dbBooks: [], orders: [],
-  loaded: false, dbError: false, admin: false,
+  loaded: false, dbError: false,
+  user: null, isSuperAdmin: false, ownedStoreIds: [],
   mode: 'stores', activeStoreId: null, cat: 'all', q: '', orderFilter: 'active',
   cart: storeLS.get('fayhaa_cart_v1', []),
   pref: storeLS.get('fayhaa_pref_v1', {}),
@@ -530,16 +499,27 @@ const state = {
 
 let fb = null, unsubOrders = null, unsubMy = [];
 
+const canManageAny = () => state.isSuperAdmin || state.ownedStoreIds.length > 0;
+const canManageStore = storeId => state.isSuperAdmin || (storeId && state.ownedStoreIds.includes(storeId));
+
+function recomputeOwnedStores(){
+  const em = normEmail(state.user?.email);
+  state.ownedStoreIds = em
+    ? state.dbStores.filter(s => normEmail(s.ownerEmail) === em).map(s => s.id)
+    : [];
+}
+
 function getStores(){
-  const raw = (fb && state.loaded && !state.dbError && (state.dbStores.length || state.admin)) ? state.dbStores : SEED_STORES;
-  return state.admin ? raw : raw.filter(s => s.active !== false);
+  const raw = (fb && state.loaded && !state.dbError) ? state.dbStores : [];
+  if (state.isSuperAdmin) return raw;
+  return raw.filter(s => s.active !== false || state.ownedStoreIds.includes(s.id));
 }
 function getStoreById(id){ return getStores().find(s => s.id === id); }
 function getBooks(){
-  return (fb && state.loaded && !state.dbError && (state.dbBooks.length || state.admin)) ? state.dbBooks : SEED_BOOKS;
+  return (fb && state.loaded && !state.dbError) ? state.dbBooks : [];
 }
 function byId(id){ return getBooks().find(b => b.id === id); }
-const storeOfItem = b => getStoreById(b.storeId || FIRST);
+const storeOfItem = b => getStoreById(b.storeId);
 
 /* ================= المظهر واللغة ================= */
 function pageStore(){ return state.mode === 'storeDetail' ? getStoreById(state.activeStoreId) : null; }
@@ -587,7 +567,7 @@ function renderStoresList(){
   const q = norm(state.q);
   const list = getStores().filter(st => {
     if (!q) return true;
-    const hit = getBooks().some(b => (b.storeId || FIRST) === st.id && norm(b.title + ' ' + b.author + ' ' + b.category).includes(q));
+    const hit = getBooks().some(b => b.storeId === st.id && norm(b.title + ' ' + b.author + ' ' + b.category).includes(q));
     return norm(st.name + ' ' + (st.type || '') + ' ' + (st.description || '')).includes(q) || hit;
   });
 
@@ -596,6 +576,7 @@ function renderStoresList(){
     const banner = st.image
       ? `<img src="${esc(st.image)}" alt="${esc(st.name)}" loading="lazy">`
       : `<div class="store-banner-fallback"><div class="big">${esc(st.name)}</div><div class="sub">${esc(st.type || '')}</div></div>`;
+    const canEdit = canManageStore(st.id);
     return `<article class="store-row" ${lookAttrs(st)}>
       <div class="store-banner" data-open-store="${esc(st.id)}" role="button" tabindex="0" aria-label="${esc(st.name)}">${banner}</div>
       <div class="store-body">
@@ -609,9 +590,9 @@ function renderStoresList(){
           ${st.active === false ? `<span style="color:#c0392b">• ${tr(L,'stopped')}</span>` : ''}
         </div>
         ${st.description ? `<p class="store-desc">${esc(st.description)}</p>` : ''}
-        ${state.admin && !st.seed ? `<div class="store-admin-bar" dir="rtl" lang="ar">
+        ${canEdit ? `<div class="store-admin-bar" dir="rtl" lang="ar">
           <button class="btn btn--ghost btn--sm" data-edit-store="${esc(st.id)}" type="button">تعديل المتجر</button>
-          <button class="btn btn--ghost btn--sm" data-del-store="${esc(st.id)}" type="button" style="border-color:#c0392b;color:#c0392b">حذف المتجر</button>
+          ${state.isSuperAdmin ? `<button class="btn btn--ghost btn--sm" data-del-store="${esc(st.id)}" type="button" style="border-color:#c0392b;color:#c0392b">حذف المتجر</button>` : ''}
         </div>` : ''}
       </div>
     </article>`;
@@ -629,7 +610,7 @@ function itemCardHTML(b){
   const price = b.price == null
     ? `<span class="ask">${tr(L,'ask')}</span>`
     : `<span class="price">${usd(b.price)}</span>${b.oldPrice > b.price ? `<span class="old">${usd(b.oldPrice)}</span>` : ''}`;
-  const adm = state.admin && !b.seed
+  const adm = canManageStore(b.storeId)
     ? `<div class="admin-actions" dir="rtl"><button type="button" data-edit-item="${esc(b.id)}">تعديل</button><button type="button" class="del" data-del-item="${esc(b.id)}">حذف</button></div>`
     : '';
   return `<article class="card" ${lookAttrs(st)}>
@@ -658,21 +639,21 @@ function renderStoreOrExplore(){
 
   if (isDetail && st) {
     $('#storeHeroCard').innerHTML = `<h2>${esc(st.name)}</h2><p>${esc(st.description || st.type || '')}</p>`;
-    $('#storeAdminBar').innerHTML = state.admin ? (st.seed
-      ? `<p class="hint" style="margin-bottom:12px">هذا متجر افتراضي. اضغط «تحميل المتاجر الافتراضية» من لوحة الإدارة ليصبح قابلاً للتعديل.</p>`
-      : `<div class="store-admin-bar" style="border-top:0;margin:0 0 12px;padding:0">
+    $('#storeAdminBar').innerHTML = canManageStore(st.id)
+      ? `<div class="store-admin-bar" style="border-top:0;margin:0 0 12px;padding:0">
           <button class="btn btn--sm" type="button" data-act="edit-store" data-id="${esc(st.id)}">⚙ إعدادات المتجر</button>
-          <button class="btn btn--sm" type="button" data-act="add-item" data-id="${esc(st.id)}">+ منتج</button>
+          <button class="btn btn--sm" type="button" data-act="add-item" data-id="${esc(st.id)}">+ إضافة منتج / لوحة</button>
           <button class="btn btn--sm" type="button" data-act="excel" data-id="${esc(st.id)}">📥 Excel</button>
-        </div>`) : '';
+        </div>`
+      : '';
   } else {
     $('#storeHeroCard').innerHTML = `<h2>${tr(L,'exploreTitle')}</h2><p>${tr(L,'exploreSub')}</p>`;
     $('#storeAdminBar').innerHTML = '';
   }
 
   const base = getBooks().filter(b => {
-    const s = b.storeId || FIRST;
-    if (!state.admin && !visible.has(s)) return false;
+    const s = b.storeId;
+    if (!canManageAny() && !visible.has(s)) return false;
     if (isDetail && st && s !== st.id) return false;
     return true;
   });
@@ -748,7 +729,7 @@ function addToCart(id){
   const b = byId(id); if (!b || !b.available) return;
   const L = langOf(storeOfItem(b));
   const cur = cartStore();
-  if (cur && cur.id !== (b.storeId || FIRST)) {
+  if (cur && cur.id !== b.storeId) {
     if (!confirm(tr(L,'diffStore'))) return;
     state.cart = [];
   }
@@ -824,8 +805,18 @@ const baseTitle = document.title;
 function subscribeOrders(){
   if (unsubOrders) { unsubOrders(); unsubOrders = null; }
   firstOrders = true;
-  if (!fb || !state.admin) { state.orders = []; renderOrders(); return; }
-  unsubOrders = fb.F.onSnapshot(fb.F.collection(fb.db, ORDERS_COL), snap => {
+  if (!fb || !canManageAny()) { state.orders = []; renderOrders(); return; }
+
+  const colRef = fb.F.collection(fb.db, ORDERS_COL);
+  const qRef = state.isSuperAdmin
+    ? colRef
+    : (state.ownedStoreIds.length
+        ? fb.F.query(colRef, fb.F.where('storeId', 'in', state.ownedStoreIds.slice(0, 10)))
+        : null);
+
+  if (!qRef) { state.orders = []; renderOrders(); return; }
+
+  unsubOrders = fb.F.onSnapshot(qRef, snap => {
     if (!firstOrders && snap.docChanges().some(c => c.type === 'added' && !c.doc.metadata.hasPendingWrites)) {
       toast('🔔 وصل طلب جديد'); document.title = '🔔 ' + baseTitle;
     }
@@ -836,6 +827,14 @@ function subscribeOrders(){
 }
 window.addEventListener('focus', () => { document.title = baseTitle; });
 
+function applyAuthState(u){
+  state.user = u || null;
+  state.isSuperAdmin = !!(u && u.uid === ADMIN_UID);
+  recomputeOwnedStores();
+  subscribeOrders();
+  refreshAll();
+}
+
 async function initFirebase(){
   try {
     const [app, F, A] = await Promise.all([
@@ -844,17 +843,14 @@ async function initFirebase(){
     fb = {F, A, db: F.getFirestore(a), auth: A.getAuth(a)};
     watchMy();
 
-    A.onAuthStateChanged(fb.auth, async u => {
-      if (u && u.uid !== ADMIN_UID) {
-        await A.signOut(fb.auth); state.admin = false; toast('هذا الحساب ليس حساب الإدارة.');
-      } else {
-        state.admin = !!(u && u.uid === ADMIN_UID);
-      }
-      subscribeOrders(); refreshAll();
+    A.onAuthStateChanged(fb.auth, u => {
+      applyAuthState(u);
     });
 
     F.onSnapshot(F.collection(fb.db, STORES_COL), snap => {
       state.dbStores = snap.docs.map(d => ({id: d.id, active: true, ...d.data()})).sort((x, y) => (y.order || 0) - (x.order || 0));
+      recomputeOwnedStores();
+      subscribeOrders();
       refreshAll();
     }, err => console.error(err));
 
@@ -867,9 +863,9 @@ async function initFirebase(){
   }
 }
 
-/* ================= الطلبات (للإدارة) ================= */
+/* ================= الطلبات (للإدارة / صاحب المتجر) ================= */
 function renderOrders(){
-  if (!state.admin) return;
+  if (!canManageAny()) return;
   const f = state.orderFilter, st = o => o.status || 'جديد';
   const list = state.orders.filter(o =>
     f === 'all' ? true : f === 'active' ? ACTIVE_ST.includes(st(o)) : f === 'history' ? !ACTIVE_ST.includes(st(o)) : st(o) === f);
@@ -915,21 +911,29 @@ function renderOrders(){
 }
 
 function refreshAll(){
-  $('#adminSection').hidden = !state.admin;
-  const have = new Set(state.dbStores.map(s => s.id));
-  $('#seedBtn').hidden = !(state.admin && state.loaded && SEED_STORES.some(s => !have.has(s.id)));
+  const activePanel = canManageAny();
+  $('#adminSection').hidden = !activePanel;
+  $('#addStoreBtn').hidden = !state.isSuperAdmin;
+  if (activePanel) {
+    if (state.isSuperAdmin) {
+      $('#adminBadge').textContent = 'إدارة فيحاء (كامل الصلاحيات)';
+    } else {
+      const names = state.ownedStoreIds.map(id => getStoreById(id)?.name).filter(Boolean).join('، ');
+      $('#adminBadge').textContent = names ? `إدارة المتجر: ${names}` : 'إدارة المتجر';
+    }
+  }
   updateViews(); renderCart(); renderOrders();
 }
 
 const errMsg = e => ({
   'auth/invalid-credential':'البريد أو كلمة المرور غير صحيحة',
-  'permission-denied':'تأكد من قواعد الأمان في Firestore وحساب الإدارة.'
+  'permission-denied':'تأكد من قواعد الأمان في Firestore وصلاحيات الحساب.'
 }[e?.code] || (e?.message || 'حدث خطأ'));
 
-/* ================= دخول الإدارة ================= */
+/* ================= دخول الإدارة / صاحب المتجر ================= */
 $('#adminLink').addEventListener('click', () => {
   if (!fb) return toast('جارٍ الاتصال بقاعدة البيانات…');
-  if (state.admin) { if (confirm('تسجيل الخروج؟')) fb.A.signOut(fb.auth); return; }
+  if (state.user) { if (confirm('تسجيل الخروج؟')) fb.A.signOut(fb.auth); return; }
   $('#lMsg').textContent = ''; $('#loginDlg').showModal();
 });
 $('#logoutBtn').addEventListener('click', () => fb.A.signOut(fb.auth).then(() => toast('تم تسجيل الخروج')));
@@ -938,9 +942,17 @@ $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   $('#lMsg').textContent = 'جارٍ الدخول…';
   try {
-    const cred = await fb.A.signInWithEmailAndPassword(fb.auth, $('#lEmail').value.trim(), $('#lPass').value);
-    if (cred.user.uid !== ADMIN_UID) { await fb.A.signOut(fb.auth); $('#lMsg').textContent = 'هذا الحساب غير مصرح له.'; return; }
-    $('#lPass').value = ''; $('#loginDlg').close(); toast('تم الدخول للإدارة');
+    const email = $('#lEmail').value.trim();
+    const cred = await fb.A.signInWithEmailAndPassword(fb.auth, email, $('#lPass').value);
+    const isSup = cred.user.uid === ADMIN_UID;
+    const owns = state.dbStores.some(s => normEmail(s.ownerEmail) === normEmail(cred.user.email));
+    if (!isSup && !owns) {
+      await fb.A.signOut(fb.auth);
+      $('#lMsg').textContent = 'هذا البريد غير مرتبط بحساب الإدارة ولا بأي متجر.';
+      return;
+    }
+    $('#lPass').value = ''; $('#loginDlg').close();
+    toast(isSup ? 'تم الدخول للإدارة الكاملة' : 'تم الدخول إلى إدارة متجرك');
   } catch (err) { $('#lMsg').textContent = errMsg(err); }
 });
 
@@ -965,6 +977,8 @@ async function shrink(file, maxSide=900, quality=0.72, budget=750000){
 /* ================= محرر المتجر ================= */
 let editStoreId = null, stImgData = '';
 function openStoreDlg(id){
+  if (id && !canManageStore(id)) return toast('لا تملك صلاحية تعديل هذا المتجر');
+  if (!id && !state.isSuperAdmin) return toast('إضافة متجر جديد متاحة لحساب الإدارة فقط');
   const st = id ? state.dbStores.find(x => x.id === id) : null;
   editStoreId = st ? st.id : null;
   stImgData = st?.image || '';
@@ -973,6 +987,9 @@ function openStoreDlg(id){
   $('#stType').value = st?.type || '';
   $('#stMeta').value = st?.meta || '';
   $('#stDesc').value = st?.description || '';
+  $('#stOwnerEmail').value = st?.ownerEmail || '';
+  $('#stOwnerEmail').disabled = !state.isSuperAdmin;
+  $('#stActive').disabled = !state.isSuperAdmin;
   $('#stTheme').value = st?.theme === 'dark' ? 'dark' : 'light';
   $('#stLang').value = st?.lang === 'en' ? 'en' : 'ar';
   $('#stWa').value = st?.whatsapp || '';
@@ -992,12 +1009,20 @@ $('#stImage').addEventListener('change', async e => {
 $('#stPv').addEventListener('click', e => { if (e.target.id === 'rmStImg') { stImgData = ''; $('#stPv').innerHTML = ''; } });
 $('#storeForm').addEventListener('submit', async e => {
   e.preventDefault();
-  if (!state.admin || !fb) return;
+  if (!fb || (editStoreId ? !canManageStore(editStoreId) : !state.isSuperAdmin)) return;
   $('#stSave').disabled = true; $('#stMsg').textContent = 'جارٍ الحفظ…';
+  const existing = editStoreId ? state.dbStores.find(x => x.id === editStoreId) : null;
   const payload = {
-    name: $('#stName').value.trim(), type: $('#stType').value.trim(), meta: $('#stMeta').value.trim(),
-    description: $('#stDesc').value.trim(), image: stImgData, active: $('#stActive').checked,
-    theme: $('#stTheme').value, lang: $('#stLang').value, whatsapp: $('#stWa').value.trim(),
+    name: $('#stName').value.trim(),
+    type: $('#stType').value.trim(),
+    meta: $('#stMeta').value.trim(),
+    description: $('#stDesc').value.trim(),
+    ownerEmail: state.isSuperAdmin ? normEmail($('#stOwnerEmail').value) : normEmail(existing?.ownerEmail),
+    image: stImgData,
+    active: state.isSuperAdmin ? $('#stActive').checked : (existing ? existing.active !== false : true),
+    theme: $('#stTheme').value,
+    lang: $('#stLang').value,
+    whatsapp: $('#stWa').value.trim(),
     updatedAt: fb.F.serverTimestamp()
   };
   try {
@@ -1010,13 +1035,20 @@ $('#storeForm').addEventListener('submit', async e => {
 
 /* ================= محرر المنتج ================= */
 let editItem = null;
+function allowedStoresForUser(){
+  const all = getStores();
+  return state.isSuperAdmin ? all : all.filter(s => state.ownedStoreIds.includes(s.id));
+}
 function openItemDlg(id, presetStoreId=null){
   const b = id ? state.dbBooks.find(x => x.id === id) : null;
+  if (b && !canManageStore(b.storeId)) return toast('لا تملك صلاحية تعديل هذا المنتج');
+  const sts = allowedStoresForUser();
+  if (!sts.length) return toast('لا يوجد متجر مرتبط بحسابك');
   editItem = { id: id || null, imgs: (b?.images || []).map(url => ({url})) };
-  const sts = getStores();
   $('#itStore').innerHTML = sts.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
-  $('#itStore').value = b?.storeId || presetStoreId || state.activeStoreId || sts[0]?.id || FIRST;
-  $('#itemT').textContent = b ? 'تعديل المنتج' : 'إضافة منتج';
+  const chosen = b?.storeId || (presetStoreId && sts.some(s => s.id === presetStoreId) ? presetStoreId : sts[0].id);
+  $('#itStore').value = chosen;
+  $('#itemT').textContent = b ? 'تعديل المنتج / اللوحة' : 'إضافة منتج / لوحة';
   fillCats();
   $('#itCat').value = b?.category || '';
   $('#itTitle').value = b?.title || '';
@@ -1032,7 +1064,7 @@ function openItemDlg(id, presetStoreId=null){
 }
 function fillCats(){
   const sid = $('#itStore').value;
-  const cats = [...new Set(getBooks().filter(b => (b.storeId || FIRST) === sid).map(b => (b.category || '').trim()).filter(Boolean))];
+  const cats = [...new Set(getBooks().filter(b => b.storeId === sid).map(b => (b.category || '').trim()).filter(Boolean))];
   $('#catSuggestions').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
 }
 $('#itStore').addEventListener('change', fillCats);
@@ -1049,14 +1081,15 @@ $('#itFiles').addEventListener('change', e => {
 });
 $('#itemForm').addEventListener('submit', async e => {
   e.preventDefault();
-  if (!state.admin || !fb) return;
+  const sid = $('#itStore').value;
+  if (!fb || !canManageStore(sid)) return;
   $('#itSave').disabled = true; $('#itMsg').textContent = 'جارٍ الحفظ…';
   try {
     const images = [];
     for (const m of editItem.imgs) images.push(m.file ? await shrink(m.file, 820, 0.68, 420000) : m.url);
     const p = $('#itPrice').value.trim(), o = $('#itOld').value.trim();
     const payload = {
-      storeId: $('#itStore').value, category: $('#itCat').value.trim() || 'عام',
+      storeId: sid, category: $('#itCat').value.trim() || 'عام',
       title: $('#itTitle').value.trim(), author: $('#itAuthor').value.trim(), description: $('#itDesc').value.trim(),
       price: p === '' ? null : Number(p), oldPrice: o === '' ? 0 : Number(o),
       available: $('#itAvail').checked, isNew: $('#itNew').checked, images, updatedAt: fb.F.serverTimestamp()
@@ -1129,9 +1162,10 @@ function rowsFromSheet(json){
 
 let xlRows = [];
 function openXlDlg(storeId){
-  const sts = getStores();
+  const sts = allowedStoresForUser();
+  if (!sts.length) return toast('لا يوجد متجر مرتبط بحسابك');
   $('#xlStore').innerHTML = sts.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
-  $('#xlStore').value = storeId || state.activeStoreId || sts.find(s => !s.seed)?.id || sts[0]?.id || '';
+  $('#xlStore').value = (storeId && sts.some(s => s.id === storeId)) ? storeId : (state.activeStoreId && sts.some(s => s.id === state.activeStoreId) ? state.activeStoreId : sts[0].id);
   $('#xlFile').value = ''; xlRows = []; $('#xlMsg').textContent = '';
   document.querySelector('input[name="xlMode"][value="add"]').checked = true;
   $('#xlDlg').showModal();
@@ -1142,8 +1176,8 @@ $('#xlTpl').addEventListener('click', async () => {
   try {
     const X = await loadXLSX();
     const ws = X.utils.aoa_to_sheet([XL_HEAD,
-      ['روايات','اسم المنتج الأول','التفاصيل','وصف قصير',5,7,'نعم','نعم',''],
-      ['قسم آخر','اسم المنتج الثاني','','',2.5,'','نعم','لا','']]);
+      ['لوحات','اسم اللوحة الأولى','التفاصيل','وصف قصير',25,35,'نعم','نعم',''],
+      ['قسم آخر','اسم المنتج الثاني','','',10,'','نعم','لا','']]);
     ws['!cols'] = XL_HEAD.map(() => ({wch: 18}));
     const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'products');
     X.writeFile(wb, 'fayha-template.xlsx');
@@ -1153,7 +1187,7 @@ $('#xlTpl').addEventListener('click', async () => {
 $('#xlExport').addEventListener('click', async () => {
   try {
     const sid = $('#xlStore').value, st = getStoreById(sid);
-    const list = getBooks().filter(b => (b.storeId || FIRST) === sid);
+    const list = getBooks().filter(b => b.storeId === sid);
     if (!list.length) { $('#xlMsg').textContent = 'لا توجد منتجات في هذا المتجر.'; return; }
     const X = await loadXLSX();
     const aoa = [XL_HEAD, ...list.map(b => [b.category || '', b.title || '', b.author || '', b.description || '',
@@ -1190,17 +1224,17 @@ async function commitOps(ops){
 }
 $('#xlForm').addEventListener('submit', async e => {
   e.preventDefault();
-  if (!state.admin || !fb) return;
   const sid = $('#xlStore').value;
+  if (!fb || !canManageStore(sid)) return;
   const mode = document.querySelector('input[name="xlMode"]:checked').value;
   if (!xlRows.length) { $('#xlMsg').textContent = 'اختر ملفاً صالحاً أولاً.'; return; }
   const st = getStoreById(sid);
-  if (!st || st.seed) { $('#xlMsg').textContent = 'حمّل المتاجر الافتراضية أولاً (زر في لوحة الإدارة) أو أنشئ المتجر.'; return; }
+  if (!st) { $('#xlMsg').textContent = 'المتجر غير موجود.'; return; }
   if (mode === 'replace' && !confirm(`سيتم حذف كل منتجات «${st.name}» الحالية واستبدالها. متابعة؟`)) return;
   $('#xlGo').disabled = true; $('#xlMsg').textContent = 'جارٍ الاستيراد…';
   try {
     const ops = [], now = Date.now();
-    if (mode === 'replace') state.dbBooks.filter(b => (b.storeId || FIRST) === sid)
+    if (mode === 'replace') state.dbBooks.filter(b => b.storeId === sid)
       .forEach(b => ops.push(bt => bt.delete(fb.F.doc(fb.db, BOOKS_COL, b.id))));
     xlRows.forEach((r, i) => ops.push(bt => bt.set(fb.F.doc(fb.F.collection(fb.db, BOOKS_COL)),
       {...r, storeId: sid, order: now - i, createdAt: fb.F.serverTimestamp(), updatedAt: fb.F.serverTimestamp()})));
@@ -1208,21 +1242,6 @@ $('#xlForm').addEventListener('submit', async e => {
     $('#xlDlg').close(); toast(`تم استيراد ${xlRows.length} منتج`); xlRows = [];
   } catch (err) { $('#xlMsg').textContent = errMsg(err); }
   finally { $('#xlGo').disabled = false; }
-});
-
-/* ================= المتاجر الافتراضية ================= */
-$('#seedBtn').addEventListener('click', async () => {
-  if (!state.admin || !fb) return;
-  const have = new Set(state.dbStores.map(s => s.id));
-  const missing = SEED_STORES.filter(s => !have.has(s.id));
-  if (!missing.length || !confirm(`إضافة ${missing.length} متجر افتراضي مع منتجات تجريبية؟`)) return;
-  const ids = new Set(missing.map(s => s.id)), now = Date.now(), ops = [];
-  missing.forEach(st => { const {id, seed, ...d} = st; ops.push(b => b.set(fb.F.doc(fb.db, STORES_COL, id), {...d, order: now + d.order / 1000, createdAt: fb.F.serverTimestamp()})); });
-  SEED_BOOKS.filter(b => ids.has(b.storeId)).forEach((b, i) => {
-    const {id, seed, order, ...d} = b;
-    ops.push(bt => bt.set(fb.F.doc(fb.F.collection(fb.db, BOOKS_COL)), {...d, order: now - i, createdAt: fb.F.serverTimestamp()}));
-  });
-  try { await commitOps(ops); toast('تم التحميل'); } catch (err) { toast(errMsg(err)); }
 });
 
 /* ================= أحداث الواجهة ================= */
@@ -1237,10 +1256,10 @@ $('#storesStack').addEventListener('click', async e => {
   const ed = e.target.closest('[data-edit-store]');
   if (ed) return openStoreDlg(ed.dataset.editStore);
   const dl = e.target.closest('[data-del-store]');
-  if (dl && state.admin && fb && confirm('حذف هذا المتجر وكل منتجاته؟')) {
+  if (dl && state.isSuperAdmin && fb && confirm('حذف هذا المتجر وكل منتجاته؟')) {
     const sid = dl.dataset.delStore;
     try {
-      const ops = state.dbBooks.filter(b => (b.storeId || FIRST) === sid).map(b => bt => bt.delete(fb.F.doc(fb.db, BOOKS_COL, b.id)));
+      const ops = state.dbBooks.filter(b => b.storeId === sid).map(b => bt => bt.delete(fb.F.doc(fb.db, BOOKS_COL, b.id)));
       ops.push(bt => bt.delete(fb.F.doc(fb.db, STORES_COL, sid)));
       await commitOps(ops); toast('تم حذف المتجر');
     } catch (err) { toast(errMsg(err)); }
@@ -1269,8 +1288,11 @@ $('#itemsGrid').addEventListener('click', e => {
   const add = e.target.closest('[data-add]'); if (add) return addToCart(add.dataset.add);
   const ed = e.target.closest('[data-edit-item]'); if (ed) return openItemDlg(ed.dataset.editItem);
   const dl = e.target.closest('[data-del-item]');
-  if (dl && state.admin && fb && confirm('حذف هذا المنتج؟')) {
-    fb.F.deleteDoc(fb.F.doc(fb.db, BOOKS_COL, dl.dataset.delItem)).then(() => toast('تم الحذف'));
+  if (dl && fb) {
+    const bk = state.dbBooks.find(x => x.id === dl.dataset.delItem);
+    if (bk && canManageStore(bk.storeId) && confirm('حذف هذا المنتج؟')) {
+      fb.F.deleteDoc(fb.F.doc(fb.db, BOOKS_COL, dl.dataset.delItem)).then(() => toast('تم الحذف'));
+    }
   }
 });
 
@@ -1380,7 +1402,7 @@ $('#ordersList').addEventListener('toggle', e => {
   d.open ? state.openOrders.add(d.dataset.oid) : state.openOrders.delete(d.dataset.oid);
 }, true);
 $('#ordersList').addEventListener('click', async e => {
-  if (!state.admin || !fb) return;
+  if (!canManageAny() || !fb) return;
   const set = e.target.closest('[data-oset]');
   if (set) {
     try {
