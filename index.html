@@ -262,6 +262,8 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.55)}
 .hint{font-size:13px;color:var(--muted)}
 .hours-box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:10px}
 
+.log-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.log-row.restored{opacity:.55}
 footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:14px}
 .adminlink{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
 .toast{position:fixed;top:76px;left:50%;transform:translate(-50%,-16px);background:#1F1A17;color:#F2E9DC;padding:9px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:all .25s;z-index:200;font-weight:600;max-width:calc(100% - 32px);text-align:center}
@@ -294,6 +296,7 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
       <button class="btn btn--sm" id="addStoreBtn" type="button">+ إضافة متجر</button>
       <button class="btn btn--sm" id="addItemBtn" type="button">+ إضافة منتج</button>
       <button class="btn btn--sm" id="xlBtn" type="button">📥 استيراد/تصدير Excel</button>
+      <button class="btn btn--sm" id="logBtn" type="button">📜 سجل التعديلات</button>
       <button class="btn btn--ghost btn--sm" id="logoutBtn" type="button">خروج</button>
     </div>
 
@@ -489,6 +492,27 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
   </form>
 </dialog>
 
+<!-- كلمة سر الحذف -->
+<dialog class="dlg" id="pwDlg" dir="rtl" lang="ar">
+  <form id="pwForm" method="dialog">
+    <h2>تأكيد الحذف</h2>
+    <p class="hint" id="pwText">أدخل كلمة السر لتأكيد الحذف.</p>
+    <div class="field"><label for="pwInput">كلمة السر</label><input id="pwInput" type="password" inputmode="numeric" autocomplete="off" dir="ltr"></div>
+    <p class="msg" id="pwMsg" role="alert"></p>
+    <div class="dlg-actions"><button class="btn" type="submit">تأكيد</button><button class="btn btn--ghost" type="button" data-close>إلغاء</button></div>
+  </form>
+</dialog>
+
+<!-- سجل التعديلات -->
+<dialog class="dlg" id="logDlg" dir="rtl" lang="ar">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>سجل التعديلات</h2><button class="icon-btn" type="button" data-close aria-label="إغلاق">✕</button></div>
+    <p class="hint">كل إضافة أو تعديل أو حذف مع اسم من قام به. يمكنك استرجاع المحذوف أو التراجع عن تعديل.</p>
+    <div><button class="btn btn--ghost btn--sm" type="button" id="logRefresh">↻ تحديث</button></div>
+    <div id="logList"></div>
+  </div>
+</dialog>
+
 <footer>
   <div class="wrap">
     © <span id="year"></span> فيحاء · <button class="adminlink" id="adminLink" type="button">الإدارة</button>
@@ -523,7 +547,7 @@ const T = {
     cartTitle:'سلة الطلب', close:'إغلاق', items:'عدد العناصر', total:'الإجمالي', name:'الاسم', phone:'رقم الهاتف',
     address:'العنوان / المنطقة', note:'ملاحظة (اختياري)', sendApp:'إرسال الطلب عبر التطبيق', sendWa:'إرسال الطلب عبر واتساب',
     sending:'جارٍ الإرسال…', add:'أضف', avail:'✓ متوفر', out:'غير متوفر', isNew:'جديد', ask:'السعر عند التأكيد',
-    store:'المتجر', openStore:'فتح المتجر', stopped:'متوقف', noStores:'لا توجد متاجر متاحة حالياً.',
+    store:'المتجر', openStore:'فتح المتجر', stopped:'مخفي', noStores:'لا توجد متاجر متاحة حالياً.',
     noItems:'لا توجد عناصر في هذا القسم حالياً.', allCats:'كل الأقسام', count:'عدد العناصر', emptyCart:'السلة فارغة.',
     remove:'إزالة', pending:n=>`${n} عنصر سعره عند التأكيد.`, added:n=>`أُضيف «${n}» إلى السلة`,
     diffStore:'السلة فيها منتجات من متجر آخر. تفريغها وإضافة هذا المنتج؟',
@@ -549,7 +573,7 @@ const T = {
     cartTitle:'Your order', close:'Close', items:'Items', total:'Total', name:'Name', phone:'Phone number',
     address:'Address / Area', note:'Note (optional)', sendApp:'Send order via the app', sendWa:'Send order via WhatsApp',
     sending:'Sending…', add:'Add', avail:'✓ In stock', out:'Out of stock', isNew:'New', ask:'Price on confirmation',
-    store:'Store', openStore:'Open store', stopped:'Paused', noStores:'No stores available right now.',
+    store:'Store', openStore:'Open store', stopped:'Hidden', noStores:'No stores available right now.',
     noItems:'No items in this category yet.', allCats:'All categories', count:'Items', emptyCart:'Your cart is empty.',
     remove:'Remove', pending:n=>`${n} item(s) priced on confirmation.`, added:n=>`“${n}” added to cart`,
     diffStore:'Your cart has items from another store. Clear it and add this item?',
@@ -840,7 +864,7 @@ function renderStoresList(){
         ${st.description ? `<p class="store-desc">${esc(st.description)}</p>` : ''}
         ${canEdit ? `<div class="store-admin-bar" dir="rtl" lang="ar">
           <button class="btn btn--ghost btn--sm" data-edit-store="${esc(st.id)}" type="button">تعديل المتجر والحالة</button>
-          ${state.isSuperAdmin ? `<button class="btn btn--ghost btn--sm" data-del-store="${esc(st.id)}" type="button" style="border-color:#c0392b;color:#c0392b">حذف المتجر</button>` : ''}
+          ${state.isSuperAdmin ? `<button class="btn btn--ghost btn--sm" data-toggle-store="${esc(st.id)}" type="button">${st.active === false ? '👁 إظهار المتجر' : '🙈 إخفاء المتجر'}</button><button class="btn btn--ghost btn--sm" data-del-store="${esc(st.id)}" type="button" style="border-color:#c0392b;color:#c0392b">حذف المتجر</button>` : ''}
         </div>` : ''}
       </div>
     </article>`;
@@ -861,7 +885,7 @@ function itemCardHTML(b){
     ? `<span class="ask">${tr(L,'ask')}</span>`
     : `<span class="price">${usd(b.price)}</span>${b.oldPrice > b.price ? `<span class="old">${usd(b.oldPrice)}</span>` : ''}`;
   const adm = canManageStore(b.storeId)
-    ? `<div class="admin-actions" dir="rtl"><button type="button" data-edit-item="${esc(b.id)}">تعديل</button><button type="button" class="del" data-del-item="${esc(b.id)}">حذف</button></div>`
+    ? `<div class="admin-actions" dir="rtl"><button type="button" data-edit-item="${esc(b.id)}">تعديل</button><button type="button" class="del" data-del-item="${esc(b.id)}">حذف</button></div><div class="hint" dir="rtl" style="margin-top:4px">${b.updatedBy ? 'آخر تعديل: ' + esc(b.updatedBy) : ''}</div>`
     : '';
   const availTxt = !b.available ? tr(L,'out') : (!sInfo.canOrder ? sInfo.label : tr(L,'avail'));
   return `<article class="card sz-${viewOf(st)}" ${lookAttrs(st)}>
@@ -911,6 +935,7 @@ function renderStoreOrExplore(){
           <button class="btn btn--sm" type="button" data-act="edit-store" data-id="${esc(st.id)}">⚙ إعدادات المتجر وحالته</button>
           <button class="btn btn--sm" type="button" data-act="add-item" data-id="${esc(st.id)}">+ إضافة منتج / لوحة</button>
           <button class="btn btn--sm" type="button" data-act="excel" data-id="${esc(st.id)}">📥 Excel</button>
+          <button class="btn btn--sm" type="button" data-act="backup" data-id="${esc(st.id)}">💾 نسخة Excel</button>
         </div>`
       : '';
   } else {
@@ -1355,11 +1380,18 @@ $('#storeForm').addEventListener('submit', async e => {
     lang: $('#stLang').value,
     viewSize: $('#stView').value,
     whatsapp: $('#stWa').value.trim(),
-    updatedAt: fb.F.serverTimestamp()
+    updatedAt: fb.F.serverTimestamp(),
+    updatedBy: normEmail(state.user?.email)
   };
   try {
-    if (editStoreId) await fb.F.updateDoc(fb.F.doc(fb.db, STORES_COL, editStoreId), payload);
-    else await fb.F.addDoc(fb.F.collection(fb.db, STORES_COL), { ...payload, order: Date.now(), createdAt: fb.F.serverTimestamp() });
+    if (editStoreId) {
+      await fb.F.updateDoc(fb.F.doc(fb.db, STORES_COL, editStoreId), payload);
+      const was = existing.active !== false, now = payload.active;
+      logAct(was === now ? 'edit' : (now ? 'show' : 'hide'), 'store', existing, {before: existing, targetId: existing.id, title: existing.name});
+    } else {
+      const ref = await fb.F.addDoc(fb.F.collection(fb.db, STORES_COL), { ...payload, order: Date.now(), createdAt: fb.F.serverTimestamp() });
+      logAct('add', 'store', {...payload, id: ref.id}, {targetId: ref.id, title: payload.name});
+    }
     $('#storeDlg').close(); toast('تم حفظ المتجر');
   } catch (err) { $('#stMsg').textContent = errMsg(err); }
   finally { $('#stSave').disabled = false; }
@@ -1424,10 +1456,16 @@ $('#itemForm').addEventListener('submit', async e => {
       storeId: sid, category: $('#itCat').value.trim() || 'عام',
       title: $('#itTitle').value.trim(), author: $('#itAuthor').value.trim(), description: $('#itDesc').value.trim(),
       price: p === '' ? null : Number(p), oldPrice: o === '' ? 0 : Number(o),
-      available: $('#itAvail').checked, isNew: $('#itNew').checked, images, updatedAt: fb.F.serverTimestamp()
+      available: $('#itAvail').checked, isNew: $('#itNew').checked, images, updatedAt: fb.F.serverTimestamp(), updatedBy: normEmail(state.user?.email)
     };
-    if (editItem.id) await fb.F.updateDoc(fb.F.doc(fb.db, BOOKS_COL, editItem.id), payload);
-    else await fb.F.addDoc(fb.F.collection(fb.db, BOOKS_COL), { ...payload, order: Date.now(), createdAt: fb.F.serverTimestamp() });
+    if (editItem.id) {
+      const before = state.dbBooks.find(x => x.id === editItem.id);
+      await fb.F.updateDoc(fb.F.doc(fb.db, BOOKS_COL, editItem.id), payload);
+      logAct('edit', 'item', before, {before});
+    } else {
+      const ref = await fb.F.addDoc(fb.F.collection(fb.db, BOOKS_COL), { ...payload, order: Date.now(), createdAt: fb.F.serverTimestamp() });
+      logAct('add', 'item', {...payload, id: ref.id});
+    }
     $('#itemDlg').close(); toast('تم الحفظ');
   } catch (err) { $('#itMsg').textContent = errMsg(err); }
   finally { $('#itSave').disabled = false; }
@@ -1562,19 +1600,149 @@ $('#xlForm').addEventListener('submit', async e => {
   if (!xlRows.length) { $('#xlMsg').textContent = 'اختر ملفاً صالحاً أولاً.'; return; }
   const st = getStoreById(sid);
   if (!st) { $('#xlMsg').textContent = 'المتجر غير موجود.'; return; }
-  if (mode === 'replace' && !confirm(`سيتم حذف كل منتجات «${st.name}» الحالية واستبدالها. متابعة؟`)) return;
+  if (mode === 'replace') {
+    if (!confirm(`سيتم حذف كل منتجات «${st.name}» الحالية واستبدالها. متابعة؟`)) return;
+    if (!(await askPass('أدخل كلمة السر لاستبدال منتجات «' + st.name + '»'))) return;
+  }
   $('#xlGo').disabled = true; $('#xlMsg').textContent = 'جارٍ الاستيراد…';
   try {
     const ops = [], now = Date.now();
-    if (mode === 'replace') state.dbBooks.filter(b => b.storeId === sid)
-      .forEach(b => ops.push(bt => bt.delete(fb.F.doc(fb.db, BOOKS_COL, b.id))));
+    if (mode === 'replace') {
+      await backupStoreExcel(sid).catch(() => {});
+      state.dbBooks.filter(b => b.storeId === sid).forEach(b => {
+        ops.push(bt => bt.delete(fb.F.doc(fb.db, BOOKS_COL, b.id)));
+        ops.push(bt => bt.set(logRef(), logData('delete', 'item', b, {before: b, group: 'g' + now})));
+      });
+    }
     xlRows.forEach((r, i) => ops.push(bt => bt.set(fb.F.doc(fb.F.collection(fb.db, BOOKS_COL)),
       {...r, storeId: sid, order: now - i, createdAt: fb.F.serverTimestamp(), updatedAt: fb.F.serverTimestamp()})));
     await commitOps(ops);
+    logAct('import', 'store', st, {targetId: sid, title: st.name, note: `استيراد ${xlRows.length} منتج (${mode === 'replace' ? 'استبدال' : 'إضافة'})`});
     $('#xlDlg').close(); toast(`تم استيراد ${xlRows.length} منتج`); xlRows = [];
   } catch (err) { $('#xlMsg').textContent = errMsg(err); }
   finally { $('#xlGo').disabled = false; }
 });
+
+/* ================= كلمة سر الحذف + النسخ الاحتياطي + سجل التعديلات ================= */
+const LOG_COL = 'bs_log';
+const PASS_HASH = '922f331e31b9906aa30534457003b1942e311401804ccff5c2437a188d33755d';
+async function checkPass(p){
+  try {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(p));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') === PASS_HASH;
+  } catch (e) { return false; }
+}
+let pwResolve = null;
+function askPass(text){
+  return new Promise(res => {
+    pwResolve = res;
+    $('#pwText').textContent = text || 'أدخل كلمة السر لتأكيد الحذف.';
+    $('#pwInput').value = ''; $('#pwMsg').textContent = '';
+    $('#pwDlg').showModal(); setTimeout(() => $('#pwInput').focus(), 60);
+  });
+}
+$('#pwDlg').addEventListener('close', () => { if (pwResolve) { const r = pwResolve; pwResolve = null; r(false); } });
+$('#pwForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (await checkPass($('#pwInput').value.trim())) { const r = pwResolve; pwResolve = null; $('#pwDlg').close(); if (r) r(true); }
+  else { $('#pwMsg').textContent = 'كلمة السر غير صحيحة'; $('#pwInput').select(); }
+});
+
+async function backupStoreExcel(sid){
+  const st = state.dbStores.find(s => s.id === sid);
+  const list = getBooks().filter(b => b.storeId === sid);
+  if (!list.length) return false;
+  const X = await loadXLSX();
+  const aoa = [XL_HEAD, ...list.map(b => [b.category || '', b.title || '', b.author || '', b.description || '',
+    b.price == null ? '' : b.price, b.oldPrice || '', b.available ? 'نعم' : 'لا', b.isNew ? 'نعم' : 'لا',
+    /^https?:/.test((b.images || [])[0] || '') ? b.images[0] : ''])];
+  const ws = X.utils.aoa_to_sheet(aoa); ws['!cols'] = XL_HEAD.map(() => ({wch: 18}));
+  const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'products');
+  const nm = (st?.name || 'store').replace(/[\\/:*?"<>|]/g, '');
+  X.writeFile(wb, `${nm}-backup-${new Date().toISOString().slice(0, 10)}.xlsx`);
+  return true;
+}
+
+function snapOf(o){
+  if (!o) return null;
+  const {createdAt, updatedAt, id, ...rest} = o;
+  const c = JSON.parse(JSON.stringify(rest));
+  let trimmed = false;
+  if (JSON.stringify(c).length > 600000) { delete c.images; delete c.image; trimmed = true; }
+  return {data: c, trimmed};
+}
+function logRef(){ return fb.F.doc(fb.F.collection(fb.db, LOG_COL)); }
+function logData(action, type, target, extra = {}){
+  const sn = extra.before ? snapOf(extra.before) : null;
+  const targetId = extra.targetId || target?.id || '';
+  const storeId = type === 'store' ? targetId : (target?.storeId || extra.storeId || '');
+  const stn = (state.dbStores.find(s => s.id === storeId) || {}).name || '';
+  return {
+    action, type, targetId, storeId, storeName: stn,
+    title: extra.title || target?.title || target?.name || '',
+    by: normEmail(state.user?.email) || '?', uid: state.user?.uid || '',
+    atMs: Date.now(), at: fb.F.serverTimestamp(), restored: false,
+    ...(sn ? {before: sn.data, trimmed: sn.trimmed} : {}),
+    ...(extra.group ? {group: extra.group} : {}),
+    ...(extra.note ? {note: extra.note} : {})
+  };
+}
+async function logAct(action, type, target, extra){
+  if (!fb) return;
+  try { await fb.F.addDoc(fb.F.collection(fb.db, LOG_COL), logData(action, type, target, extra)); }
+  catch (e) { console.error('log', e); }
+}
+
+let logItems = [];
+const ACT_T = {add:'إضافة', edit:'تعديل', delete:'حذف', hide:'إخفاء', show:'إظهار', import:'استيراد Excel', restore:'استرجاع'};
+async function loadLog(){
+  if (!fb || !canManageAny()) return;
+  const F = fb.F, col = F.collection(fb.db, LOG_COL);
+  $('#logList').innerHTML = '<p class="hint">جارٍ التحميل…</p>';
+  try {
+    const snap = state.isSuperAdmin
+      ? await F.getDocs(F.query(col, F.orderBy('atMs', 'desc'), F.limit(150)))
+      : await F.getDocs(F.query(col, F.where('storeId', 'in', state.ownedStoreIds.slice(0, 10))));
+    logItems = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (b.atMs || 0) - (a.atMs || 0)).slice(0, 150);
+    renderLog();
+  } catch (err) { $('#logList').innerHTML = `<p class="msg">${esc(errMsg(err))}</p>`; }
+}
+function renderLog(){
+  $('#logList').innerHTML = logItems.length ? logItems.map(l => {
+    const can = ['edit', 'hide', 'show', 'delete'].includes(l.action) && l.before && !l.restored && canManageStore(l.storeId);
+    const dt = l.atMs ? new Date(l.atMs).toLocaleString('ar-LB') : '';
+    return `<div class="log-row ${l.restored ? 'restored' : ''}"><div>
+      <strong>${esc(ACT_T[l.action] || l.action)}</strong> · ${l.type === 'store' ? 'متجر' : 'منتج'} · ${esc(l.title || '')}${l.storeName && l.type === 'item' ? ` <small>(${esc(l.storeName)})</small>` : ''}
+      <div class="hint">👤 ${esc(l.by || '?')} • ${esc(dt)}${l.note ? ' • ' + esc(l.note) : ''}${l.trimmed ? ' • الصور لم تُحفظ في السجل' : ''}${l.restored ? ' • ✓ تم الاسترجاع' : ''}</div>
+    </div>${can ? `<button class="btn btn--ghost btn--sm" type="button" data-restore="${esc(l.id)}">${l.action === 'delete' ? 'استرجاع' : 'تراجع'}</button>` : ''}</div>`;
+  }).join('') : '<p class="hint" style="text-align:center;padding:16px 0">لا توجد عمليات مسجّلة بعد.</p>';
+}
+async function restoreLog(id){
+  const l = logItems.find(x => x.id === id); if (!l || !fb) return;
+  if (!canManageStore(l.storeId)) return toast('لا تملك صلاحية');
+  if (!confirm(l.action === 'delete' ? `استرجاع «${l.title}»؟` : 'التراجع عن هذا التعديل وإعادة النسخة السابقة؟')) return;
+  const F = fb.F, me = normEmail(state.user?.email);
+  try {
+    const ops = [];
+    const put = (c, tid, data) => ops.push(bt => bt.set(F.doc(fb.db, c, tid), {...data, updatedAt: F.serverTimestamp(), updatedBy: me}, {merge: true}));
+    put(l.type === 'store' ? STORES_COL : BOOKS_COL, l.targetId, l.before);
+    let n = 0;
+    if (l.action === 'delete' && l.type === 'store' && l.group) {
+      const gs = await F.getDocs(F.query(F.collection(fb.db, LOG_COL), F.where('group', '==', l.group)));
+      gs.docs.forEach(d => {
+        const x = d.data();
+        if (x.type === 'item' && x.action === 'delete' && x.before && !x.restored) { put(BOOKS_COL, x.targetId, x.before); ops.push(bt => bt.update(d.ref, {restored: true})); n++; }
+      });
+    }
+    ops.push(bt => bt.update(F.doc(fb.db, LOG_COL, l.id), {restored: true, restoredBy: me}));
+    ops.push(bt => bt.set(logRef(), logData('restore', l.type, null, {targetId: l.targetId, storeId: l.storeId, title: l.title, note: n ? `مع ${n} منتج` : ''})));
+    await commitOps(ops);
+    toast('تم الاسترجاع'); loadLog();
+  } catch (err) { toast(errMsg(err)); }
+}
+$('#logBtn').addEventListener('click', () => { $('#logDlg').showModal(); loadLog(); });
+$('#logRefresh').addEventListener('click', loadLog);
+$('#logList').addEventListener('click', e => { const r = e.target.closest('[data-restore]'); if (r) restoreLog(r.dataset.restore); });
 
 /* ================= أحداث الواجهة ================= */
 $('#tabStores').addEventListener('click', () => { setMode('stores'); updateViews(); });
@@ -1594,179 +1762,29 @@ $('#storesStack').addEventListener('click', async e => {
   const ed = e.target.closest('[data-edit-store]');
   if (ed) return openStoreDlg(ed.dataset.editStore);
   const dl = e.target.closest('[data-del-store]');
-  if (dl && state.isSuperAdmin && fb && confirm('حذف هذا المتجر وكل منتجاته؟')) {
-    const sid = dl.dataset.delStore;
+  const tg = e.target.closest('[data-toggle-store]');
+  if (tg && state.isSuperAdmin && fb) {
+    const st0 = state.dbStores.find(x => x.id === tg.dataset.toggleStore); if (!st0) return;
+    const wasActive = st0.active !== false;
     try {
-      const ops = state.dbBooks.filter(b => b.storeId === sid).map(b => bt => bt.delete(fb.F.doc(fb.db, BOOKS_COL, b.id)));
-      ops.push(bt => bt.delete(fb.F.doc(fb.db, STORES_COL, sid)));
-      await commitOps(ops); toast('تم حذف المتجر');
-    } catch (err) { toast(errMsg(err)); }
-  }
-});
-$('#storesStack').addEventListener('keydown', e => {
-  if (e.key === 'Enter' || e.key === ' ') {
-    const open = e.target.closest('[data-open-store]');
-    if (open) { e.preventDefault(); openStore(open.dataset.openStore); }
-  }
-});
-$('#storeAdminBar').addEventListener('click', e => {
-  const b = e.target.closest('[data-act]'); if (!b) return;
-  if (b.dataset.act === 'edit-store') openStoreDlg(b.dataset.id);
-  if (b.dataset.act === 'add-item') openItemDlg(null, b.dataset.id);
-  if (b.dataset.act === 'excel') openXlDlg(b.dataset.id);
-});
-
-$('#catChips').addEventListener('click', e => {
-  const c = e.target.closest('[data-cat]'); if (!c) return;
-  state.cat = c.dataset.cat; renderStoreOrExplore();
-});
-$('#q').addEventListener('input', e => { state.q = e.target.value; updateViews(); });
-
-$('#itemsGrid').addEventListener('click', e => {
-  const add = e.target.closest('[data-add]'); if (add) return addToCart(add.dataset.add);
-  const ed = e.target.closest('[data-edit-item]'); if (ed) return openItemDlg(ed.dataset.editItem);
-  const dl = e.target.closest('[data-del-item]');
-  if (dl && fb) {
-    const bk = state.dbBooks.find(x => x.id === dl.dataset.delItem);
-    if (bk && canManageStore(bk.storeId) && confirm('حذف هذا المنتج؟')) {
-      fb.F.deleteDoc(fb.F.doc(fb.db, BOOKS_COL, dl.dataset.delItem)).then(() => toast('تم الحذف'));
-    }
-  }
-});
-
-$('#fabCart').addEventListener('click', () => openCart(true));
-$('#closeCart').addEventListener('click', () => openCart(false));
-$('#overlay').addEventListener('click', () => openCart(false));
-
-$('#cartItems').addEventListener('click', e => {
-  const b = e.target.closest('[data-qact]'); if (!b) return;
-  const it = state.cart.find(x => x.id === b.dataset.id); if (!it) return;
-  if (b.dataset.qact === 'inc') it.qty = Math.min(99, it.qty + 1);
-  if (b.dataset.qact === 'dec') it.qty -= 1;
-  if (b.dataset.qact === 'rm') it.qty = 0;
-  state.cart = state.cart.filter(x => x.qty > 0);
-  saveCart(); renderCart();
-});
-
-const savedCust = storeLS.get('fayhaa_cust_v1', {});
-['oName','oPhone','oArea'].forEach(id => {
-  const el = $('#' + id), k = id.slice(1).toLowerCase();
-  if (savedCust[k]) el.value = savedCust[k];
-  el.addEventListener('input', () => { savedCust[k] = el.value; storeLS.set('fayhaa_cust_v1', savedCust); });
-});
-
-/* ================= إرسال الطلب (التطبيق أو واتساب) ================= */
-function waNumber(raw){
-  let d = String(raw || '').replace(/\D/g, '');
-  if (d.startsWith('00')) d = d.slice(2);
-  else if (d.startsWith('0')) d = '961' + d.slice(1);
-  else if (d.length <= 8) d = '961' + d;
-  return d;
-}
-function waText(L, st, id, items, total, pending, c, loc){
-  const lines = items.map(it => `• ${it.title} × ${it.qty}${it.price != null ? ` — ${usd(it.price * it.qty)}` : ''}`);
-  return [
-    `*${tr(L,'wOrder')} — ${st.name}*`, `${tr(L,'wNo')}: #${id}`, '',
-    ...lines, '',
-    `${tr(L,'wTotal')}: ${usd(total)}${pending ? ` (+ ${pending} ${tr(L,'wPend')})` : ''}`, '',
-    `${tr(L,'wCust')}: ${c.name}`, `${tr(L,'wPhone')}: ${c.phone}`, `${tr(L,'wAddr')}: ${c.area || '-'}`,
-    ...(loc ? [`${tr(L,'wMap')}: ${mapsUrl(loc)}`] : []),
-    ...(c.note ? [`${tr(L,'wNote')}: ${c.note}`] : [])
-  ].join('\n');
-}
-
-$('#orderForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const channel = e.submitter?.dataset.channel || 'app';
-  const lines = cartLines();
-  const st = cartStore();
-  const L = langOf(st);
-  if (!lines.length || !st) return toast(tr(L,'emptyToast'));
-  if (!storeStatusInfo(st).canOrder) return toast(tr(L,'storeNotOpen'));
-
-  const wa = waNumber(st.whatsapp || DEFAULT_WHATSAPP);
-  if (channel === 'wa' && !wa) return toast(tr(L,'noWa'));
-  if (channel === 'app' && !fb) return toast(tr(L,'noDb'));
-
-  const btnApp = $('#sendOrderBtn'), btnWa = $('#sendWaBtn'), box = $('#orderSuccess');
-  const reset = () => { btnApp.disabled = false; btnWa.disabled = false; applyLook(); };
-  btnApp.disabled = true; btnWa.disabled = true;
-  (channel === 'wa' ? btnWa : btnApp).textContent = tr(L,'sending');
-  box.hidden = true;
-
-  let win = null;
-  if (channel === 'wa') { try { win = window.open('', '_blank'); } catch(_) {} }
-
-  let total = 0, pendingCount = 0;
-  const items = lines.map(({i, b}) => {
-    if (b.price == null) pendingCount += i.qty; else total += Number(b.price) * i.qty;
-    return { itemId: b.id, title: b.title, category: b.category || 'عام', storeId: st.id, storeName: st.name, qty: i.qty, price: b.price == null ? null : Number(b.price) };
-  });
-  const cust = { name: $('#oName').value.trim(), phone: $('#oPhone').value.trim(), area: $('#oArea').value.trim(), note: $('#oNote').value.trim() };
-  const loc = state.loc;
-
-  try {
-    let shortId = Math.random().toString(36).slice(2, 8);
-    if (fb) {
-      const ref = fb.F.doc(fb.F.collection(fb.db, ORDERS_COL));
-      shortId = ref.id.slice(-6);
-      await fb.F.setDoc(ref, {
-        storeId: st.id, storeName: st.name, source: channel === 'wa' ? 'whatsapp' : 'app',
-        customerName: cust.name, customerPhone: cust.phone, customerArea: cust.area, note: cust.note,
-        ...(loc ? {location: loc, mapsUrl: mapsUrl(loc)} : {}),
-        items, total: Number(total), pendingCount, status: 'جديد',
-        createdAtMs: Date.now(), createdAt: fb.F.serverTimestamp()
-      });
-      state.my.unshift({id: ref.id, storeName: st.name, total, ts: Date.now(), st: 'جديد'});
-      saveMy(); watchMy();
-    }
-    if (channel === 'wa') {
-      const url = `https://wa.me/${wa}?text=${encodeURIComponent(waText(L, st, shortId, items, total, pendingCount, cust, loc))}`;
-      if (win) win.location.href = url; else window.location.href = url;
-    }
-    state.cart = []; saveCart(); $('#oNote').value = ''; state.loc = null;
-    renderCart();
-    box.hidden = false;
-    box.textContent = channel === 'wa' ? tr(L,'okWa') : tr(L,'okApp',shortId);
-    toast(box.textContent);
-  } catch (err) {
-    if (win) win.close();
-    toast(errMsg(err));
-  } finally { reset(); }
-});
-
-$('#orderFilter').addEventListener('change', e => { state.orderFilter = e.target.value; renderOrders(); });
-$('#ordersList').addEventListener('toggle', e => {
-  const d = e.target; if (!d.dataset || !d.dataset.oid) return;
-  d.open ? state.openOrders.add(d.dataset.oid) : state.openOrders.delete(d.dataset.oid);
-}, true);
-$('#ordersList').addEventListener('click', async e => {
-  if (!canManageAny() || !fb) return;
-  const set = e.target.closest('[data-oset]');
-  if (set) {
-    try {
-      await fb.F.updateDoc(fb.F.doc(fb.db, ORDERS_COL, set.dataset.oset), { status: set.dataset.ostat, statusAtMs: Date.now() });
-      toast(['مكتمل','ملغى'].includes(set.dataset.ostat) ? 'تم نقل الطلب إلى السجل' : 'تم تحديث الحالة');
+      await fb.F.updateDoc(fb.F.doc(fb.db, STORES_COL, st0.id), {active: !wasActive, updatedAt: fb.F.serverTimestamp(), updatedBy: normEmail(state.user?.email)});
+      logAct(wasActive ? 'hide' : 'show', 'store', st0, {before: st0, targetId: st0.id, title: st0.name});
+      toast(wasActive ? 'تم إخفاء المتجر (لم يُحذف)' : 'تم إظهار المتجر');
     } catch (err) { toast(errMsg(err)); }
     return;
   }
-  const del = e.target.closest('[data-odel]');
-  if (del && confirm('حذف الطلب نهائياً؟')) { await fb.F.deleteDoc(fb.F.doc(fb.db, ORDERS_COL, del.dataset.odel)); toast('تم حذف الطلب'); }
-});
-
-// تحديث تلقائي لحالة المتاجر المرتبطة بساعات العمل كل دقيقة
-setInterval(() => {
-  if (state.dbStores.some(s => s.statusMode === 'hours')) updateViews();
-}, 60000);
-
-// إذا تأخر الاتصال أكثر من 6 ثوانٍ نُظهر رسالة "الاتصال بطيء" بدل الصمت
-setTimeout(() => { state.slow = true; if (!state.storesReady && !state.dbError) updateViews(); }, 6000);
-
-/* ================= الإقلاع ================= */
-$('#year').textContent = new Date().getFullYear();
-refreshAll();      // يعرض هيكل التحميل فوراً (بدون رسالة "لا توجد متاجر")
-loadCache();       // يعرض آخر متاجر محفوظة على الجهاز خلال أجزاء من الثانية
-initFirebase();    // يبدأ الاتصال بقاعدة البيانات بالتوازي
-</script>
-</body>
-</html>
+  if (dl && state.isSuperAdmin && fb && confirm('حذف هذا المتجر وكل منتجاته؟')) {
+    const sid = dl.dataset.delStore;
+    const stDel = state.dbStores.find(x => x.id === sid); if (!stDel) return;
+    if (!(await askPass('أدخل كلمة السر لحذف المتجر «' + stDel.name + '» وكل منتجاته'))) return;
+    try {
+      await backupStoreExcel(sid).catch(() => {});
+      const grp = 'g' + Date.now();
+      const ops = [];
+      state.dbBooks.filter(b => b.storeId === sid).forEach(b => {
+        ops.push(bt => bt.delete(fb.F.doc(fb.db, BOOKS_COL, b.id)));
+        ops.push(bt => bt.set(logRef(), logData('delete', 'item', b, {before: b, group: grp})));
+      });
+      ops.push(bt => bt.delete(fb.F.doc(fb.db, STORES_COL, sid)));
+      ops.push(bt => bt.set(logRef(), logData('delete', 'store', stDel, {before: stDel, targetId: sid, title: stDel.name, group: grp})));
+      await commitOps(ops); toast('تم حذف المتجر — حُمّلت نسخة Excel ويمك
