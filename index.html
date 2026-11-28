@@ -161,6 +161,30 @@ a{color:inherit}
 .admin-actions .del{border-color:#c0392b;color:#c0392b}
 .admin-actions .del:hover{background:#c0392b;color:#fff}
 
+/* أحجام عرض المنتجات (حسب إعداد كل متجر) */
+.grid.g-medium{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.grid.g-small{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
+.grid.g-list{grid-template-columns:1fr;gap:10px}
+.card.sz-medium .media,.card.sz-small .media{aspect-ratio:1/1}
+.card.sz-medium .info h3{font-size:17px}
+.card.sz-medium .price{font-size:19px}
+.card.sz-medium .cover .ct{font-size:18px}
+.card.sz-small .info{padding:8px;gap:3px}
+.card.sz-small .info h3{font-size:14.5px}
+.card.sz-small .price{font-size:16px}
+.card.sz-small .desc,.card.sz-small .author{display:none}
+.card.sz-small .cover{padding:10px}
+.card.sz-small .cover .ct{font-size:15px}
+.card.sz-small .cover::before,.card.sz-small .cover::after{display:none}
+.card.sz-small .actions-row{flex-direction:column;align-items:stretch;gap:4px}
+.card.sz-small .avail{font-size:11.5px}
+.card.sz-list{flex-direction:row}
+.card.sz-list .media{width:96px;flex:none;aspect-ratio:1/1;border-bottom:0;border-inline-end:1px solid var(--line)}
+.card.sz-list .cover{padding:8px}
+.card.sz-list .cover .ct{font-size:14px}
+.card.sz-list .cover::before,.card.sz-list .cover::after{display:none}
+.card.sz-list .info h3{font-size:18px}
+
 /* floating cart */
 .fab-cart{position:fixed;bottom:20px;left:20px;z-index:60;width:58px;height:58px;border-radius:50%;border:0;background:#22a856;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.28);display:grid;place-items:center;cursor:pointer}
 .fab-cart svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -408,6 +432,14 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
       <div class="field"><label for="stLang">لغة المتجر الافتراضية</label>
         <select id="stLang"><option value="ar">العربية</option><option value="en">English</option></select></div>
     </div>
+    <div class="field"><label for="stView">حجم عرض المنتجات</label>
+      <select id="stView">
+        <option value="large">كبير (كتب، لوحات)</option>
+        <option value="medium">متوسط</option>
+        <option value="small">صغير (سوبرماركت)</option>
+        <option value="list">قائمة (صورة صغيرة بجانب الاسم)</option>
+      </select>
+      <span class="hint">يتحكم بحجم صور المنتجات وبطاقاتها داخل هذا المتجر.</span></div>
     <div class="field"><label for="stWa">رقم واتساب المتجر</label><input id="stWa" type="tel" dir="ltr" placeholder="96181400899"><span class="hint">بالصيغة الدولية بدون + (لبنان 961). إذا تُرك فارغاً يُستعمل الرقم الافتراضي 96181400899.</span></div>
     <div class="field"><label for="stImage">صورة المتجر (من جهازك)</label><input id="stImage" type="file" accept="image/*"></div>
     <div class="pvs" id="stPv"></div>
@@ -541,6 +573,7 @@ const T = {
 const tr = (lang, k, ...a) => { const v = (T[lang] || T.ar)[k]; return typeof v === 'function' ? v(...a) : v; };
 const langOf = st => state.pref.lang || (st && st.lang === 'en' ? 'en' : 'ar');
 const themeOf = st => state.pref.theme || (st && st.theme === 'dark' ? 'dark' : 'light');
+const viewOf = st => ['large','medium','small','list'].includes(st?.viewSize) ? st.viewSize : 'large';
 
 /* ================= حالة المتجر ================= */
 function parseMinutes(hhmm){
@@ -618,6 +651,34 @@ const state = {
 };
 
 let fb = null, fbApp = null, unsubOrders = null, unsubMy = [];
+
+/* ================= زر الرجوع في الهاتف ================= */
+const navStack = [];
+let navSkip = 0;
+function navPush(name){ navStack.push(name); try{ history.pushState({fh:1}, ''); }catch(e){} }
+function navRelease(name){
+  const i = navStack.lastIndexOf(name);
+  if (i < 0) return;
+  navStack.splice(i, 1);
+  navSkip++; history.back();
+}
+function setMode(mode, id = null){
+  state.mode = mode; state.activeStoreId = id;
+  if (mode === 'stores') navRelease('view');
+  else if (!navStack.includes('view')) navPush('view');
+}
+window.addEventListener('popstate', () => {
+  if (navSkip > 0) { navSkip--; return; }
+  const top = navStack.pop();
+  if (top === 'drawer') openCart(false);
+  else if (top && top.startsWith('dlg:')) { const d = document.getElementById(top.slice(4)); if (d && d.open) d.close(); }
+  else if (top === 'view') { state.mode = 'stores'; state.activeStoreId = null; updateViews(); }
+});
+document.querySelectorAll('dialog').forEach(d => {
+  const name = 'dlg:' + d.id, orig = d.showModal.bind(d);
+  d.showModal = () => { if (!navStack.includes(name)) navPush(name); orig(); };
+  d.addEventListener('close', () => navRelease(name));
+});
 
 const canManageAny = () => state.isSuperAdmin || state.ownedStoreIds.length > 0;
 const canManageStore = storeId => state.isSuperAdmin || (storeId && state.ownedStoreIds.includes(storeId));
@@ -803,7 +864,7 @@ function itemCardHTML(b){
     ? `<div class="admin-actions" dir="rtl"><button type="button" data-edit-item="${esc(b.id)}">تعديل</button><button type="button" class="del" data-del-item="${esc(b.id)}">حذف</button></div>`
     : '';
   const availTxt = !b.available ? tr(L,'out') : (!sInfo.canOrder ? sInfo.label : tr(L,'avail'));
-  return `<article class="card" ${lookAttrs(st)}>
+  return `<article class="card sz-${viewOf(st)}" ${lookAttrs(st)}>
     <div class="media">${media}${b.isNew ? `<span class="badge">${tr(L,'isNew')}</span>` : ''}</div>
     <div class="info">
       <h3>${esc(b.title)}</h3>
@@ -831,6 +892,7 @@ function renderStoreOrExplore(){
   const isDetail = state.mode === 'storeDetail' && state.activeStoreId;
   const st = isDetail ? getStoreById(state.activeStoreId) : null;
   const L = langOf(st);
+  $('#itemsGrid').className = 'grid g-' + (isDetail && st ? viewOf(st) : 'medium');
 
   if (isDetail && st) {
     const info = storeStatusInfo(st);
@@ -897,7 +959,7 @@ function updateViews(){
 }
 
 function openStore(id){
-  state.activeStoreId = id; state.cat = 'all'; state.mode = 'storeDetail';
+  state.cat = 'all'; setMode('storeDetail', id);
   updateViews(); window.scrollTo({top: 0, behavior: 'smooth'});
 }
 
@@ -955,6 +1017,8 @@ function addToCart(id){
 }
 
 function openCart(on){
+  if (on && !navStack.includes('drawer')) navPush('drawer');
+  if (!on) navRelease('drawer');
   $('#drawer').classList.toggle('on', on);
   $('#overlay').classList.toggle('on', on);
   $('#drawer').setAttribute('aria-hidden', String(!on));
@@ -1255,6 +1319,7 @@ function openStoreDlg(id){
   $('#stActive').disabled = !state.isSuperAdmin;
   $('#stTheme').value = st?.theme === 'dark' ? 'dark' : 'light';
   $('#stLang').value = st?.lang === 'en' ? 'en' : 'ar';
+  $('#stView').value = viewOf(st);
   $('#stWa').value = st?.whatsapp || '';
   $('#stActive').checked = st ? st.active !== false : true;
   $('#stImage').value = ''; $('#stMsg').textContent = '';
@@ -1288,6 +1353,7 @@ $('#storeForm').addEventListener('submit', async e => {
     active: state.isSuperAdmin ? $('#stActive').checked : (existing ? existing.active !== false : true),
     theme: $('#stTheme').value,
     lang: $('#stLang').value,
+    viewSize: $('#stView').value,
     whatsapp: $('#stWa').value.trim(),
     updatedAt: fb.F.serverTimestamp()
   };
@@ -1511,10 +1577,10 @@ $('#xlForm').addEventListener('submit', async e => {
 });
 
 /* ================= أحداث الواجهة ================= */
-$('#tabStores').addEventListener('click', () => { state.mode = 'stores'; state.activeStoreId = null; updateViews(); });
-$('#tabExplore').addEventListener('click', () => { state.mode = 'explore'; state.activeStoreId = null; state.cat = 'all'; updateViews(); });
-$('#backToStoresBtn').addEventListener('click', () => { state.mode = 'stores'; state.activeStoreId = null; updateViews(); });
-$('#brandHome').addEventListener('click', e => { e.preventDefault(); state.mode = 'stores'; state.activeStoreId = null; state.q = ''; $('#q').value = ''; updateViews(); });
+$('#tabStores').addEventListener('click', () => { setMode('stores'); updateViews(); });
+$('#tabExplore').addEventListener('click', () => { state.cat = 'all'; setMode('explore'); updateViews(); });
+$('#backToStoresBtn').addEventListener('click', () => { setMode('stores'); updateViews(); });
+$('#brandHome').addEventListener('click', e => { e.preventDefault(); setMode('stores'); state.q = ''; $('#q').value = ''; updateViews(); });
 
 $('#storesStack').addEventListener('click', async e => {
   const retry = e.target.closest('[data-retry]');
