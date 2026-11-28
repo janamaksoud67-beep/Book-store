@@ -7,6 +7,12 @@
 <meta name="description" content="فيحاء: منصة متاجر في طرابلس ولبنان — متاجر مع طلب مباشر وتوصيل.">
 <meta name="theme-color" content="#F2E9DC">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238C3B2E'/%3E%3Cpath d='M14 24h36M14 34h36M14 44h22' stroke='%23F2E9DC' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+
+<!-- تسريع الاتصال: نبدأ تحميل مكتبات Firebase والاتصال بالخوادم فور فتح الرابط -->
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
@@ -101,6 +107,17 @@ a{color:inherit}
 .store-meta{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13.5px;color:var(--muted);font-weight:600;align-items:center}
 .store-desc{font-size:14px;color:var(--muted)}
 .store-admin-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);align-items:center}
+
+/* skeleton تحميل */
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.skel{background:linear-gradient(90deg,var(--line) 25%,rgba(128,128,128,.22) 50%,var(--line) 75%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.skel-line{height:16px;border-radius:8px}
+.skel-line.w60{width:60%;height:22px}
+.skel-line.w40{width:40%}
+.skel-card{pointer-events:none}
+.skel-card .store-banner{cursor:default;background:none}
+.load-note{text-align:center;color:var(--muted);font-size:14px;font-weight:600;padding:4px 0 0}
+.fail-box{text-align:center;color:var(--muted);padding:36px 0;display:flex;flex-direction:column;align-items:center;gap:12px}
 
 /* store view */
 .store-view-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;flex-wrap:wrap}
@@ -490,7 +507,9 @@ const T = {
     stOpen:'مفتوح', stSoon:'سيفتح قريباً', stClosed:'مغلق',
     hoursRange:(o,c)=>`يفتح من ${o} إلى ${c}`,
     closedHoursRange:(o,c)=>`مغلق الآن — يفتح من ${o} إلى ${c}`,
-    storeNotOpen:'المتجر غير مفتوح للطلبات حالياً'
+    storeNotOpen:'المتجر غير مفتوح للطلبات حالياً',
+    loading:'جارٍ تحميل المتاجر…', slowNote:'الاتصال بطيء قليلاً، ما زلنا نحمّل…',
+    loadFail:'تعذّر تحميل المتاجر. تحقق من الاتصال بالإنترنت.', retry:'إعادة المحاولة'
   },
   en: {
     locSub:'Stores in', locMain:'Tripoli — Lebanon', searchLbl:'Search', searchPh:'Search stores, categories or products…',
@@ -514,7 +533,9 @@ const T = {
     stOpen:'Open', stSoon:'Soon', stClosed:'Closed',
     hoursRange:(o,c)=>`Open ${o} – ${c}`,
     closedHoursRange:(o,c)=>`Closed now — opens ${o} – ${c}`,
-    storeNotOpen:'Store is not accepting orders right now'
+    storeNotOpen:'Store is not accepting orders right now',
+    loading:'Loading stores…', slowNote:'Connection is a bit slow, still loading…',
+    loadFail:'Could not load the stores. Check your internet connection.', retry:'Try again'
   }
 };
 const tr = (lang, k, ...a) => { const v = (T[lang] || T.ar)[k]; return typeof v === 'function' ? v(...a) : v; };
@@ -585,7 +606,9 @@ const stLabel = (L, s) => tr(L, {new:'stNew', prep:'stPrep', done:'stDone', canc
 
 const state = {
   dbStores: [], dbBooks: [], orders: [],
-  loaded: false, dbError: false,
+  storesReady: false, booksReady: false,     // جاهزة (من الكاش أو من السيرفر)
+  storesLive: false, booksLive: false,       // وصلت من السيرفر فعلاً
+  dbError: false, slow: false,
   user: null, isSuperAdmin: false, ownedStoreIds: [],
   mode: 'stores', activeStoreId: null, cat: 'all', q: '', orderFilter: 'active',
   cart: storeLS.get('fayhaa_cart_v1', []),
@@ -594,7 +617,7 @@ const state = {
   loc: null, openOrders: new Set()
 };
 
-let fb = null, unsubOrders = null, unsubMy = [];
+let fb = null, fbApp = null, unsubOrders = null, unsubMy = [];
 
 const canManageAny = () => state.isSuperAdmin || state.ownedStoreIds.length > 0;
 const canManageStore = storeId => state.isSuperAdmin || (storeId && state.ownedStoreIds.includes(storeId));
@@ -607,16 +630,60 @@ function recomputeOwnedStores(){
 }
 
 function getStores(){
-  const raw = (fb && state.loaded && !state.dbError) ? state.dbStores : [];
+  const raw = state.dbStores;
   if (state.isSuperAdmin) return raw;
   return raw.filter(s => s.active !== false || state.ownedStoreIds.includes(s.id));
 }
 function getStoreById(id){ return getStores().find(s => s.id === id); }
-function getBooks(){
-  return (fb && state.loaded && !state.dbError) ? state.dbBooks : [];
-}
+function getBooks(){ return state.dbBooks; }
 function byId(id){ return getBooks().find(b => b.id === id); }
 const storeOfItem = b => getStoreById(b.storeId);
+
+/* ================= كاش محلي (IndexedDB) — يعرض المتاجر فوراً ================= */
+const IDB_NAME = 'fayhaa_cache_v1', IDB_STORE = 'kv';
+let idbP = null;
+function idbOpen(){
+  if (idbP) return idbP;
+  idbP = new Promise((res, rej) => {
+    try {
+      const r = indexedDB.open(IDB_NAME, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore(IDB_STORE);
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    } catch (e) { rej(e); }
+  });
+  return idbP;
+}
+async function idbGet(key){
+  try {
+    const db = await idbOpen();
+    return await new Promise((res, rej) => {
+      const q = db.transaction(IDB_STORE).objectStore(IDB_STORE).get(key);
+      q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+    });
+  } catch (e) { return undefined; }
+}
+async function idbSet(key, val){
+  try {
+    const db = await idbOpen();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(val, key);
+      tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    });
+  } catch (e) {}
+}
+const cleanForCache = list => list.map(o => { const {createdAt, updatedAt, ...rest} = o; return rest; });
+
+async function loadCache(){
+  try {
+    const [s, b] = await Promise.all([idbGet('stores'), idbGet('books')]);
+    let changed = false;
+    if (Array.isArray(s) && s.length && !state.storesLive) { state.dbStores = s; state.storesReady = true; changed = true; }
+    if (Array.isArray(b) && b.length && !state.booksLive) { state.dbBooks = b; state.booksReady = true; changed = true; }
+    if (changed) { recomputeOwnedStores(); refreshAll(); }
+  } catch (e) {}
+}
 
 /* ================= المظهر واللغة ================= */
 function pageStore(){ return state.mode === 'storeDetail' ? getStoreById(state.activeStoreId) : null; }
@@ -660,7 +727,25 @@ $('#themeBtn').addEventListener('click', () => {
 });
 
 /* ================= قائمة المتاجر ================= */
+function storesSkeletonHTML(){
+  const L = langOf(null);
+  const card = `<article class="store-row skel-card"><div class="store-banner skel"></div>
+    <div class="store-body"><div class="skel skel-line w60"></div><div class="skel skel-line w40"></div></div></article>`;
+  return card + card + `<p class="load-note">${esc(tr(L, state.slow ? 'slowNote' : 'loading'))}</p>`;
+}
+
 function renderStoresList(){
+  const box = $('#storesStack');
+  if (!state.storesReady) {
+    if (state.dbError) {
+      const L = langOf(null);
+      box.innerHTML = `<div class="fail-box"><p>${esc(tr(L,'loadFail'))}</p><button class="btn" type="button" data-retry>${esc(tr(L,'retry'))}</button></div>`;
+    } else {
+      box.innerHTML = storesSkeletonHTML();
+    }
+    return;
+  }
+
   const q = norm(state.q);
   const list = getStores().filter(st => {
     if (!q) return true;
@@ -668,11 +753,11 @@ function renderStoresList(){
     return norm(st.name + ' ' + (st.type || '') + ' ' + (st.description || '')).includes(q) || hit;
   });
 
-  $('#storesStack').innerHTML = list.length ? list.map(st => {
+  box.innerHTML = list.length ? list.map(st => {
     const L = langOf(st);
     const info = storeStatusInfo(st);
     const banner = st.image
-      ? `<img src="${esc(st.image)}" alt="${esc(st.name)}" loading="lazy">`
+      ? `<img src="${esc(st.image)}" alt="${esc(st.name)}" loading="lazy" decoding="async">`
       : `<div class="store-banner-fallback"><div class="big">${esc(st.name)}</div><div class="sub">${esc(st.type || '')}</div></div>`;
     const canEdit = canManageStore(st.id);
     return `<article class="store-row" ${lookAttrs(st)}>
@@ -709,7 +794,7 @@ function itemCardHTML(b){
   const canBuy = !!b.available && sInfo.canOrder;
   const imgs = b.images || [];
   const media = imgs.length
-    ? `<img src="${esc(imgs[0])}" alt="${esc(b.title)}" loading="lazy">`
+    ? `<img src="${esc(imgs[0])}" alt="${esc(b.title)}" loading="lazy" decoding="async">`
     : `<div class="cover c${hue(b.id)}"><span class="ct">${esc(b.title)}</span>${b.author ? `<span class="ca">${esc(b.author)}</span>` : ''}</div>`;
   const price = b.price == null
     ? `<span class="ask">${tr(L,'ask')}</span>`
@@ -733,6 +818,11 @@ function itemCardHTML(b){
       ${adm}
     </div>
   </article>`;
+}
+
+function itemsSkeletonHTML(){
+  const c = `<article class="card skel-card"><div class="media skel"></div><div class="info"><div class="skel skel-line w60"></div><div class="skel skel-line w40"></div></div></article>`;
+  return c.repeat(4);
 }
 
 function renderStoreOrExplore(){
@@ -764,6 +854,14 @@ function renderStoreOrExplore(){
   } else {
     $('#storeHeroCard').innerHTML = `<h2>${tr(L,'exploreTitle')}</h2><p>${tr(L,'exploreSub')}</p>`;
     $('#storeAdminBar').innerHTML = '';
+  }
+
+  // المنتجات لم تصل بعد: نعرض هيكل تحميل بدل "لا توجد عناصر"
+  if (!state.booksReady && !state.dbError) {
+    $('#catChips').innerHTML = '';
+    $('#storeStatus').textContent = '';
+    $('#itemsGrid').innerHTML = itemsSkeletonHTML();
+    return;
   }
 
   const base = getBooks().filter(b => {
@@ -952,31 +1050,68 @@ function applyAuthState(u){
   refreshAll();
 }
 
-async function initFirebase(){
+// الاستماع للمتاجر والمنتجات بالتوازي (المتاجر لا تنتظر المنتجات)
+let unsubStores = null, unsubBooks = null;
+function startListeners(){
+  const {F, db} = fb;
+  if (unsubStores) { unsubStores(); unsubStores = null; }
+  if (unsubBooks) { unsubBooks(); unsubBooks = null; }
+
+  unsubStores = F.onSnapshot(F.collection(db, STORES_COL), {includeMetadataChanges: true}, snap => {
+    // كاش فارغ بدون اتصال: لا نعتبره نتيجة نهائية، ننتظر السيرفر
+    if (snap.empty && snap.metadata.fromCache) return;
+    const prevOwned = state.ownedStoreIds.join(',');
+    state.dbStores = snap.docs.map(d => ({id: d.id, active: true, statusMode: 'open', ...d.data()})).sort((x, y) => (y.order || 0) - (x.order || 0));
+    state.storesReady = true; state.dbError = false;
+    if (!snap.metadata.fromCache) { state.storesLive = true; idbSet('stores', cleanForCache(state.dbStores)); }
+    recomputeOwnedStores();
+    if (prevOwned !== state.ownedStoreIds.join(',')) subscribeOrders();
+    refreshAll();
+  }, err => {
+    console.error(err);
+    state.dbError = true; refreshAll();
+  });
+
+  unsubBooks = F.onSnapshot(F.collection(db, BOOKS_COL), {includeMetadataChanges: true}, snap => {
+    if (snap.empty && snap.metadata.fromCache) return;
+    state.dbBooks = snap.docs.map(d => ({id: d.id, images: [], ...d.data()})).sort((x, y) => (y.order || 0) - (x.order || 0));
+    state.booksReady = true;
+    if (!snap.metadata.fromCache) { state.booksLive = true; idbSet('books', cleanForCache(state.dbBooks)); }
+    refreshAll();
+  }, err => {
+    console.error(err);
+    if (!state.booksReady) { state.booksReady = true; }
+    refreshAll();
+  });
+}
+
+// المصادقة تُحمّل في الخلفية ولا تؤخر عرض المتاجر
+async function loadAuth(){
   try {
-    const [app, F, A] = await Promise.all([
-      import(SDK + 'firebase-app.js'), import(SDK + 'firebase-firestore.js'), import(SDK + 'firebase-auth.js')]);
-    const a = app.initializeApp(FIREBASE_CONFIG);
-    fb = {F, A, db: F.getFirestore(a), auth: A.getAuth(a)};
+    const A = await import(SDK + 'firebase-auth.js');
+    fb.A = A; fb.auth = A.getAuth(fbApp);
+    A.onAuthStateChanged(fb.auth, u => applyAuthState(u));
+  } catch (e) { console.error(e); }
+}
+
+async function initFirebase(attempt = 0){
+  try {
+    const [app, F] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-firestore.js')]);
+    fbApp = app.getApps().length ? app.getApp() : app.initializeApp(FIREBASE_CONFIG);
+    let db;
+    try {
+      // كاش دائم داخل Firestore: الزيارات اللاحقة تظهر البيانات فوراً حتى مع إنترنت ضعيف
+      db = F.initializeFirestore(fbApp, {localCache: F.persistentLocalCache({tabManager: F.persistentMultipleTabManager()})});
+    } catch (e) { db = F.getFirestore(fbApp); }
+    fb = {F, A: null, db, auth: null};
     watchMy();
-
-    A.onAuthStateChanged(fb.auth, u => {
-      applyAuthState(u);
-    });
-
-    F.onSnapshot(F.collection(fb.db, STORES_COL), snap => {
-      state.dbStores = snap.docs.map(d => ({id: d.id, active: true, statusMode: 'open', ...d.data()})).sort((x, y) => (y.order || 0) - (x.order || 0));
-      recomputeOwnedStores();
-      subscribeOrders();
-      refreshAll();
-    }, err => console.error(err));
-
-    F.onSnapshot(F.collection(fb.db, BOOKS_COL), snap => {
-      state.dbBooks = snap.docs.map(d => ({id: d.id, images: [], ...d.data()})).sort((x, y) => (y.order || 0) - (x.order || 0));
-      state.loaded = true; state.dbError = false; refreshAll();
-    }, err => { console.error(err); state.dbError = true; state.loaded = true; refreshAll(); });
+    startListeners();
+    loadAuth();
   } catch (e) {
-    console.error(e); state.dbError = true; state.loaded = true; refreshAll();
+    console.error(e);
+    fb = null;
+    if (attempt < 5) setTimeout(() => initFirebase(attempt + 1), 2500 * (attempt + 1));
+    else { state.dbError = true; refreshAll(); }
   }
 }
 
@@ -1049,7 +1184,7 @@ const errMsg = e => ({
 
 /* ================= دخول الإدارة / صاحب المتجر ================= */
 $('#adminLink').addEventListener('click', () => {
-  if (!fb) return toast('جارٍ الاتصال بقاعدة البيانات…');
+  if (!fb || !fb.A) return toast('جارٍ الاتصال بقاعدة البيانات…');
   if (state.user) { if (confirm('تسجيل الخروج؟')) fb.A.signOut(fb.auth); return; }
   $('#lMsg').textContent = ''; $('#loginDlg').showModal();
 });
@@ -1057,6 +1192,7 @@ $('#logoutBtn').addEventListener('click', () => fb.A.signOut(fb.auth).then(() =>
 
 $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault();
+  if (!fb || !fb.A) { $('#lMsg').textContent = 'جارٍ الاتصال… حاول بعد لحظات.'; return; }
   $('#lMsg').textContent = 'جارٍ الدخول…';
   try {
     const email = $('#lEmail').value.trim();
@@ -1381,6 +1517,12 @@ $('#backToStoresBtn').addEventListener('click', () => { state.mode = 'stores'; s
 $('#brandHome').addEventListener('click', e => { e.preventDefault(); state.mode = 'stores'; state.activeStoreId = null; state.q = ''; $('#q').value = ''; updateViews(); });
 
 $('#storesStack').addEventListener('click', async e => {
+  const retry = e.target.closest('[data-retry]');
+  if (retry) {
+    state.dbError = false; refreshAll();
+    if (fb) startListeners(); else initFirebase();
+    return;
+  }
   const open = e.target.closest('[data-open-store]');
   if (open) return openStore(open.dataset.openStore);
   const ed = e.target.closest('[data-edit-store]');
@@ -1551,9 +1693,14 @@ setInterval(() => {
   if (state.dbStores.some(s => s.statusMode === 'hours')) updateViews();
 }, 60000);
 
+// إذا تأخر الاتصال أكثر من 6 ثوانٍ نُظهر رسالة "الاتصال بطيء" بدل الصمت
+setTimeout(() => { state.slow = true; if (!state.storesReady && !state.dbError) updateViews(); }, 6000);
+
+/* ================= الإقلاع ================= */
 $('#year').textContent = new Date().getFullYear();
-refreshAll();
-initFirebase();
+refreshAll();      // يعرض هيكل التحميل فوراً (بدون رسالة "لا توجد متاجر")
+loadCache();       // يعرض آخر متاجر محفوظة على الجهاز خلال أجزاء من الثانية
+initFirebase();    // يبدأ الاتصال بقاعدة البيانات بالتوازي
 </script>
 </body>
 </html>
