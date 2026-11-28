@@ -14,10 +14,16 @@
 :root,[data-theme="light"]{
   --ink:#1F1A17; --paper:#F2E9DC; --paper-2:#FAF6EF; --bur:#8C3B2E;
   --muted:#5A4D44; --line:rgba(31,26,23,.16);
+  --ok:#1e7e46; --ok-bg:rgba(30,126,70,.12);
+  --soon:#8a5a00; --soon-bg:rgba(217,150,15,.16);
+  --bad:#a6261b; --bad-bg:rgba(166,38,27,.13);
 }
 [data-theme="dark"]{
   --ink:#F2E9DC; --paper:#15110E; --paper-2:#221C18; --bur:#D0705D;
   --muted:#B8AA9E; --line:rgba(242,233,220,.2);
+  --ok:#4cd182; --ok-bg:rgba(76,209,130,.14);
+  --soon:#f3c453; --soon-bg:rgba(243,196,83,.15);
+  --bad:#f07167; --bad-bg:rgba(240,113,103,.15);
 }
 :root{ --r:14px; --serif:'Amiri','FreeSerif',serif; --sans:'Cairo',system-ui,sans-serif; }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -71,6 +77,13 @@ a{color:inherit}
 .mode-btn{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper-2);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .mode-btn[aria-pressed="true"]{background:var(--bur);border-color:var(--bur);color:var(--paper-2)}
 
+/* store status badges */
+.st-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;line-height:1.3;white-space:nowrap}
+.st-badge.is-open{background:var(--ok-bg);color:var(--ok)}
+.st-badge.is-soon{background:var(--soon-bg);color:var(--soon)}
+.st-badge.is-closed{background:var(--bad-bg);color:var(--bad)}
+.hours-note{font-size:13px;color:var(--muted);font-weight:600}
+
 /* stores list */
 .stores-stack{display:flex;flex-direction:column;gap:22px;padding:12px 0 24px}
 .store-row{color:var(--ink);background:var(--paper-2);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.06)}
@@ -80,19 +93,22 @@ a{color:inherit}
 .store-banner-fallback{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;color:#F2E9DC;background:linear-gradient(135deg,#1F1A17 0%,var(--bur) 100%)}
 .store-banner-fallback .big{font-family:var(--serif);font-size:clamp(32px,7vw,48px);font-weight:700;line-height:1.2}
 .store-banner-fallback .sub{font-size:15px;opacity:.9}
-.store-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
-.store-title-line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.store-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:7px}
+.store-title-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.store-title-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .store-title{font-family:var(--serif);font-size:24px;font-weight:700;line-height:1.25;cursor:pointer}
 .store-title:hover{color:var(--bur)}
-.store-meta{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13.5px;color:var(--muted);font-weight:600}
+.store-meta{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13.5px;color:var(--muted);font-weight:600;align-items:center}
 .store-desc{font-size:14px;color:var(--muted)}
 .store-admin-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);align-items:center}
 
 /* store view */
 .store-view-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;flex-wrap:wrap}
 .store-hero-card{background:var(--paper-2);border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.store-hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .store-hero-card h2{font-family:var(--serif);font-size:28px;color:var(--bur)}
-.store-hero-card p{color:var(--muted);font-size:14.5px;margin-top:4px}
+.store-hero-card p{color:var(--muted);font-size:14.5px;margin-top:6px}
+.store-hero-status{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
 
 .chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:thin}
 .chip{flex:none;min-height:38px;padding:4px 15px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:600;font-size:14px}
@@ -203,6 +219,7 @@ dialog.dlg::backdrop{background:rgba(0,0,0,.55)}
 .dlg-actions .btn{flex:1}
 .msg{font-size:13.5px;color:var(--bur);min-height:18px}
 .hint{font-size:13px;color:var(--muted)}
+.hours-box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:10px}
 
 footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:14px}
 .adminlink{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}
@@ -342,6 +359,31 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
     <div class="field"><label for="stType">تصنيف المتجر</label><input id="stType" required placeholder="مثال: لوحات وفنون"></div>
     <div class="field"><label for="stMeta">مدة التوصيل والرسوم</label><input id="stMeta" placeholder="مثال: توصيل لكل لبنان"></div>
     <div class="field"><label for="stDesc">وصف المتجر</label><textarea id="stDesc" rows="2"></textarea></div>
+
+    <div class="field">
+      <label for="stStatusMode">حالة المتجر الحالية</label>
+      <select id="stStatusMode">
+        <option value="open">مفتوح (Open)</option>
+        <option value="soon">سيفتح قريباً / غير جاهز حالياً (Soon)</option>
+        <option value="closed">مغلق (Closed)</option>
+        <option value="hours">مواعيد محددة (يفتح من ساعة إلى ساعة)</option>
+      </select>
+    </div>
+
+    <div class="hours-box" id="hoursBox" hidden>
+      <div class="row2">
+        <div class="field">
+          <label for="stOpenTime">يفتح من الساعة</label>
+          <input id="stOpenTime" type="time" value="09:00">
+        </div>
+        <div class="field">
+          <label for="stCloseTime">إلى الساعة</label>
+          <input id="stCloseTime" type="time" value="22:00">
+        </div>
+      </div>
+      <span class="hint">يُحسب تلقائياً هل المتجر مفتوح أو مغلق الآن بناءً على الوقت الحالي، مع إظهار ساعات العمل.</span>
+    </div>
+
     <div class="field"><label for="stOwnerEmail">البريد الإلكتروني لصاحب المتجر</label><input id="stOwnerEmail" type="email" dir="ltr" placeholder="owner@store.com"><span class="hint">يجب أن يكون نفس الإيميل المسجّل لصاحب المتجر في Firebase Authentication لكي يفتح متجره وطلباته فقط.</span></div>
     <div class="row2">
       <div class="field"><label for="stTheme">مظهر المتجر الافتراضي</label>
@@ -352,7 +394,7 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
     <div class="field"><label for="stWa">رقم واتساب المتجر</label><input id="stWa" type="tel" dir="ltr" placeholder="96181400899"><span class="hint">بالصيغة الدولية بدون + (لبنان 961). إذا تُرك فارغاً يُستعمل الرقم الافتراضي 96181400899.</span></div>
     <div class="field"><label for="stImage">صورة المتجر (من جهازك)</label><input id="stImage" type="file" accept="image/*"></div>
     <div class="pvs" id="stPv"></div>
-    <label class="check"><input id="stActive" type="checkbox" checked> متجر نشط</label>
+    <label class="check"><input id="stActive" type="checkbox" checked> متجر نشط (إظهاره في المنصة)</label>
     <p class="msg" id="stMsg" role="alert"></p>
     <div class="dlg-actions"><button class="btn" type="submit" id="stSave">حفظ</button><button class="btn btn--ghost" type="button" data-close>إلغاء</button></div>
   </form>
@@ -444,7 +486,11 @@ const T = {
     locate:'📍 حدد موقعي عبر خرائط غوغل', locating:'جارٍ تحديد الموقع…', locOk:'تم تحديد موقعك ✓',
     locFail:'تعذّر تحديد الموقع. اسمح بالوصول للموقع أو اكتب العنوان.', openMap:'🗺 تم تحديد موقعك — افتحه على الخريطة',
     myOrders:'طلباتي', noOrders:'لا توجد طلبات بعد.', history:'السجل', activeOrders:'الطلبات الجارية',
-    stNew:'تم استلام طلبك', stPrep:'جاري تجهيز طلبك', stDone:'تم التوصيل', stCancel:'ملغى'
+    stNew:'تم استلام طلبك', stPrep:'جاري تجهيز طلبك', stDone:'تم التوصيل', stCancel:'ملغى',
+    stOpen:'مفتوح', stSoon:'سيفتح قريباً', stClosed:'مغلق',
+    hoursRange:(o,c)=>`يفتح من ${o} إلى ${c}`,
+    closedHoursRange:(o,c)=>`مغلق الآن — يفتح من ${o} إلى ${c}`,
+    storeNotOpen:'المتجر غير مفتوح للطلبات حالياً'
   },
   en: {
     locSub:'Stores in', locMain:'Tripoli — Lebanon', searchLbl:'Search', searchPh:'Search stores, categories or products…',
@@ -464,12 +510,63 @@ const T = {
     locate:'📍 Share my location (Google Maps)', locating:'Locating…', locOk:'Location set ✓',
     locFail:'Could not get your location. Allow location access or type your address.', openMap:'🗺 Location set — open on map',
     myOrders:'My orders', noOrders:'No orders yet.', history:'History', activeOrders:'Current orders',
-    stNew:'Order received', stPrep:'Preparing your order', stDone:'Delivered', stCancel:'Cancelled'
+    stNew:'Order received', stPrep:'Preparing your order', stDone:'Delivered', stCancel:'Cancelled',
+    stOpen:'Open', stSoon:'Soon', stClosed:'Closed',
+    hoursRange:(o,c)=>`Open ${o} – ${c}`,
+    closedHoursRange:(o,c)=>`Closed now — opens ${o} – ${c}`,
+    storeNotOpen:'Store is not accepting orders right now'
   }
 };
 const tr = (lang, k, ...a) => { const v = (T[lang] || T.ar)[k]; return typeof v === 'function' ? v(...a) : v; };
 const langOf = st => state.pref.lang || (st && st.lang === 'en' ? 'en' : 'ar');
 const themeOf = st => state.pref.theme || (st && st.theme === 'dark' ? 'dark' : 'light');
+
+/* ================= حالة المتجر ================= */
+function parseMinutes(hhmm){
+  if (!hhmm || !/^\d{1,2}:\d{2}$/.test(String(hhmm).trim())) return null;
+  const [h, m] = String(hhmm).trim().split(':').map(Number);
+  if (h < 0 || h > 23 || m < 0 || m > 59) return null;
+  return h * 60 + m;
+}
+function isWithinHours(openStr, closeStr){
+  const o = parseMinutes(openStr), c = parseMinutes(closeStr);
+  if (o == null || c == null || o === c) return true;
+  const now = new Date();
+  const cur = now.getHours() * 60 + now.getMinutes();
+  if (o < c) return cur >= o && cur < c;
+  return cur >= o || cur < c; // يمتد لما بعد منتصف الليل
+}
+function storeStatusInfo(st){
+  const L = langOf(st);
+  const mode = st?.statusMode || 'open';
+  const o = (st?.openTime || '').trim();
+  const c = (st?.closeTime || '').trim();
+
+  if (mode === 'soon') {
+    return { kind: 'soon', canOrder: false, label: tr(L, 'stSoon'), hoursText: '' };
+  }
+  if (mode === 'closed') {
+    const hrs = (o && c) ? tr(L, 'closedHoursRange', o, c) : '';
+    return { kind: 'closed', canOrder: false, label: tr(L, 'stClosed'), hoursText: hrs };
+  }
+  if (mode === 'hours') {
+    const openNow = isWithinHours(o, c);
+    const hrs = (o && c) ? (openNow ? tr(L, 'hoursRange', o, c) : tr(L, 'closedHoursRange', o, c)) : '';
+    return {
+      kind: openNow ? 'open' : 'closed',
+      canOrder: openNow,
+      label: openNow ? tr(L, 'stOpen') : tr(L, 'stClosed'),
+      hoursText: hrs
+    };
+  }
+  const hrs = (o && c) ? tr(L, 'hoursRange', o, c) : '';
+  return { kind: 'open', canOrder: true, label: tr(L, 'stOpen'), hoursText: hrs };
+}
+function storeBadgeHTML(st){
+  const info = storeStatusInfo(st);
+  const dot = info.kind === 'open' ? '●' : (info.kind === 'soon' ? '◔' : '○');
+  return `<span class="st-badge is-${info.kind}">${dot} ${esc(info.label)}</span>`;
+}
 
 /* ================= أدوات ================= */
 const $ = (s, r=document) => r.querySelector(s);
@@ -573,6 +670,7 @@ function renderStoresList(){
 
   $('#storesStack').innerHTML = list.length ? list.map(st => {
     const L = langOf(st);
+    const info = storeStatusInfo(st);
     const banner = st.image
       ? `<img src="${esc(st.image)}" alt="${esc(st.name)}" loading="lazy">`
       : `<div class="store-banner-fallback"><div class="big">${esc(st.name)}</div><div class="sub">${esc(st.type || '')}</div></div>`;
@@ -581,17 +679,21 @@ function renderStoresList(){
       <div class="store-banner" data-open-store="${esc(st.id)}" role="button" tabindex="0" aria-label="${esc(st.name)}">${banner}</div>
       <div class="store-body">
         <div class="store-title-line">
-          <h2 class="store-title" data-open-store="${esc(st.id)}">${esc(st.name)}</h2>
+          <div class="store-title-wrap">
+            <h2 class="store-title" data-open-store="${esc(st.id)}">${esc(st.name)}</h2>
+            ${storeBadgeHTML(st)}
+          </div>
           <button class="btn btn--sm" data-open-store="${esc(st.id)}" type="button">${tr(L,'openStore')}</button>
         </div>
         <div class="store-meta">
           <span>${esc(st.type || '')}</span>
           ${st.meta ? `<span>• ${esc(st.meta)}</span>` : ''}
+          ${info.hoursText ? `<span class="hours-note">• ${esc(info.hoursText)}</span>` : ''}
           ${st.active === false ? `<span style="color:#c0392b">• ${tr(L,'stopped')}</span>` : ''}
         </div>
         ${st.description ? `<p class="store-desc">${esc(st.description)}</p>` : ''}
         ${canEdit ? `<div class="store-admin-bar" dir="rtl" lang="ar">
-          <button class="btn btn--ghost btn--sm" data-edit-store="${esc(st.id)}" type="button">تعديل المتجر</button>
+          <button class="btn btn--ghost btn--sm" data-edit-store="${esc(st.id)}" type="button">تعديل المتجر والحالة</button>
           ${state.isSuperAdmin ? `<button class="btn btn--ghost btn--sm" data-del-store="${esc(st.id)}" type="button" style="border-color:#c0392b;color:#c0392b">حذف المتجر</button>` : ''}
         </div>` : ''}
       </div>
@@ -603,6 +705,8 @@ function renderStoresList(){
 function itemCardHTML(b){
   const st = storeOfItem(b);
   const L = langOf(st);
+  const sInfo = st ? storeStatusInfo(st) : { canOrder: true, label: '' };
+  const canBuy = !!b.available && sInfo.canOrder;
   const imgs = b.images || [];
   const media = imgs.length
     ? `<img src="${esc(imgs[0])}" alt="${esc(b.title)}" loading="lazy">`
@@ -613,17 +717,18 @@ function itemCardHTML(b){
   const adm = canManageStore(b.storeId)
     ? `<div class="admin-actions" dir="rtl"><button type="button" data-edit-item="${esc(b.id)}">تعديل</button><button type="button" class="del" data-del-item="${esc(b.id)}">حذف</button></div>`
     : '';
+  const availTxt = !b.available ? tr(L,'out') : (!sInfo.canOrder ? sInfo.label : tr(L,'avail'));
   return `<article class="card" ${lookAttrs(st)}>
     <div class="media">${media}${b.isNew ? `<span class="badge">${tr(L,'isNew')}</span>` : ''}</div>
     <div class="info">
       <h3>${esc(b.title)}</h3>
       ${b.author ? `<p class="author">${esc(b.author)}</p>` : ''}
-      ${state.mode === 'explore' && st ? `<p style="font-size:12.5px;color:var(--muted)">${tr(L,'store')}: ${esc(st.name)}</p>` : ''}
+      ${state.mode === 'explore' && st ? `<p style="font-size:12.5px;color:var(--muted)">${tr(L,'store')}: ${esc(st.name)} · ${esc(sInfo.label)}</p>` : ''}
       ${b.description ? `<p class="desc">${esc(b.description)}</p>` : ''}
       <div class="price-row">${price}</div>
       <div class="actions-row">
-        <span class="avail ${b.available ? '' : 'out'}">${b.available ? tr(L,'avail') : tr(L,'out')}</span>
-        <button class="btn btn--sm" data-add="${esc(b.id)}" ${b.available ? '' : 'disabled'}>${tr(L,'add')}</button>
+        <span class="avail ${canBuy ? '' : 'out'}">${esc(availTxt)}</span>
+        <button class="btn btn--sm" data-add="${esc(b.id)}" ${canBuy ? '' : 'disabled'} title="${canBuy ? '' : esc(tr(L,'storeNotOpen'))}">${tr(L,'add')}</button>
       </div>
       ${adm}
     </div>
@@ -638,10 +743,20 @@ function renderStoreOrExplore(){
   const L = langOf(st);
 
   if (isDetail && st) {
-    $('#storeHeroCard').innerHTML = `<h2>${esc(st.name)}</h2><p>${esc(st.description || st.type || '')}</p>`;
+    const info = storeStatusInfo(st);
+    $('#storeHeroCard').innerHTML = `
+      <div class="store-hero-top">
+        <h2>${esc(st.name)}</h2>
+        ${storeBadgeHTML(st)}
+      </div>
+      <p>${esc(st.description || st.type || '')}</p>
+      <div class="store-hero-status">
+        ${info.hoursText ? `<span class="hours-note">${esc(info.hoursText)}</span>` : ''}
+        ${!info.canOrder ? `<span class="hours-note" style="color:var(--bad)">• ${esc(tr(L,'storeNotOpen'))}</span>` : ''}
+      </div>`;
     $('#storeAdminBar').innerHTML = canManageStore(st.id)
       ? `<div class="store-admin-bar" style="border-top:0;margin:0 0 12px;padding:0">
-          <button class="btn btn--sm" type="button" data-act="edit-store" data-id="${esc(st.id)}">⚙ إعدادات المتجر</button>
+          <button class="btn btn--sm" type="button" data-act="edit-store" data-id="${esc(st.id)}">⚙ إعدادات المتجر وحالته</button>
           <button class="btn btn--sm" type="button" data-act="add-item" data-id="${esc(st.id)}">+ إضافة منتج / لوحة</button>
           <button class="btn btn--sm" type="button" data-act="excel" data-id="${esc(st.id)}">📥 Excel</button>
         </div>`
@@ -727,7 +842,9 @@ function renderCart(){
 
 function addToCart(id){
   const b = byId(id); if (!b || !b.available) return;
-  const L = langOf(storeOfItem(b));
+  const st = storeOfItem(b);
+  const L = langOf(st);
+  if (st && !storeStatusInfo(st).canOrder) return toast(tr(L,'storeNotOpen'));
   const cur = cartStore();
   if (cur && cur.id !== b.storeId) {
     if (!confirm(tr(L,'diffStore'))) return;
@@ -848,7 +965,7 @@ async function initFirebase(){
     });
 
     F.onSnapshot(F.collection(fb.db, STORES_COL), snap => {
-      state.dbStores = snap.docs.map(d => ({id: d.id, active: true, ...d.data()})).sort((x, y) => (y.order || 0) - (x.order || 0));
+      state.dbStores = snap.docs.map(d => ({id: d.id, active: true, statusMode: 'open', ...d.data()})).sort((x, y) => (y.order || 0) - (x.order || 0));
       recomputeOwnedStores();
       subscribeOrders();
       refreshAll();
@@ -976,6 +1093,12 @@ async function shrink(file, maxSide=900, quality=0.72, budget=750000){
 
 /* ================= محرر المتجر ================= */
 let editStoreId = null, stImgData = '';
+function toggleHoursBox(){
+  const mode = $('#stStatusMode').value;
+  $('#hoursBox').hidden = !['hours', 'closed', 'open'].includes(mode);
+}
+$('#stStatusMode').addEventListener('change', toggleHoursBox);
+
 function openStoreDlg(id){
   if (id && !canManageStore(id)) return toast('لا تملك صلاحية تعديل هذا المتجر');
   if (!id && !state.isSuperAdmin) return toast('إضافة متجر جديد متاحة لحساب الإدارة فقط');
@@ -987,6 +1110,10 @@ function openStoreDlg(id){
   $('#stType').value = st?.type || '';
   $('#stMeta').value = st?.meta || '';
   $('#stDesc').value = st?.description || '';
+  $('#stStatusMode').value = st?.statusMode || 'open';
+  $('#stOpenTime').value = st?.openTime || '09:00';
+  $('#stCloseTime').value = st?.closeTime || '22:00';
+  toggleHoursBox();
   $('#stOwnerEmail').value = st?.ownerEmail || '';
   $('#stOwnerEmail').disabled = !state.isSuperAdmin;
   $('#stActive').disabled = !state.isSuperAdmin;
@@ -1017,6 +1144,9 @@ $('#storeForm').addEventListener('submit', async e => {
     type: $('#stType').value.trim(),
     meta: $('#stMeta').value.trim(),
     description: $('#stDesc').value.trim(),
+    statusMode: $('#stStatusMode').value,
+    openTime: $('#stOpenTime').value || '',
+    closeTime: $('#stCloseTime').value || '',
     ownerEmail: state.isSuperAdmin ? normEmail($('#stOwnerEmail').value) : normEmail(existing?.ownerEmail),
     image: stImgData,
     active: state.isSuperAdmin ? $('#stActive').checked : (existing ? existing.active !== false : true),
@@ -1344,6 +1474,7 @@ $('#orderForm').addEventListener('submit', async e => {
   const st = cartStore();
   const L = langOf(st);
   if (!lines.length || !st) return toast(tr(L,'emptyToast'));
+  if (!storeStatusInfo(st).canOrder) return toast(tr(L,'storeNotOpen'));
 
   const wa = waNumber(st.whatsapp || DEFAULT_WHATSAPP);
   if (channel === 'wa' && !wa) return toast(tr(L,'noWa'));
@@ -1414,6 +1545,11 @@ $('#ordersList').addEventListener('click', async e => {
   const del = e.target.closest('[data-odel]');
   if (del && confirm('حذف الطلب نهائياً؟')) { await fb.F.deleteDoc(fb.F.doc(fb.db, ORDERS_COL, del.dataset.odel)); toast('تم حذف الطلب'); }
 });
+
+// تحديث تلقائي لحالة المتاجر المرتبطة بساعات العمل كل دقيقة
+setInterval(() => {
+  if (state.dbStores.some(s => s.statusMode === 'hours')) updateViews();
+}, 60000);
 
 $('#year').textContent = new Date().getFullYear();
 refreshAll();
