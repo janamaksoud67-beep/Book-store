@@ -137,6 +137,16 @@ a{color:inherit}
 .card{color:var(--ink);background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
 .media{position:relative;aspect-ratio:4/5;background:var(--paper);border-bottom:1px solid var(--line)}
 .media img{width:100%;height:100%;object-fit:contain}
+
+/* تقليب صور المنتج المتعددة */
+.slider-btn{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:rgba(31,26,23,.68);color:#F2E9DC;font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer;z-index:2}
+.slider-btn:hover{background:var(--bur)}
+.slider-btn.prev{right:8px}
+.slider-btn.next{left:8px}
+.slider-dots{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:2;background:rgba(31,26,23,.45);padding:3px 7px;border-radius:999px}
+.slider-dot{width:7px;height:7px;border-radius:50%;background:rgba(242,233,220,.45)}
+.slider-dot.on{background:#F2E9DC;transform:scale(1.2)}
+
 .cover{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:20px;position:relative}
 .cover::before,.cover::after{content:"";position:absolute;left:18px;right:18px;height:2px;background:currentColor;opacity:.75}
 .cover::before{top:18px}.cover::after{bottom:18px}
@@ -145,7 +155,7 @@ a{color:inherit}
 .c0{background:#1F1A17;color:#F2E9DC}
 .c1{background:#8C3B2E;color:#F2E9DC}
 .c2{background:#E6D8C3;color:#1F1A17}
-.badge{position:absolute;top:10px;inset-inline-start:10px;background:var(--bur);color:var(--paper-2);padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.badge{position:absolute;top:10px;inset-inline-start:10px;background:var(--bur);color:var(--paper-2);padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;z-index:2}
 .info{padding:13px 14px 14px;display:flex;flex-direction:column;gap:5px;flex:1}
 .info h3{font-family:var(--serif);font-size:21px;line-height:1.25}
 .author{color:var(--bur);font-weight:600;font-size:13.5px}
@@ -754,7 +764,6 @@ const GLOBAL_COL = 'bs_global_catalog';
 const INBOX_COL = 'bs_contact_messages';
 const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
 const ACTIVE_ST = ['جديد', 'قيد التجهيز', 'جاهزة', 'في الطريق'];
-const ORDER_STAGES = ['جديد', 'قيد التجهيز', 'جاهزة', 'في الطريق', 'مكتمل'];
 
 const DEFAULT_TRIPOLI_ZONES = [
   { area: 'القبة', fee: 2 },
@@ -1465,15 +1474,21 @@ function renderStoresList(){
   }).join('') : `<p style="text-align:center;color:var(--muted);padding:36px 0">${tr(langOf(null),'noStores')}</p>`;
 }
 
-/* ================= داخل المتجر / استكشاف ================= */
+/* ================= داخل المتجر / استكشاف + تقليب صور المنتج ================= */
 function itemCardHTML(b){
   const st = storeOfItem(b);
   const L = langOf(st);
   const sInfo = st ? storeStatusInfo(st) : { canOrder: true, label: '' };
   const canBuy = !!b.available && sInfo.canOrder;
   const imgs = b.images || [];
+  const hasMulti = imgs.length > 1;
   const media = imgs.length
-    ? `<img src="${esc(imgs[0])}" alt="${esc(b.title)}" loading="lazy" decoding="async">`
+    ? `<img class="p-slide-img" src="${esc(imgs[0])}" alt="${esc(b.title)}" loading="lazy" decoding="async">
+       ${hasMulti ? `
+         <button class="slider-btn prev" type="button" data-slide="${esc(b.id)}" data-dir="-1" aria-label="الصورة السابقة">›</button>
+         <button class="slider-btn next" type="button" data-slide="${esc(b.id)}" data-dir="1" aria-label="الصورة التالية">‹</button>
+         <div class="slider-dots" data-dots="${esc(b.id)}">${imgs.map((_, i) => `<span class="slider-dot ${i === 0 ? 'on' : ''}"></span>`).join('')}</div>
+       ` : ''}`
     : `<div class="cover c${hue(b.id)}"><span class="ct">${esc(b.title)}</span>${b.author ? `<span class="ca">${esc(b.author)}</span>` : ''}</div>`;
   const price = b.price == null
     ? `<span class="ask">${tr(L,'ask')}</span>`
@@ -1482,7 +1497,7 @@ function itemCardHTML(b){
     ? `<div class="admin-actions" dir="rtl"><button type="button" data-edit-item="${esc(b.id)}">تعديل</button><button type="button" class="del" data-del-item="${esc(b.id)}">حذف</button></div>`
     : '';
   const availTxt = !b.available ? tr(L,'out') : (!sInfo.canOrder ? sInfo.label : tr(L,'avail'));
-  return `<article class="card sz-${viewOf(st)}" ${lookAttrs(st)}>
+  return `<article class="card sz-${viewOf(st)}" data-slide-card="${esc(b.id)}" data-sidx="0" ${lookAttrs(st)}>
     <div class="media">${media}${b.isNew ? `<span class="badge">${tr(L,'isNew')}</span>` : ''}</div>
     <div class="info">
       <h3>${esc(b.title)}</h3>
@@ -2538,6 +2553,22 @@ $('#catChips').addEventListener('click', e => {
 $('#q').addEventListener('input', e => { state.q = e.target.value; updateViews(); });
 
 $('#itemsGrid').addEventListener('click', async e => {
+  const slideBtn = e.target.closest('[data-slide]');
+  if (slideBtn) {
+    const card = slideBtn.closest('[data-slide-card]');
+    const bk = byId(slideBtn.dataset.slide);
+    const imgs = bk?.images || [];
+    if (!card || imgs.length < 2) return;
+    const cur = Number(card.dataset.sidx || 0);
+    const dir = Number(slideBtn.dataset.dir || 1);
+    const nextIdx = (cur + dir + imgs.length) % imgs.length;
+    card.dataset.sidx = String(nextIdx);
+    const imgEl = card.querySelector('.p-slide-img');
+    if (imgEl) imgEl.src = imgs[nextIdx];
+    card.querySelectorAll('.slider-dot').forEach((dot, idx) => dot.classList.toggle('on', idx === nextIdx));
+    return;
+  }
+
   const add = e.target.closest('[data-add]'); if (add) return addToCart(add.dataset.add);
   const ed = e.target.closest('[data-edit-item]'); if (ed) return openItemDlg(ed.dataset.editItem);
   const dl = e.target.closest('[data-del-item]');
