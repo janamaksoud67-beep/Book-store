@@ -34,12 +34,12 @@
 :root{ --r:14px; --serif:'Amiri','FreeSerif',serif; --sans:'Cairo',system-ui,sans-serif; }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
-body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.65;overflow-x:hidden;padding-bottom:84px;transition:background .25s,color .25s}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.65;overflow-x:hidden;padding-bottom:88px;transition:background .25s,color .25s}
 img{max-width:100%;display:block}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--bur);outline-offset:2px}
-.wrap{width:100%;max-width:780px;margin:0 auto;padding:0 16px}
+.wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 clamp(12px,2.5vw,28px)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* logo */
@@ -91,24 +91,30 @@ a{color:inherit}
 .st-badge.is-hidden{background:rgba(90,77,68,.18);color:var(--muted)}
 .hours-note{font-size:13px;color:var(--muted);font-weight:600}
 
-/* stores list */
-.stores-stack{display:flex;flex-direction:column;gap:22px;padding:12px 0 24px}
-.store-row{color:var(--ink);background:var(--paper-2);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+/* stores list (تجاوب كامل من الهاتف إلى سطح المكتب) */
+.stores-stack{display:grid;grid-template-columns:1fr;gap:20px;padding:14px 0 24px}
+@media (min-width:768px){
+  .stores-stack{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  .controls-box{flex-direction:row;align-items:center}
+  .controls-box .search{flex:1}
+  .controls-box .mode-tabs{width:auto;min-width:300px}
+}
+.store-row{color:var(--ink);background:var(--paper-2);border:1.5px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.06);display:flex;flex-direction:column}
 .store-row.is-hidden-store{opacity:.78;border-style:dashed}
 .store-banner{position:relative;aspect-ratio:16/9;background:#1F1A17;cursor:pointer;overflow:hidden}
 .store-banner img{width:100%;height:100%;object-fit:cover;transition:transform .25s}
 .store-row:hover .store-banner img{transform:scale(1.02)}
 .store-banner-fallback{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;color:#F2E9DC;background:linear-gradient(135deg,#1F1A17 0%,var(--bur) 100%)}
-.store-banner-fallback .big{font-family:var(--serif);font-size:clamp(32px,7vw,48px);font-weight:700;line-height:1.2}
+.store-banner-fallback .big{font-family:var(--serif);font-size:clamp(30px,5vw,44px);font-weight:700;line-height:1.2}
 .store-banner-fallback .sub{font-size:15px;opacity:.9}
-.store-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:7px}
+.store-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:7px;flex:1}
 .store-title-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .store-title-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .store-title{font-family:var(--serif);font-size:24px;font-weight:700;line-height:1.25;cursor:pointer}
 .store-title:hover{color:var(--bur)}
 .store-meta{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13.5px;color:var(--muted);font-weight:600;align-items:center}
 .store-desc{font-size:14px;color:var(--muted)}
-.store-admin-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);align-items:center}
+.store-admin-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);align-items:center}
 
 /* skeleton تحميل */
 @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
@@ -118,8 +124,8 @@ a{color:inherit}
 .skel-line.w40{width:40%}
 .skel-card{pointer-events:none}
 .skel-card .store-banner{cursor:default;background:none}
-.load-note{text-align:center;color:var(--muted);font-size:14px;font-weight:600;padding:4px 0 0}
-.fail-box{text-align:center;color:var(--muted);padding:36px 0;display:flex;flex-direction:column;align-items:center;gap:12px}
+.load-note{grid-column:1/-1;text-align:center;color:var(--muted);font-size:14px;font-weight:600;padding:4px 0 0}
+.fail-box{grid-column:1/-1;text-align:center;color:var(--muted);padding:36px 0;display:flex;flex-direction:column;align-items:center;gap:12px}
 
 /* store view */
 .store-view-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;flex-wrap:wrap}
@@ -174,9 +180,14 @@ a{color:inherit}
 .admin-actions .del:hover{background:#c0392b;color:#fff}
 
 /* أحجام عرض المنتجات (حسب إعداد كل متجر) */
-.grid.g-medium{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.grid.g-small{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
+.grid.g-medium{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.grid.g-small{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
 .grid.g-list{grid-template-columns:1fr;gap:10px}
+@media (min-width:900px){
+  .grid{grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:18px}
+  .grid.g-medium{grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:14px}
+  .grid.g-small{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+}
 .card.sz-medium .media,.card.sz-small .media{aspect-ratio:1/1}
 .card.sz-medium .info h3{font-size:17px}
 .card.sz-medium .price{font-size:19px}
@@ -205,13 +216,13 @@ a{color:inherit}
 /* drawer (cart left / side menu right) */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:90}
 .overlay.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;bottom:0;left:0;width:min(440px,100%);background:var(--paper);color:var(--ink);z-index:100;overflow-y:auto;display:flex;flex-direction:column;transform:translateX(-105%);transition:transform .3s;box-shadow:12px 0 30px rgba(0,0,0,.25)}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(460px,100%);background:var(--paper);color:var(--ink);z-index:100;overflow-y:auto;display:flex;flex-direction:column;transform:translateX(-105%);transition:transform .3s;box-shadow:12px 0 30px rgba(0,0,0,.25)}
 .drawer.on{transform:none}
 .drawer header{position:sticky;top:0;background:var(--paper);z-index:2;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
 .drawer h2{font-family:var(--serif);font-size:26px}
 
 /* القائمة الجانبية على اليمين */
-.right-drawer{position:fixed;top:0;bottom:0;right:0;left:auto;width:min(360px,100%);background:var(--paper);color:var(--ink);z-index:105;overflow-y:auto;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .3s;box-shadow:-12px 0 30px rgba(0,0,0,.25)}
+.right-drawer{position:fixed;top:0;bottom:0;right:0;left:auto;width:min(380px,100%);background:var(--paper);color:var(--ink);z-index:105;overflow-y:auto;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .3s;box-shadow:-12px 0 30px rgba(0,0,0,.25)}
 .right-drawer.on{transform:none}
 .right-drawer header{position:sticky;top:0;background:var(--paper);z-index:2;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
 .right-drawer h2{font-family:var(--serif);font-size:24px}
@@ -243,7 +254,7 @@ a{color:inherit}
 /* admin & orders & dashboard & stages */
 .adminbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--paper-2);border:1.5px dashed var(--bur);border-radius:var(--r);padding:12px;margin:14px 0}
 .adminbar b{color:var(--bur);margin-inline-end:auto}
-.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-bottom:14px}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:14px}
 .dash-card{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:12px}
 .dash-lbl{font-size:12.5px;color:var(--muted);font-weight:700}
 .dash-val{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--bur);margin-top:2px}
@@ -264,6 +275,9 @@ a{color:inherit}
 .order-sub{font-size:13px;color:var(--muted)}
 .ob{display:grid;gap:8px;margin-top:10px}
 .oitems{list-style:none;padding:0;display:grid;gap:8px}
+@media (min-width:768px){
+  .oitems{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 .oi{display:flex;align-items:center;gap:10px;font-size:13.5px;background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:6px}
 .oi-img{width:54px;height:68px;flex:none;border-radius:8px;overflow:hidden;background:var(--paper);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--serif);font-weight:700}
 .oi-img img{width:100%;height:100%;object-fit:contain}
@@ -290,16 +304,22 @@ a{color:inherit}
 .zone-list{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto}
 @media (max-width:480px){.zone-row{grid-template-columns:1fr 90px auto}}
 
+/* قارئ الباركود */
+.scan-box{background:var(--paper);border:1.5px solid var(--bur);border-radius:12px;padding:10px;display:grid;gap:8px}
+.scan-video{width:100%;max-height:240px;border-radius:10px;background:#000;object-fit:cover}
+.scan-status{font-size:12.5px;color:var(--muted);font-weight:600}
+
 /* my orders */
 .my-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .my-h{font-weight:700;margin:10px 0 8px;color:var(--muted);font-size:14px}
 
-dialog.dlg{border:0;border-radius:18px;background:var(--paper-2);color:var(--ink);width:min(580px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;margin:auto;overflow:auto}
+dialog.dlg{border:0;border-radius:18px;background:var(--paper-2);color:var(--ink);width:min(640px,calc(100% - 20px));max-height:calc(100dvh - 20px);padding:0;margin:auto;overflow:auto}
 dialog.dlg::backdrop{background:rgba(0,0,0,.55)}
-.dlg form,.dlg .box{display:grid;gap:12px;padding:18px}
+.dlg form,.dlg .box{display:grid;gap:12px;padding:clamp(14px,3vw,22px)}
 .dlg h2{font-family:var(--serif);font-size:25px}
 .dlg .field input,.dlg .field select,.dlg .field textarea{background:var(--paper)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.row2{grid-template-columns:1fr}}
 .check{display:flex;align-items:center;gap:8px;font-weight:600}
 .check input{width:19px;height:19px;accent-color:var(--bur)}
 .pvs{display:flex;gap:8px;flex-wrap:wrap}
@@ -383,6 +403,20 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
         <button class="btn btn--ghost btn--sm" id="pickerLogoutBtn" type="button">تسجيل الخروج</button>
       </div>
       <div id="pickerOrdersList"></div>
+    </div>
+  </section>
+
+  <!-- واجهة الدرايفر الخاصة (Driver / Delivery) عند تسجيل الدخول بإيميل الدرايفر -->
+  <section id="driverSection" dir="rtl" lang="ar" hidden>
+    <div class="orders-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <div>
+          <h3 style="margin:0" id="driverTitle">طلبات الدرايفر (التوصيل)</h3>
+          <p class="hint" id="driverSub"></p>
+        </div>
+        <button class="btn btn--ghost btn--sm" id="driverLogoutBtn" type="button">تسجيل الخروج</button>
+      </div>
+      <div id="driverOrdersList"></div>
     </div>
   </section>
 
@@ -529,14 +563,14 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
   </form>
 </dialog>
 
-<!-- دخول المدير / صاحب المتجر / البيكر / الزبون -->
+<!-- دخول المدير / صاحب المتجر / البيكر / الدرايفر / الزبون -->
 <dialog class="dlg" id="loginDlg" dir="rtl" lang="ar">
   <form id="loginForm" method="dialog">
     <h2 id="loginTitle">تسجيل الدخول</h2>
-    <p class="hint" id="loginHint">أدخل البريد الإلكتروني وكلمة المرور (حساب الإدارة، صاحب المتجر، أو البيكر) أو سجل دخول الزبون بالرقم والاسم.</p>
+    <p class="hint" id="loginHint">أدخل البريد الإلكتروني وكلمة المرور (إدارة، صاحب متجر، بيكر، أو درايفر) أو سجل دخول الزبون بالرقم والاسم.</p>
 
     <div class="mode-tabs" style="margin-bottom:4px">
-      <button class="mode-btn" type="button" id="loginTabStaff" aria-pressed="true">إدارة / متجر / بيكر</button>
+      <button class="mode-btn" type="button" id="loginTabStaff" aria-pressed="true">إدارة / متجر / بيكر / درايفر</button>
       <button class="mode-btn" type="button" id="loginTabCustomer" aria-pressed="false">حساب زبون</button>
     </div>
 
@@ -556,28 +590,44 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
   </form>
 </dialog>
 
-<!-- قسم غلوبال (Global) للمنتجات العامة بالباركود -->
+<!-- قسم غلوبال (Global) للمنتجات العامة بالباركود (إضافة + تعديل + قراءة باركود) -->
 <dialog class="dlg" id="globalDlg" dir="rtl" lang="ar">
   <div class="box">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
       <h2>🌐 قسم غلوبال (Global) للمنتجات</h2>
       <button class="icon-btn" type="button" data-close aria-label="X">✕</button>
     </div>
-    <p class="hint">أدخل بضاعة عامة (كتب، أكل، ميكاب...) مع كود/باركود وصورة، ثم اكتب الكود عند إضافة منتج لأي متجر ليظهر تلقائياً.</p>
+    <p class="hint">أدخل أو عدّل بضاعة عامة مع كود/باركود وصورة، أو اقرأ الباركود بالكاميرا مباشرة.</p>
     <form id="globalForm" style="display:grid;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px">
-      <div class="row2">
-        <div class="field"><label for="gCode">كود / باركود المنتج</label><input id="gCode" required dir="ltr" placeholder="مثال: 6281001234567"></div>
-        <div class="field"><label for="gCat">القسم</label><input id="gCat" required placeholder="أكل، كتب، ميكاب..."></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong id="gFormTitle">إضافة عنصر جديد إلى غلوبال</strong>
+        <button class="btn btn--ghost btn--sm" type="button" id="gCancelEdit" hidden>إلغاء التعديل</button>
+      </div>
+      <div class="field">
+        <label for="gCode">كود / باركود المنتج</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <input id="gCode" required dir="ltr" placeholder="مثال: 6281001234567" style="flex:1;min-width:150px">
+          <button class="btn btn--ghost btn--sm" type="button" id="gScanCamBtn">📷 قراءة باركود</button>
+          <label class="btn btn--ghost btn--sm" style="cursor:pointer;margin:0">🖼 صورة باركود<input type="file" id="gScanImgFile" accept="image/*" hidden></label>
+        </div>
+      </div>
+      <div class="scan-box" id="gScanBox" hidden>
+        <video id="gScanVideo" class="scan-video" autoplay playsinline muted></video>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <span class="scan-status" id="gScanStatus">وجّه الكاميرا نحو الباركود…</span>
+          <button class="btn btn--ghost btn--sm" type="button" id="gStopCamBtn">إيقاف الكاميرا</button>
+        </div>
       </div>
       <div class="row2">
+        <div class="field"><label for="gCat">القسم</label><input id="gCat" required placeholder="أكل، كتب، ميكاب..."></div>
         <div class="field"><label for="gTitle">اسم المنتج</label><input id="gTitle" required placeholder="مثال: كيس عدس 1 كغ"></div>
+      </div>
+      <div class="row2">
         <div class="field"><label for="gAuthor">تفاصيل / علامة</label><input id="gAuthor" placeholder="اختياري"></div>
+        <div class="field"><label for="gPrice">السعر المقترح ($)</label><input id="gPrice" type="number" min="0" step="0.01" inputmode="decimal"></div>
       </div>
       <div class="field"><label for="gDesc">الوصف</label><input id="gDesc" placeholder="وصف مختصر للمنتج"></div>
-      <div class="row2">
-        <div class="field"><label for="gPrice">السعر المقترح ($)</label><input id="gPrice" type="number" min="0" step="0.01" inputmode="decimal"></div>
-        <div class="field"><label for="gFile">صورة المنتج</label><input id="gFile" type="file" accept="image/*"></div>
-      </div>
+      <div class="field"><label for="gFile">صورة المنتج</label><input id="gFile" type="file" accept="image/*"></div>
       <div class="pvs" id="gPv"></div>
       <p class="msg" id="gMsg" role="alert"></p>
       <button class="btn btn--sm" type="submit" id="gSave">حفظ في غلوبال (Global)</button>
@@ -663,7 +713,10 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
     </div>
 
     <div class="field"><label for="stOwnerEmail">البريد الإلكتروني لصاحب المتجر</label><input id="stOwnerEmail" type="email" dir="ltr" placeholder="owner@store.com"><span class="hint">يجب أن يكون نفس الإيميل المسجّل لصاحب المتجر في Firebase Authentication لكي يفتح متجره وطلباته فقط.</span></div>
-    <div class="field"><label for="stPickerEmail">البريد الإلكتروني للبيكر الخاص بالمتجر (Picker)</label><input id="stPickerEmail" type="email" dir="ltr" placeholder="picker@store.com"><span class="hint">يدخل البيكر من نفس صفحة الدخول بهذا الإيميل ليرى طلبات هذا المتجر فقط ويضغط "تم التحضير" دون تعديل المتجر.</span></div>
+    <div class="row2">
+      <div class="field"><label for="stPickerEmail">إيميل البيكر (Picker)</label><input id="stPickerEmail" type="email" dir="ltr" placeholder="picker@store.com"><span class="hint">يرى الطلبات ويضغط «تم التحضير».</span></div>
+      <div class="field"><label for="stDriverEmail">إيميل الدرايفر (Delivery)</label><input id="stDriverEmail" type="email" dir="ltr" placeholder="driver@store.com"><span class="hint">يرى الطلبات الجاهزة للتوصيل ويحدّث حالة التوصيل.</span></div>
+    </div>
     <div class="row2">
       <div class="field"><label for="stTheme">مظهر المتجر الافتراضي</label>
         <select id="stTheme"><option value="light">فاتح (أبيض)</option><option value="dark">داكن (أسود)</option></select></div>
@@ -688,16 +741,25 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
   </form>
 </dialog>
 
-<!-- منتج / لوحة -->
+<!-- منتج / لوحة (مع قراءة باركود بالكاميرا أو صورة) -->
 <dialog class="dlg" id="itemDlg" dir="rtl" lang="ar">
   <form id="itemForm" method="dialog">
     <h2 id="itemT">منتج جديد</h2>
     <div class="field"><label for="itStore">المتجر</label><select id="itStore"></select></div>
     <div class="field">
-      <label for="itBarcode">كود / باركود من غلوبال (اختياري — يجلب المنتج تلقائياً)</label>
-      <div style="display:flex;gap:8px">
-        <input id="itBarcode" dir="ltr" placeholder="اكتب كود المنتج من غلوبال..." style="flex:1">
+      <label for="itBarcode">كود / باركود المنتج</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <input id="itBarcode" dir="ltr" placeholder="امسح الباركود أو اكتب الكود..." style="flex:1;min-width:140px">
+        <button class="btn btn--ghost btn--sm" type="button" id="itScanCamBtn">📷 قراءة باركود</button>
+        <label class="btn btn--ghost btn--sm" style="cursor:pointer;margin:0">🖼 صورة<input type="file" id="itScanImgFile" accept="image/*" hidden></label>
         <button class="btn btn--ghost btn--sm" type="button" id="lookupGlobalBtn">جلب من غلوبال</button>
+      </div>
+    </div>
+    <div class="scan-box" id="itScanBox" hidden>
+      <video id="itScanVideo" class="scan-video" autoplay playsinline muted></video>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span class="scan-status" id="itScanStatus">وجّه الكاميرا نحو الباركود…</span>
+        <button class="btn btn--ghost btn--sm" type="button" id="itStopCamBtn">إيقاف الكاميرا</button>
       </div>
     </div>
     <div class="field"><label for="itCat">القسم</label><input id="itCat" list="catSuggestions" required placeholder="اكتب اسم قسم جديد أو اختر"><datalist id="catSuggestions"></datalist></div>
@@ -934,7 +996,7 @@ const state = {
   storesReady: false, booksReady: false,
   storesLive: false, booksLive: false,
   dbError: false, slow: false,
-  user: null, isSuperAdmin: false, ownedStoreIds: [], pickerStoreIds: [],
+  user: null, isSuperAdmin: false, ownedStoreIds: [], pickerStoreIds: [], driverStoreIds: [],
   customerUser: storeLS.get('fayhaa_customer_user_v1', null),
   mode: 'stores', activeStoreId: null, cat: 'all', q: '', activeStage: 'جديد',
   cart: storeLS.get('fayhaa_cart_v1', []),
@@ -971,12 +1033,13 @@ window.addEventListener('popstate', () => {
 document.querySelectorAll('dialog').forEach(d => {
   const name = 'dlg:' + d.id, orig = d.showModal.bind(d);
   d.showModal = () => { if (!navStack.includes(name)) navPush(name); orig(); };
-  d.addEventListener('close', () => navRelease(name));
+  d.addEventListener('close', () => { stopAllScanners(); navRelease(name); });
 });
 
 const canManageAny = () => state.isSuperAdmin || state.ownedStoreIds.length > 0;
 const canManageStore = storeId => state.isSuperAdmin || (storeId && state.ownedStoreIds.includes(storeId));
 const isPickerOnly = () => !canManageAny() && state.pickerStoreIds.length > 0;
+const isDriverOnly = () => !canManageAny() && state.driverStoreIds.length > 0;
 
 function recomputeUserRoles(){
   const em = normEmail(state.user?.email);
@@ -985,6 +1048,9 @@ function recomputeUserRoles(){
     : [];
   state.pickerStoreIds = em
     ? state.dbStores.filter(s => normEmail(s.pickerEmail) === em).map(s => s.id)
+    : [];
+  state.driverStoreIds = em
+    ? state.dbStores.filter(s => normEmail(s.driverEmail) === em).map(s => s.id)
     : [];
 }
 
@@ -1020,7 +1086,14 @@ function renderSideMenuUser(){
   }
   if (state.user) {
     $('#sideUserName').textContent = state.user.email || 'حساب إدارة';
-    $('#sideUserSub').textContent = state.isSuperAdmin ? 'مدير عام' : (isPickerOnly() ? 'بيكر متجر (Picker)' : 'صاحب متجر');
+    const roleTxt = state.isSuperAdmin
+      ? 'مدير عام'
+      : [
+          state.ownedStoreIds.length ? 'صاحب متجر' : '',
+          state.pickerStoreIds.length ? 'بيكر (Picker)' : '',
+          state.driverStoreIds.length ? 'درايفر (Delivery)' : ''
+        ].filter(Boolean).join(' + ') || 'مستخدم';
+    $('#sideUserSub').textContent = roleTxt;
     $('#mAuthBtn').innerHTML = '<span>🚪 تسجيل الخروج</span><span>←</span>';
   } else if (cu) {
     $('#sideUserName').textContent = cu.name || 'زبون';
@@ -1151,6 +1224,7 @@ function actorLabel(){
   if (!state.user) return 'إدارة';
   const em = state.user.email || state.user.uid;
   if (state.isSuperAdmin) return `مدير عام (${em})`;
+  if (isDriverOnly()) return `درايفر (${em})`;
   if (isPickerOnly()) return `بيكر (${em})`;
   return `صاحب متجر (${em})`;
 }
@@ -1222,9 +1296,216 @@ $('#auditList').addEventListener('click', async e => {
   } catch (err) { toast(errMsg(err)); }
 });
 
-/* ================= قسم غلوبال (Global) للمنتجات العامة ================= */
+/* ================= قارئ الباركود (كاميرا + صورة + ZXing احتياطي) ================= */
+let activeScanStream = null;
+let activeScanRaf = null;
+let activeScanTarget = null;
+let zxingReaderPromise = null;
+
+function loadZXing(){
+  if (window.ZXing?.BrowserMultiFormatReader) return Promise.resolve(window.ZXing);
+  if (zxingReaderPromise) return zxingReaderPromise;
+  zxingReaderPromise = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
+    s.onload = () => window.ZXing ? res(window.ZXing) : rej(new Error('تعذّر تحميل قارئ الباركود'));
+    s.onerror = () => { zxingReaderPromise = null; rej(new Error('تعذّر تحميل قارئ الباركود')); };
+    document.head.appendChild(s);
+  });
+  return zxingReaderPromise;
+}
+
+function stopScanner(target = null){
+  if (activeScanRaf) { cancelAnimationFrame(activeScanRaf); activeScanRaf = null; }
+  if (activeScanStream) {
+    activeScanStream.getTracks().forEach(t => t.stop());
+    activeScanStream = null;
+  }
+  const targets = target ? [target] : ['g', 'it'];
+  targets.forEach(t => {
+    const box = $('#' + t + 'ScanBox');
+    const vid = $('#' + t + 'ScanVideo');
+    if (box) box.hidden = true;
+    if (vid) vid.srcObject = null;
+  });
+  if (!target || activeScanTarget === target) activeScanTarget = null;
+}
+
+function stopAllScanners(){ stopScanner(null); }
+
+function onBarcodeDetected(target, rawCode){
+  const code = String(rawCode || '').trim();
+  if (!code) return;
+  stopScanner(target);
+  if (target === 'g') {
+    $('#gCode').value = code;
+    toast(`تم قراءة الباركود: ${code}`);
+    const existing = state.dbGlobal.find(x => norm(x.code) === norm(code));
+    if (existing && !editingGlobalId) {
+      startEditGlobalItem(existing.id, true);
+    }
+  } else if (target === 'it') {
+    $('#itBarcode').value = code;
+    toast(`تم قراءة الباركود: ${code}`);
+    applyGlobalProductByCode(code, true);
+  }
+}
+
+async function startCameraScanner(target){
+  stopScanner(null);
+  activeScanTarget = target;
+  const box = $('#' + target + 'ScanBox');
+  const vid = $('#' + target + 'ScanVideo');
+  const st = $('#' + target + 'ScanStatus');
+  box.hidden = false;
+  st.textContent = 'جارٍ تشغيل الكاميرا…';
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    st.textContent = 'الكاميرا غير متاحة في هذا المتصفح. جرّب زر «صورة باركود».';
+    return;
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+    });
+    if (activeScanTarget !== target) { stream.getTracks().forEach(t => t.stop()); return; }
+    activeScanStream = stream;
+    vid.srcObject = stream;
+    await vid.play();
+    st.textContent = 'وجّه الكاميرا نحو الباركود…';
+
+    const hasNative = 'BarcodeDetector' in window;
+    let detector = null;
+    if (hasNative) {
+      try {
+        detector = new window.BarcodeDetector({
+          formats: ['ean_13','ean_8','upc_a','upc_e','code_128','code_39','code_93','codabar','itf','qr_code']
+        });
+      } catch (_) { detector = new window.BarcodeDetector(); }
+    }
+
+    let zxingReader = null;
+    if (!detector) {
+      try {
+        const ZX = await loadZXing();
+        zxingReader = new ZX.BrowserMultiFormatReader();
+      } catch (_) {}
+    }
+
+    const tick = async () => {
+      if (activeScanTarget !== target || !vid.srcObject) return;
+      if (vid.readyState >= 2) {
+        try {
+          if (detector) {
+            const codes = await detector.detect(vid);
+            if (codes && codes.length && codes[0].rawValue) {
+              onBarcodeDetected(target, codes[0].rawValue);
+              return;
+            }
+          } else if (zxingReader) {
+            const c = document.createElement('canvas');
+            c.width = vid.videoWidth || 640; c.height = vid.videoHeight || 480;
+            c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
+            const res = await zxingReader.decodeFromImageElement((() => { const im = new Image(); im.src = c.toDataURL('image/jpeg', 0.7); return im; })()).catch(() => null);
+            if (res && res.getText) {
+              onBarcodeDetected(target, res.getText());
+              return;
+            }
+          }
+        } catch (_) {}
+      }
+      activeScanRaf = requestAnimationFrame(tick);
+    };
+    activeScanRaf = requestAnimationFrame(tick);
+  } catch (err) {
+    st.textContent = 'تعذّر فتح الكاميرا. اسمح بالوصول للكاميرا أو استخدم «صورة باركود».';
+  }
+}
+
+async function decodeBarcodeFromFile(file, target){
+  if (!file) return;
+  toast('جارٍ قراءة الباركود من الصورة…');
+  try {
+    const bmp = await createImageBitmap(file);
+    const c = document.createElement('canvas');
+    c.width = bmp.width; c.height = bmp.height;
+    c.getContext('2d').drawImage(bmp, 0, 0);
+
+    if ('BarcodeDetector' in window) {
+      const det = new window.BarcodeDetector();
+      const codes = await det.detect(c);
+      if (codes && codes.length && codes[0].rawValue) {
+        onBarcodeDetected(target, codes[0].rawValue);
+        return;
+      }
+    }
+    try {
+      const ZX = await loadZXing();
+      const reader = new ZX.BrowserMultiFormatReader();
+      const res = await reader.decodeFromImageUrl(c.toDataURL('image/png'));
+      if (res && res.getText) {
+        onBarcodeDetected(target, res.getText());
+        return;
+      }
+    } catch (_) {}
+    toast('لم يتم التعرف على باركود واضح في الصورة');
+  } catch (err) {
+    toast('تعذّر قراءة الصورة');
+  }
+}
+
+$('#gScanCamBtn').addEventListener('click', () => startCameraScanner('g'));
+$('#gStopCamBtn').addEventListener('click', () => stopScanner('g'));
+$('#gScanImgFile').addEventListener('change', async e => {
+  const f = e.target.files?.[0]; e.target.value = '';
+  if (f) await decodeBarcodeFromFile(f, 'g');
+});
+
+$('#itScanCamBtn').addEventListener('click', () => startCameraScanner('it'));
+$('#itStopCamBtn').addEventListener('click', () => stopScanner('it'));
+$('#itScanImgFile').addEventListener('change', async e => {
+  const f = e.target.files?.[0]; e.target.value = '';
+  if (f) await decodeBarcodeFromFile(f, 'it');
+});
+
+/* ================= قسم غلوبال (Global) للمنتجات العامة (إضافة + تعديل) ================= */
 let gImgData = '';
+let editingGlobalId = null;
+
 function saveGlobalLocal(){ storeLS.set('fayhaa_global_v1', state.dbGlobal.slice(0, 300)); }
+
+function resetGlobalForm(){
+  editingGlobalId = null;
+  gImgData = '';
+  $('#gFormTitle').textContent = 'إضافة عنصر جديد إلى غلوبال';
+  $('#gSave').textContent = 'حفظ في غلوبال (Global)';
+  $('#gCancelEdit').hidden = true;
+  $('#gCode').value = ''; $('#gTitle').value = ''; $('#gCat').value = '';
+  $('#gAuthor').value = ''; $('#gDesc').value = ''; $('#gPrice').value = ''; $('#gFile').value = '';
+  $('#gPv').innerHTML = ''; $('#gMsg').textContent = '';
+}
+
+function startEditGlobalItem(gid, silentToast = false){
+  const item = state.dbGlobal.find(x => x.id === gid);
+  if (!item) return;
+  editingGlobalId = item.id;
+  gImgData = item.image || '';
+  $('#gFormTitle').textContent = `تعديل عنصر في غلوبال: ${item.title}`;
+  $('#gSave').textContent = 'حفظ التعديلات';
+  $('#gCancelEdit').hidden = false;
+  $('#gCode').value = item.code || '';
+  $('#gCat').value = item.category || '';
+  $('#gTitle').value = item.title || '';
+  $('#gAuthor').value = item.author || '';
+  $('#gDesc').value = item.description || '';
+  $('#gPrice').value = item.price != null ? item.price : '';
+  $('#gFile').value = ''; $('#gMsg').textContent = '';
+  $('#gPv').innerHTML = gImgData ? `<div class="pv"><img src="${esc(gImgData)}" alt=""><button type="button" id="rmGImg">×</button></div>` : '';
+  if (!silentToast) toast(`جاري تعديل «${item.title}»`);
+  $('#globalForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
 
 function renderGlobalList(){
   const box = $('#globalList');
@@ -1243,16 +1524,21 @@ function renderGlobalList(){
         <div class="hint">${esc(g.category || 'عام')} ${g.price != null ? '• ' + usd(g.price) : ''}</div>
       </div>
     </div>
-    <button class="btn btn--ghost btn--sm" type="button" data-del-global="${esc(g.id)}" style="border-color:#c0392b;color:#c0392b">حذف</button>
+    <div style="display:flex;gap:6px;flex-shrink:0">
+      <button class="btn btn--ghost btn--sm" type="button" data-edit-global="${esc(g.id)}">تعديل</button>
+      <button class="btn btn--ghost btn--sm" type="button" data-del-global="${esc(g.id)}" style="border-color:#c0392b;color:#c0392b">حذف</button>
+    </div>
   </div>`).join('');
 }
 
 $('#globalCatBtn').addEventListener('click', () => {
-  gImgData = ''; $('#gPv').innerHTML = ''; $('#gFile').value = ''; $('#gMsg').textContent = '';
+  resetGlobalForm();
   renderGlobalList();
   $('#globalDlg').showModal();
 });
+$('#gCancelEdit').addEventListener('click', resetGlobalForm);
 $('#gSearch').addEventListener('input', renderGlobalList);
+
 $('#gFile').addEventListener('change', async e => {
   const f = e.target.files?.[0]; if (!f) return;
   try {
@@ -1269,8 +1555,9 @@ $('#globalForm').addEventListener('submit', async e => {
   const title = $('#gTitle').value.trim();
   if (!code || !title) return;
   const priceRaw = $('#gPrice').value.trim();
+  const docId = editingGlobalId || ('glb_' + code.replace(/[^a-zA-Z0-9_-]/g, '') + '_' + Date.now().toString().slice(-4));
   const item = {
-    id: 'glb_' + code.replace(/[^a-zA-Z0-9_-]/g, '') + '_' + Date.now().toString().slice(-4),
+    id: docId,
     code,
     category: $('#gCat').value.trim() || 'عام',
     title,
@@ -1280,23 +1567,41 @@ $('#globalForm').addEventListener('submit', async e => {
     image: gImgData || '',
     updatedAtMs: Date.now()
   };
-  const existingIdx = state.dbGlobal.findIndex(x => norm(x.code) === norm(code));
-  if (existingIdx >= 0) state.dbGlobal[existingIdx] = { ...state.dbGlobal[existingIdx], ...item };
-  else state.dbGlobal.unshift(item);
+
+  if (editingGlobalId) {
+    const idx = state.dbGlobal.findIndex(x => x.id === editingGlobalId);
+    if (idx >= 0) state.dbGlobal[idx] = { ...state.dbGlobal[idx], ...item };
+    else state.dbGlobal.unshift(item);
+  } else {
+    const existingIdx = state.dbGlobal.findIndex(x => norm(x.code) === norm(code));
+    if (existingIdx >= 0) {
+      item.id = state.dbGlobal[existingIdx].id;
+      state.dbGlobal[existingIdx] = { ...state.dbGlobal[existingIdx], ...item };
+    } else {
+      state.dbGlobal.unshift(item);
+    }
+  }
+
   saveGlobalLocal();
   renderGlobalList();
   if (fb) {
     try { await fb.F.setDoc(fb.F.doc(fb.db, GLOBAL_COL, item.id), { ...item, updatedAt: fb.F.serverTimestamp() }); } catch (_) {}
   }
-  $('#gCode').value = ''; $('#gTitle').value = ''; $('#gAuthor').value = ''; $('#gDesc').value = ''; $('#gPrice').value = ''; $('#gFile').value = '';
-  gImgData = ''; $('#gPv').innerHTML = '';
-  toast('تمت إضافة المنتج إلى غلوبال');
+  const wasEditing = !!editingGlobalId;
+  resetGlobalForm();
+  toast(wasEditing ? 'تم تحديث العنصر في غلوبال' : 'تمت إضافة المنتج إلى غلوبال');
 });
 
 $('#globalList').addEventListener('click', async e => {
+  const editBtn = e.target.closest('[data-edit-global]');
+  if (editBtn) {
+    startEditGlobalItem(editBtn.dataset.editGlobal);
+    return;
+  }
   const btn = e.target.closest('[data-del-global]');
   if (!btn) return;
   const gid = btn.dataset.delGlobal;
+  if (editingGlobalId === gid) resetGlobalForm();
   state.dbGlobal = state.dbGlobal.filter(x => x.id !== gid);
   saveGlobalLocal();
   renderGlobalList();
@@ -1304,11 +1609,14 @@ $('#globalList').addEventListener('click', async e => {
   toast('تم الحذف من غلوبال');
 });
 
-function applyGlobalProductByCode(rawCode){
+function applyGlobalProductByCode(rawCode, quietIfMissing = false){
   const code = norm(rawCode || '');
   if (!code) return false;
   const found = state.dbGlobal.find(g => norm(g.code) === code || norm(g.title) === code);
-  if (!found) { toast('لم يُعثر على هذا الكود في قسم غلوبال'); return false; }
+  if (!found) {
+    if (!quietIfMissing) toast('لم يُعثر على هذا الكود في قسم غلوبال');
+    return false;
+  }
   if (found.category) $('#itCat').value = found.category;
   $('#itTitle').value = found.title || '';
   $('#itAuthor').value = found.author || '';
@@ -1323,7 +1631,7 @@ function applyGlobalProductByCode(rawCode){
 }
 
 $('#lookupGlobalBtn').addEventListener('click', () => applyGlobalProductByCode($('#itBarcode').value));
-$('#itBarcode').addEventListener('change', () => applyGlobalProductByCode($('#itBarcode').value));
+$('#itBarcode').addEventListener('change', () => applyGlobalProductByCode($('#itBarcode').value, true));
 
 /* ================= كاش محلي (IndexedDB) — يعرض المتاجر فوراً ================= */
 const IDB_NAME = 'fayhaa_cache_v1', IDB_STORE = 'kv';
@@ -1471,7 +1779,7 @@ function renderStoresList(){
         </div>` : ''}
       </div>
     </article>`;
-  }).join('') : `<p style="text-align:center;color:var(--muted);padding:36px 0">${tr(langOf(null),'noStores')}</p>`;
+  }).join('') : `<p style="grid-column:1/-1;text-align:center;color:var(--muted);padding:36px 0">${tr(langOf(null),'noStores')}</p>`;
 }
 
 /* ================= داخل المتجر / استكشاف + تقليب صور المنتج ================= */
@@ -1752,11 +2060,11 @@ function subscribeOrders(){
 
   const targetStores = state.isSuperAdmin
     ? null
-    : (state.ownedStoreIds.length ? state.ownedStoreIds : state.pickerStoreIds);
+    : [...new Set([...state.ownedStoreIds, ...state.pickerStoreIds, ...state.driverStoreIds])];
 
   if (!fb || (!state.isSuperAdmin && !targetStores.length)) {
     state.orders = [];
-    renderOrders(); renderPickerOrders(); renderAuditList();
+    renderOrders(); renderPickerOrders(); renderDriverOrders(); renderAuditList();
     return;
   }
 
@@ -1773,6 +2081,7 @@ function subscribeOrders(){
     state.orders = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
     renderOrders();
     renderPickerOrders();
+    renderDriverOrders();
   }, err => console.error(err));
 
   if (canManageAny()) {
@@ -1823,12 +2132,12 @@ function startListeners(){
 
   unsubStores = F.onSnapshot(F.collection(db, STORES_COL), {includeMetadataChanges: true}, snap => {
     if (snap.empty && snap.metadata.fromCache) return;
-    const prevRoleKey = `${state.ownedStoreIds.join(',')}|${state.pickerStoreIds.join(',')}`;
+    const prevRoleKey = `${state.ownedStoreIds.join(',')}|${state.pickerStoreIds.join(',')}|${state.driverStoreIds.join(',')}`;
     state.dbStores = snap.docs.map(d => ({id: d.id, active: true, hidden: false, statusMode: 'open', deliveryZones: [], defaultDeliveryFee: 0, ...d.data()})).sort((x, y) => (y.order || 0) - (x.order || 0));
     state.storesReady = true; state.dbError = false;
     if (!snap.metadata.fromCache) { state.storesLive = true; idbSet('stores', cleanForCache(state.dbStores)); }
     recomputeUserRoles();
-    const curRoleKey = `${state.ownedStoreIds.join(',')}|${state.pickerStoreIds.join(',')}`;
+    const curRoleKey = `${state.ownedStoreIds.join(',')}|${state.pickerStoreIds.join(',')}|${state.driverStoreIds.join(',')}`;
     if (prevRoleKey !== curRoleKey) subscribeOrders();
     refreshAll();
   }, err => {
@@ -1877,7 +2186,7 @@ async function initFirebase(attempt = 0){
   }
 }
 
-/* ================= داشبورد + مراحل الطلبيات + هيستوري + البيكر ================= */
+/* ================= داشبورد + مراحل الطلبيات + هيستوري + البيكر + الدرايفر ================= */
 function isOrderHistory(o){
   const s = o.status || 'جديد';
   if (s === 'ملغى') return true;
@@ -1946,6 +2255,26 @@ function orderCardHTML(o, mode = 'admin'){
     </div>`;
   }
 
+  if (mode === 'driver') {
+    return `<div class="order-card" data-oid="${esc(o.id)}">
+      <div class="order-top">
+        <strong>طلب #${esc(o.id.slice(-6))} — ${esc(o.storeName || '')}</strong>
+        <span class="st-pill s-${stKey(s)}">${esc(s)}</span>
+      </div>
+      <div style="font-size:14px;margin-top:6px"><strong>الزبون:</strong> ${esc(o.customerName)} • <strong>الهاتف:</strong> <a href="tel:${esc(o.customerPhone)}" dir="ltr">${esc(o.customerPhone)}</a></div>
+      <div style="font-size:14px;color:var(--muted)"><strong>العنوان:</strong> ${esc(o.customerArea || '—')}</div>
+      ${map}
+      <ul class="oitems" style="margin-top:8px">${itemsTxt}</ul>
+      ${o.note ? `<div style="font-size:13.5px;color:var(--bur);margin-top:6px">ملاحظة: ${esc(o.note)}</div>` : ''}
+      ${delivLine}
+      <div style="font-weight:700;padding-top:6px;border-top:1px solid var(--line);margin-top:6px">الإجمالي: ${usd(o.total || 0)}</div>
+      <div class="quick" style="margin-top:10px">
+        ${s === 'جاهزة' ? `<button class="btn btn--sm" data-driver-road="${esc(o.id)}">🛵 بدء التوصيل (في الطريق)</button>` : ''}
+        <button class="btn btn--sm btn--wa" data-driver-done="${esc(o.id)}">✓ تم التوصيل إلى الزبون</button>
+      </div>
+    </div>`;
+  }
+
   return `<details class="order-card" data-oid="${esc(o.id)}" ${state.openOrders.has(o.id) ? 'open' : ''}>
     <summary>
       <div class="order-top">
@@ -2000,7 +2329,8 @@ function renderOrders(){
 }
 
 function renderPickerOrders(){
-  if (!isPickerOnly()) return;
+  if (!state.pickerStoreIds.length || canManageAny()) { $('#pickerSection').hidden = true; return; }
+  $('#pickerSection').hidden = false;
   const names = state.pickerStoreIds.map(id => getStoreById(id)?.name).filter(Boolean).join('، ');
   $('#pickerTitle').textContent = `طلبات البيكر — ${names || 'المتجر'}`;
   $('#pickerSub').textContent = 'يظهر هنا طلبات متجرك فقط. انقر "تم التحضير" عند الانتهاء.';
@@ -2013,11 +2343,24 @@ function renderPickerOrders(){
     : '<p style="color:var(--muted);text-align:center;padding:18px">لا توجد طلبات بانتظار التحضير حالياً.</p>';
 }
 
+function renderDriverOrders(){
+  if (!state.driverStoreIds.length || canManageAny()) { $('#driverSection').hidden = true; return; }
+  $('#driverSection').hidden = false;
+  const names = state.driverStoreIds.map(id => getStoreById(id)?.name).filter(Boolean).join('، ');
+  $('#driverTitle').textContent = `طلبات الدرايفر — ${names || 'المتجر'}`;
+  $('#driverSub').textContent = 'يظهر هنا الطلبات الجاهزة للتوصيل والتي في الطريق.';
+  const list = state.orders.filter(o => {
+    const s = o.status || 'جديد';
+    return state.driverStoreIds.includes(o.storeId) && ['جاهزة', 'في الطريق'].includes(s);
+  });
+  $('#driverOrdersList').innerHTML = list.length
+    ? list.map(o => orderCardHTML(o, 'driver')).join('')
+    : '<p style="color:var(--muted);text-align:center;padding:18px">لا توجد طلبات بانتظار التوصيل حالياً.</p>';
+}
+
 function refreshAll(){
   const activePanel = canManageAny();
-  const pickerPanel = isPickerOnly();
   $('#adminSection').hidden = !activePanel;
-  $('#pickerSection').hidden = !pickerPanel;
   $('#addStoreBtn').hidden = !state.isSuperAdmin;
   if (activePanel) {
     if (state.isSuperAdmin) {
@@ -2029,7 +2372,7 @@ function refreshAll(){
     renderAuditList();
   }
   renderSideMenuUser();
-  updateViews(); renderCart(); renderOrders(); renderPickerOrders();
+  updateViews(); renderCart(); renderOrders(); renderPickerOrders(); renderDriverOrders();
 }
 
 const errMsg = e => ({
@@ -2037,7 +2380,7 @@ const errMsg = e => ({
   'permission-denied':'تأكد من قواعد الأمان في Firestore وصلاحيات الحساب.'
 }[e?.code] || (e?.message || 'حدث خطأ'));
 
-/* ================= دخول الإدارة / صاحب المتجر / البيكر / الزبون ================= */
+/* ================= دخول الإدارة / صاحب المتجر / البيكر / الدرايفر / الزبون ================= */
 function openLoginDialog(tab = 'staff'){
   $('#lMsg').textContent = '';
   const isStaff = tab === 'staff';
@@ -2064,6 +2407,7 @@ $('#adminLink').addEventListener('click', async () => {
 });
 $('#logoutBtn').addEventListener('click', () => fb.A.signOut(fb.auth).then(() => toast('تم تسجيل الخروج')));
 $('#pickerLogoutBtn').addEventListener('click', () => fb.A.signOut(fb.auth).then(() => toast('تم تسجيل الخروج')));
+$('#driverLogoutBtn').addEventListener('click', () => fb.A.signOut(fb.auth).then(() => toast('تم تسجيل الخروج')));
 
 $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -2096,13 +2440,18 @@ $('#loginForm').addEventListener('submit', async e => {
     const isSup = cred.user.uid === ADMIN_UID;
     const owns = state.dbStores.some(s => normEmail(s.ownerEmail) === em);
     const picks = state.dbStores.some(s => normEmail(s.pickerEmail) === em);
-    if (!isSup && !owns && !picks) {
+    const drives = state.dbStores.some(s => normEmail(s.driverEmail) === em);
+    if (!isSup && !owns && !picks && !drives) {
       await fb.A.signOut(fb.auth);
-      $('#lMsg').textContent = 'هذا البريد غير مرتبط بحساب الإدارة ولا بأي متجر أو بيكر.';
+      $('#lMsg').textContent = 'هذا البريد غير مرتبط بحساب الإدارة ولا بأي متجر أو بيكر أو درايفر.';
       return;
     }
     $('#lPass').value = ''; $('#loginDlg').close();
-    toast(isSup ? 'تم الدخول للإدارة الكاملة' : (picks && !owns ? 'تم الدخول كبيكر للمتجر' : 'تم الدخول إلى إدارة متجرك'));
+    const roleMsg = isSup ? 'تم الدخول للإدارة الكاملة'
+      : owns ? 'تم الدخول إلى إدارة متجرك'
+      : drives ? 'تم الدخول كدرايفر (Delivery)'
+      : 'تم الدخول كبيكر للمتجر';
+    toast(roleMsg);
   } catch (err) { $('#lMsg').textContent = errMsg(err); }
 });
 
@@ -2124,7 +2473,7 @@ async function shrink(file, maxSide=900, quality=0.72, budget=750000){
   throw new Error('حجم الصورة كبير جداً.');
 }
 
-/* ================= محرر المتجر (حالة + إخفاء Hide + رسوم التوصيل + إيميل البيكر) ================= */
+/* ================= محرر المتجر (حالة + إخفاء Hide + رسوم التوصيل + إيميل البيكر والدرايفر) ================= */
 let editStoreId = null, stImgData = '', draftZones = [];
 
 function renderZonesList(){
@@ -2197,6 +2546,7 @@ function openStoreDlg(id){
   $('#stOwnerEmail').value = st?.ownerEmail || '';
   $('#stOwnerEmail').disabled = !state.isSuperAdmin;
   $('#stPickerEmail').value = st?.pickerEmail || '';
+  $('#stDriverEmail').value = st?.driverEmail || '';
   $('#stActive').disabled = !state.isSuperAdmin;
   $('#stTheme').value = st?.theme === 'dark' ? 'dark' : 'light';
   $('#stLang').value = st?.lang === 'en' ? 'en' : 'ar';
@@ -2236,6 +2586,7 @@ $('#storeForm').addEventListener('submit', async e => {
     deliveryZones: draftZones.map(z => ({ area: z.area.trim(), fee: Math.max(0, Number(z.fee) || 0) })),
     ownerEmail: state.isSuperAdmin ? normEmail($('#stOwnerEmail').value) : normEmail(existing?.ownerEmail),
     pickerEmail: normEmail($('#stPickerEmail').value),
+    driverEmail: normEmail($('#stDriverEmail').value),
     image: stImgData,
     hidden: $('#stHidden').checked,
     active: state.isSuperAdmin ? $('#stActive').checked : (existing ? existing.active !== false : true),
@@ -2712,8 +3063,34 @@ $('#pickerOrdersList').addEventListener('click', async e => {
     const ord = state.orders.find(x => x.id === oid);
     await fb.F.updateDoc(fb.F.doc(fb.db, ORDERS_COL, oid), { status: 'جاهزة', statusAtMs: Date.now() });
     await recordAudit('update', 'order', oid, `طلب #${oid.slice(-6)} ← تم التحضير (جاهزة)`, ord?.storeId || '', null);
-    toast('تم التحضير وإخفاء الطلب من شاشتك');
+    toast('تم التحضير وإرسال الطلب للدرايفر');
   } catch (err) { toast(errMsg(err)); }
+});
+
+$('#driverOrdersList').addEventListener('click', async e => {
+  if (!fb) return;
+  const roadBtn = e.target.closest('[data-driver-road]');
+  if (roadBtn) {
+    const oid = roadBtn.dataset.driverRoad;
+    try {
+      const ord = state.orders.find(x => x.id === oid);
+      await fb.F.updateDoc(fb.F.doc(fb.db, ORDERS_COL, oid), { status: 'في الطريق', statusAtMs: Date.now() });
+      await recordAudit('update', 'order', oid, `طلب #${oid.slice(-6)} ← في الطريق (درايفر)`, ord?.storeId || '', null);
+      toast('تم تحديث الحالة إلى: في الطريق');
+    } catch (err) { toast(errMsg(err)); }
+    return;
+  }
+  const doneBtn = e.target.closest('[data-driver-done]');
+  if (doneBtn) {
+    const oid = doneBtn.dataset.driverDone;
+    try {
+      const ord = state.orders.find(x => x.id === oid);
+      const nowMs = Date.now();
+      await fb.F.updateDoc(fb.F.doc(fb.db, ORDERS_COL, oid), { status: 'مكتمل', statusAtMs: nowMs, deliveredAtMs: nowMs });
+      await recordAudit('update', 'order', oid, `طلب #${oid.slice(-6)} ← تم التوصيل (درايفر)`, ord?.storeId || '', null);
+      toast('تم تأكيد التوصيل إلى الزبون');
+    } catch (err) { toast(errMsg(err)); }
+  }
 });
 
 $('#ordersList').addEventListener('toggle', e => {
