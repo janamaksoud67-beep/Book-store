@@ -30,6 +30,39 @@
   --soon:#f3c453; --soon-bg:rgba(243,196,83,.15);
   --bad:#f07167; --bad-bg:rgba(240,113,103,.15);
 }
+
+/* ثيمات المواسم والأشهر (تُفعّل تلقائياً حسب الشهر أو يختارها الأدمن) */
+body[data-seasonal="christmas"][data-theme="light"]{
+  --paper:#F5F0E6; --paper-2:#FFFDF9; --bur:#1B5E3A; --ink:#1E241F; --line:rgba(27,94,58,.18);
+}
+body[data-seasonal="christmas"][data-theme="dark"]{
+  --paper:#0F1B14; --paper-2:#17291E; --bur:#E0533C; --ink:#F4EFE6; --line:rgba(244,239,230,.18);
+}
+body[data-seasonal="blackfriday"][data-theme="light"]{
+  --paper:#EFECE6; --paper-2:#FFFFFF; --bur:#B91C1C; --ink:#141414; --line:rgba(20,20,20,.18);
+}
+body[data-seasonal="blackfriday"][data-theme="dark"]{
+  --paper:#0C0C0E; --paper-2:#18181C; --bur:#EF4444; --ink:#F9FAFB; --line:rgba(249,250,251,.18);
+}
+body[data-seasonal="ramadan"][data-theme="light"]{
+  --paper:#F4EFE4; --paper-2:#FCF9F2; --bur:#1D4E3E; --ink:#1B2420; --line:rgba(29,78,62,.18);
+}
+body[data-seasonal="ramadan"][data-theme="dark"]{
+  --paper:#0E1A17; --paper-2:#162824; --bur:#D4AF37; --ink:#F6F1E3; --line:rgba(212,175,55,.22);
+}
+body[data-seasonal="spring"][data-theme="light"]{
+  --paper:#F2F5EE; --paper-2:#FBFDF9; --bur:#2F6F4E; --ink:#1C2620; --line:rgba(47,111,78,.18);
+}
+body[data-seasonal="spring"][data-theme="dark"]{
+  --paper:#101914; --paper-2:#18261E; --bur:#68B984; --ink:#EFF6F1; --line:rgba(104,185,132,.2);
+}
+body[data-seasonal="summer"][data-theme="light"]{
+  --paper:#EEF5F7; --paper-2:#FAFDFE; --bur:#0E6BA8; --ink:#132430; --line:rgba(14,107,168,.18);
+}
+body[data-seasonal="summer"][data-theme="dark"]{
+  --paper:#0B1620; --paper-2:#122333; --bur:#38BDF8; --ink:#EAF6FC; --line:rgba(56,189,248,.2);
+}
+
 :root{ --r:14px; --serif:'Amiri','FreeSerif',serif; --sans:'Cairo',system-ui,sans-serif; }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
@@ -40,6 +73,44 @@ a{color:inherit}
 :focus-visible{outline:3px solid var(--bur);outline-offset:2px}
 .wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 clamp(12px,2.5vw,28px)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* بانر الترحيب والثيم الموسمي */
+.welcome-banner{
+  margin:12px 0 2px;
+  padding:14px 16px;
+  border-radius:16px;
+  border:1.5px solid var(--line);
+  background:var(--paper-2);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+  position:relative;
+  overflow:hidden;
+}
+.welcome-banner::before{
+  content:"";
+  position:absolute;
+  inset-inline-start:0;top:0;bottom:0;width:5px;
+  background:var(--bur);
+}
+.welcome-content{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.welcome-decor{
+  width:46px;height:46px;border-radius:12px;
+  background:rgba(140,59,46,.12);
+  display:grid;place-items:center;
+  flex:none;
+}
+.welcome-title{font-family:var(--serif);font-size:clamp(20px,3vw,26px);font-weight:700;line-height:1.25;color:var(--bur)}
+.welcome-sub{font-size:13.5px;color:var(--muted)}
+.welcome-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* شريط تساقط رموز بسيطة للموسم (مثل ثلج/نجوم في ديسمبر) */
+.seasonal-strip{
+  display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;
+  color:var(--bur);background:rgba(128,128,128,.08);padding:4px 10px;border-radius:999px;
+}
 
 /* logo */
 .logo{display:inline-flex;flex-direction:column;align-items:stretch;color:var(--ink);text-decoration:none;--fs:24px;--lw:2px}
@@ -82,13 +153,25 @@ a{color:inherit}
 .mode-btn{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper-2);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .mode-btn[aria-pressed="true"]{background:var(--bur);border-color:var(--bur);color:var(--paper-2)}
 
-/* store status badges */
+/* store status & subscription badges */
 .st-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;line-height:1.3;white-space:nowrap}
 .st-badge.is-open{background:var(--ok-bg);color:var(--ok)}
 .st-badge.is-soon{background:var(--soon-bg);color:var(--soon)}
 .st-badge.is-closed{background:var(--bad-bg);color:var(--bad)}
 .st-badge.is-hidden{background:rgba(90,77,68,.18);color:var(--muted)}
+.st-badge.is-sub{background:rgba(140,59,46,.12);color:var(--bur)}
 .hours-note{font-size:13px;color:var(--muted);font-weight:600}
+
+/* بانر تجديد الاشتراك لصاحب المتجر عند انتهاء الشهر */
+.sub-pay-box{
+  margin-top:8px;
+  padding:12px 14px;
+  border-radius:12px;
+  border:1.5px solid var(--bad);
+  background:var(--bad-bg);
+  display:grid;
+  gap:8px;
+}
 
 /* stores list */
 .stores-stack{display:grid;grid-template-columns:1fr;gap:20px;padding:14px 0 24px}
@@ -190,16 +273,12 @@ a{color:inherit}
   .grid.g-small{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 }
 
-/* كبير (كتب، لوحات): نسبة 4:5 موحدة لكل البطاقات */
 .card.sz-large .media{aspect-ratio:4/5;height:auto}
-
-/* متوسط: نسبة 1:1 موحدة وارتفاع متسق للعنوان */
 .card.sz-medium .media{aspect-ratio:1/1;height:auto}
 .card.sz-medium .info h3{font-size:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:44px}
 .card.sz-medium .price{font-size:19px}
 .card.sz-medium .cover .ct{font-size:18px}
 
-/* صغير (سوبرماركت): نسبة 1:1 موحدة، بطاقات متساوية الطول */
 .card.sz-small .media{aspect-ratio:1/1;height:auto}
 .card.sz-small .info{padding:8px;gap:4px}
 .card.sz-small .info h3{font-size:14.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:38px}
@@ -212,7 +291,6 @@ a{color:inherit}
 .card.sz-small .avail{font-size:11.5px}
 .card.sz-small .slider-btn{width:24px;height:24px;font-size:14px}
 
-/* قائمة: صورة مربعة ثابتة الأبعاد 96x96 بجانب الاسم */
 .card.sz-list{flex-direction:row;align-items:stretch}
 .card.sz-list .media{width:96px;min-width:96px;height:96px;aspect-ratio:1/1;border-bottom:0;border-inline-end:1px solid var(--line)}
 .card.sz-list .cover{padding:8px}
@@ -235,7 +313,6 @@ a{color:inherit}
 .drawer header{position:sticky;top:0;background:var(--paper);z-index:2;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
 .drawer h2{font-family:var(--serif);font-size:26px}
 
-/* القائمة الجانبية على اليمين */
 .right-drawer{position:fixed;top:0;bottom:0;right:0;left:auto;width:min(380px,100%);background:var(--paper);color:var(--ink);z-index:105;overflow-y:auto;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .3s;box-shadow:-12px 0 30px rgba(0,0,0,.25)}
 .right-drawer.on{transform:none}
 .right-drawer header{position:sticky;top:0;background:var(--paper);z-index:2;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
@@ -303,7 +380,6 @@ a{color:inherit}
 .src-pill.app{background:var(--ink);color:var(--paper)}
 .quick{display:flex;gap:6px;flex-wrap:wrap}
 
-/* سجل التعديلات والمحذوفات */
 .audit-item{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px}
 .audit-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px}
 .audit-actor{font-weight:700;color:var(--bur)}
@@ -312,18 +388,15 @@ a{color:inherit}
 .audit-tag.del{background:var(--bad-bg);color:var(--bad)}
 .audit-tag.add{background:var(--ok-bg);color:var(--ok)}
 
-/* مناطق التوصيل في إعدادات المتجر */
-.zones-box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px}
+.zones-box,.sub-box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:8px}
 .zone-row{display:grid;grid-template-columns:1fr 110px auto;gap:8px;align-items:center}
 .zone-list{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto}
 @media (max-width:480px){.zone-row{grid-template-columns:1fr 90px auto}}
 
-/* قارئ الباركود */
 .scan-box{background:var(--paper);border:1.5px solid var(--bur);border-radius:12px;padding:10px;display:grid;gap:8px}
 .scan-video{width:100%;max-height:240px;border-radius:10px;background:#000;object-fit:cover}
 .scan-status{font-size:12.5px;color:var(--muted);font-weight:600}
 
-/* my orders */
 .my-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .my-h{font-weight:700;margin:10px 0 8px;color:var(--muted);font-size:14px}
 
@@ -353,7 +426,7 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
 [hidden]{display:none!important}
 </style>
 </head>
-<body data-theme="light">
+<body data-theme="light" data-seasonal="auto">
 
 <header class="topbar">
   <div class="wrap top-inner">
@@ -406,6 +479,20 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
 </aside>
 
 <main class="wrap" id="top">
+  <!-- رسالة الترحيب والثيم الموسمي -->
+  <section class="welcome-banner" id="welcomeBanner" aria-live="polite">
+    <div class="welcome-content">
+      <div class="welcome-decor" id="seasonalSvgBox" aria-hidden="true"></div>
+      <div style="min-width:0">
+        <div class="welcome-title" id="welcomeTitle">Welcome to Fayhaa Store</div>
+        <div class="welcome-sub" id="welcomeSub">أهلاً بك في منصة فيحاء للمتاجر — طرابلس، لبنان</div>
+      </div>
+    </div>
+    <div class="welcome-actions">
+      <span class="seasonal-strip" id="seasonalBadge"></span>
+    </div>
+  </section>
+
   <!-- واجهة البيكر الخاصة (Picker) -->
   <section id="pickerSection" dir="rtl" lang="ar" hidden>
     <div class="orders-box">
@@ -442,6 +529,7 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
       <button class="btn btn--sm" id="addItemBtn" type="button">+ إضافة منتج</button>
       <button class="btn btn--sm" id="globalCatBtn" type="button">🌐 غلوبال (Global)</button>
       <button class="btn btn--sm" id="xlBtn" type="button">📥 استيراد/تصدير Excel</button>
+      <button class="btn btn--ghost btn--sm" id="themeSeasonBtn" type="button">🎨 سيمات الأشهر</button>
       <button class="btn btn--ghost btn--sm" id="auditBtn" type="button">🕒 سجل التعديلات (<span id="auditCount">0</span>)</button>
       <button class="btn btn--ghost btn--sm" id="logoutBtn" type="button">خروج</button>
     </div>
@@ -511,6 +599,7 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
     <div class="store-view-head">
       <button class="btn btn--ghost btn--sm" id="backToStoresBtn" type="button" data-i18n="back">← العودة إلى المتاجر</button>
     </div>
+    <div id="storeOwnerPayBanner" dir="rtl" lang="ar"></div>
     <div id="storeAdminBar" dir="rtl" lang="ar"></div>
     <div class="store-hero-card" id="storeHeroCard"></div>
     <div class="chips" id="catChips" role="group"></div>
@@ -549,6 +638,38 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
     <button class="btn" type="submit" id="sendOrderBtn" data-channel="app" data-i18n="sendApp">إرسال الطلب عبر التطبيق</button>
   </form>
 </aside>
+
+<!-- نافذة إعدادات السيمات وتوحيدها حسب الأشهر (للإدارة) -->
+<dialog class="dlg" id="seasonDlg" dir="rtl" lang="ar">
+  <form id="seasonForm" method="dialog">
+    <h2>🎨 سيمات المنصة والأشهر</h2>
+    <p class="hint">اختر سيم ترحيبي محدد أو فعّل التوحيد التلقائي حسب الشهر (مثلاً ديسمبر كريسماس وشجرة الميلاد، نوفمبر بلاك فرايداي…).</p>
+    <div class="field">
+      <label for="seasonModeSel">الوضع العام للثيم الموسمي</label>
+      <select id="seasonModeSel">
+        <option value="auto">تلقائي حسب الشهر الحالي (Auto by Month)</option>
+        <option value="christmas">ديسمبر — كريسماس وشجرة الميلاد (Christmas)</option>
+        <option value="blackfriday">نوفمبر — بلاك فرايداي (Black Friday)</option>
+        <option value="ramadan">رمضان والأعياد</option>
+        <option value="spring">الربيع</option>
+        <option value="summer">الصيف</option>
+        <option value="classic">كلاسيكي (فيحاء الافتراضي)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="welcomeCustomInput">رسالة الترحيب عند الدخول (اختياري — الافتراضي: Welcome to Fayhaa Store)</label>
+      <input id="welcomeCustomInput" type="text" placeholder="Welcome to Fayhaa Store">
+    </div>
+    <div class="hours-box">
+      <strong style="font-size:14px">تخصيص سيم كل شهر (1 إلى 12):</strong>
+      <div class="row2" id="monthsMapGrid"></div>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn" type="submit">حفظ وتوحيد الثيم</button>
+      <button class="btn btn--ghost" type="button" data-close>إغلاق</button>
+    </div>
+  </form>
+</dialog>
 
 <!-- طلباتي -->
 <dialog class="dlg" id="myDlg">
@@ -672,17 +793,52 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
   </div>
 </dialog>
 
-<!-- متجر -->
+<!-- متجر (مع الاشتراك الشهري 10$ عبر Wish Money، وتحديد يوم/تاريخ الدفع، والتحكم اليدوي للأدمن) -->
 <dialog class="dlg" id="storeDlg" dir="rtl" lang="ar">
   <form id="storeForm" method="dialog">
     <h2 id="storeT">متجر جديد</h2>
-    <div class="field"><label for="stName">اسم المتجر</label><input id="stName" required placeholder="مثال: Angy Painting"></div>
-    <div class="field"><label for="stType">تصنيف المتجر</label><input id="stType" required placeholder="مثال: لوحات وفنون"></div>
-    <div class="field"><label for="stMeta">مدة التوصيل والرسوم</label><input id="stMeta" placeholder="مثال: توصيل لكل لبنان"></div>
+    <div class="field"><label for="stName">اسم المتجر</label><input id="stName" required placeholder="مثال: Quick Mark / Feminine Touch"></div>
+    <div class="field"><label for="stType">تصنيف المتجر</label><input id="stType" required placeholder="مثال: سوبرماركت / تجميل"></div>
+    <div class="field"><label for="stMeta">مدة التوصيل والرسوم</label><input id="stMeta" placeholder="مثال: توصيل خلال 30 دقيقة"></div>
     <div class="field"><label for="stDesc">وصف المتجر</label><textarea id="stDesc" rows="2"></textarea></div>
 
+    <!-- قسم الاشتراك الشهري والتحكم اليدوي للأدمن -->
+    <div class="sub-box">
+      <strong style="font-size:14.5px;color:var(--bur)">💳 نظام الاشتراك الشهري والتحكم بالإغلاق/الفتح</strong>
+      <label class="check">
+        <input id="stSubEnabled" type="checkbox">
+        تفعيل الاشتراك الشهري لهذا المتجر (افتراضياً $10 شهرياً عبر Wish Money على 81400899)
+      </label>
+      <div class="row2">
+        <div class="field">
+          <label for="stSubFee">قيمة الاشتراك الشهري ($)</label>
+          <input id="stSubFee" type="number" min="0" step="0.01" inputmode="decimal" value="10">
+        </div>
+        <div class="field">
+          <label for="stSubPaidDate">تاريخ آخر دفع / بداية الشهر الحالي</label>
+          <input id="stSubPaidDate" type="date">
+        </div>
+      </div>
+      <div class="field">
+        <label for="stSubDueDate">موعد الدفع / انتهاء الاشتراك الشهري المحدد (اختياري)</label>
+        <input id="stSubDueDate" type="date">
+        <span class="hint">إذا حُدّد تاريخ الدفع/الانتهاء يعتمد عليه؛ وإلا يُحسب تلقائياً شهر كامل (30 يوماً) من تاريخ الدفع (مثلاً دفع 6/12/2026 ← ينتهي 6/1/2027).</span>
+      </div>
+      <div class="field">
+        <label for="stAdminOverride">تحكم الأدمن المباشر بحالة الاشتراك (حتى لو دفع أو لم يدفع)</label>
+        <select id="stAdminOverride">
+          <option value="auto">تلقائي حسب الاشتراك وتاريخ الدفع</option>
+          <option value="force_open">إجبار الفتح (مفتوح ومفعل حتى لو لم يدفع)</option>
+          <option value="force_closed">إجبار الإغلاق (مغلق حتى لو دفع)</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn--wa btn--sm" type="button" id="markPaidMonthBtn">✓ تأكيد دفع شهر جديد من الآن (+30 يوم)</button>
+      </div>
+    </div>
+
     <div class="field">
-      <label for="stStatusMode">حالة المتجر الحالية</label>
+      <label for="stStatusMode">حالة التشغيل اليومية للمتجر</label>
       <select id="stStatusMode">
         <option value="open">مفتوح (Open)</option>
         <option value="soon">سيفتح قريباً / غير جاهز حالياً (Soon)</option>
@@ -828,6 +984,8 @@ const FIREBASE_CONFIG = {
 };
 const ADMIN_UID = 'W8Y6Fr5FE2YmWWXdIoJp8sHCu6b2';
 const DEFAULT_WHATSAPP = '96181400899';
+const WISH_MONEY_PHONE = '81400899';
+const DEFAULT_SUB_FEE = 10;
 const DELETE_PIN = '81400899';
 const STORES_COL = 'bs_stores';
 const BOOKS_COL = 'bs_books';
@@ -835,6 +993,7 @@ const ORDERS_COL = 'bs_orders';
 const AUDIT_COL = 'bs_audit_logs';
 const GLOBAL_COL = 'bs_global_catalog';
 const INBOX_COL = 'bs_contact_messages';
+const CONFIG_COL = 'bs_site_config';
 const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
 const ACTIVE_ST = ['جديد', 'قيد التجهيز', 'جاهزة', 'في الطريق'];
 const STORE_TZ = 'Asia/Beirut';
@@ -848,6 +1007,61 @@ const DEFAULT_TRIPOLI_ZONES = [
   { area: 'البحصاص', fee: 2.5 },
   { area: 'ضهر العين', fee: 3 },
   { area: 'الضم والفرز', fee: 2 }
+];
+
+const SEASON_PRESETS = {
+  classic: {
+    arName: 'كلاسيكي (فيحاء)', enName: 'Classic Fayhaa',
+    badge: '✦ فيحاء — طرابلس',
+    subAr: 'أهلاً بك في منصة فيحاء للمتاجر — طرابلس، لبنان',
+    subEn: 'Welcome to Fayhaa Store — Tripoli, Lebanon',
+    svg: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><rect x="4" y="6" width="20" height="16" rx="3" stroke="currentColor" stroke-width="2"/><path d="M9 12h10M9 17h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`
+  },
+  christmas: {
+    arName: 'ديسمبر — كريسماس وشجرة الميلاد', enName: 'December — Christmas & Tree',
+    badge: '🎄 كريسماس وشجرة الميلاد — ديسمبر',
+    subAr: 'أجواء كريسماس وشجرة الميلاد في فيحاء — تسوّق وتوصيل مباشر',
+    subEn: 'Christmas & Festive Tree Spirit at Fayhaa Store',
+    svg: `<svg width="30" height="30" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="4" r="2.2" fill="#E0533C"/><path d="M16 7L8 16h5l-6 8h18l-6-8h5L16 7z" fill="#1B5E3A" stroke="#1B5E3A" stroke-width="1.5" stroke-linejoin="round"/><rect x="13.5" y="24" width="5" height="4.5" rx="1" fill="#7C4A2D"/><circle cx="14" cy="15" r="1.4" fill="#F59E0B"/><circle cx="19" cy="19" r="1.4" fill="#EF4444"/><circle cx="12" cy="21" r="1.3" fill="#38BDF8"/></svg>`
+  },
+  blackfriday: {
+    arName: 'نوفمبر — بلاك فرايداي', enName: 'November — Black Friday',
+    badge: '🏷️ بلاك فرايداي — عروض نوفمبر',
+    subAr: 'موسم بلاك فرايداي في فيحاء — اكتشف المتاجر والعروض',
+    subEn: 'Black Friday Season at Fayhaa Store',
+    svg: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M4 14L14 4h10v10L14 24 4 14z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="19" cy="9" r="1.8" fill="currentColor"/></svg>`
+  },
+  ramadan: {
+    arName: 'رمضان والأعياد', enName: 'Ramadan & Festive',
+    badge: '🌙 أهلاً رمضان والأعياد',
+    subAr: 'أجواء رمضان والأعياد في فيحاء — طلبات وتوصيل سريع',
+    subEn: 'Ramadan & Festive Greetings from Fayhaa Store',
+    svg: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M20 17.5A8 8 0 0110.5 8a8 8 0 109.5 9.5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`
+  },
+  spring: {
+    arName: 'الربيع', enName: 'Spring',
+    badge: '🌸 موسم الربيع',
+    subAr: 'إطلالة الربيع في فيحاء — متاجر طرابلس بانتظارك',
+    subEn: 'Spring vibes at Fayhaa Store',
+    svg: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="3" fill="currentColor"/><path d="M14 5a3 3 0 013 3c0 2-3 3-3 3s-3-1-3-3a3 3 0 013-3zm0 18a3 3 0 01-3-3c0-2 3-3 3-3s3 1 3 3a3 3 0 01-3 3zM5 14a3 3 0 013-3c2 0 3 3 3 3s-1 3-3 3a3 3 0 01-3-3zm18 0a3 3 0 01-3 3c-2 0-3-3-3-3s1-3 3-3a3 3 0 013 3z" stroke="currentColor" stroke-width="1.6"/></svg>`
+  },
+  summer: {
+    arName: 'الصيف', enName: 'Summer',
+    badge: '☀️ موسم الصيف',
+    subAr: 'أجواء الصيف في فيحاء — طرابلس والميناء',
+    subEn: 'Summer days at Fayhaa Store',
+    svg: `<svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="5" stroke="currentColor" stroke-width="2"/><path d="M14 3v3M14 22v3M3 14h3M22 14h3M6.2 6.2l2.2 2.2M19.6 19.6l2.2 2.2M19.6 8.4l-2.2 2.2M8.4 19.6l-2.2 2.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`
+  }
+};
+
+const DEFAULT_MONTH_THEMES = {
+  1: 'classic', 2: 'classic', 3: 'spring', 4: 'spring', 5: 'summer', 6: 'summer',
+  7: 'summer', 8: 'summer', 9: 'classic', 10: 'classic', 11: 'blackfriday', 12: 'christmas'
+};
+
+const MONTH_LABELS_AR = [
+  'يناير (1)', 'فبراير (2)', 'مارس (3)', 'أبريل (4)', 'مايو (5)', 'يونيو (6)',
+  'يوليو (7)', 'أغسطس (8)', 'سبتمبر (9)', 'أكتوبر (10)', 'نوفمبر (11)', 'ديسمبر (12)'
 ];
 
 /* ================= النصوص حسب اللغة ================= */
@@ -872,12 +1086,13 @@ const T = {
     locFail:'تعذّر تحديد الموقع. اسمح بالوصول للموقع أو اكتب العنوان.', openMap:'🗺 تم تحديد موقعك — افتحه على الخريطة',
     myOrders:'طلباتي', noOrders:'لا توجد طلبات بعد.', history:'السجل', activeOrders:'الطلبات الجارية',
     stNew:'تم استلام طلبك', stPrep:'جاري تجهيز طلبك', stReady:'تم تجهيز طلبك', stRoad:'الطلب في الطريق إليك', stDone:'تم التوصيل', stCancel:'ملغى',
-    stOpen:'مفتوح', stSoon:'سيفتح قريباً', stClosed:'مغلق',
+    stOpen:'مفتوح', stSoon:'سيفتح قريباً', stClosed:'مغلق', stUnpaid:'مغلق — بانتظار الاشتراك الشهري',
     hoursRange:(o,c)=>`يفتح من ${o} إلى ${c}`,
     closedHoursRange:(o,c)=>`مغلق الآن — يفتح من ${o} إلى ${c}`,
     storeNotOpen:'المتجر غير مفتوح للطلبات حالياً',
     loading:'جارٍ تحميل المتاجر…', slowNote:'الاتصال بطيء قليلاً، ما زلنا نحمّل…',
-    loadFail:'تعذّر تحميل المتاجر. تحقق من الاتصال بالإنترنت.', retry:'إعادة المحاولة'
+    loadFail:'تعذّر تحميل المتاجر. تحقق من الاتصال بالإنترنت.', retry:'إعادة المحاولة',
+    welcomeDefault:'Welcome to Fayhaa Store'
   },
   en: {
     locSub:'Stores in', locMain:'Tripoli — Lebanon', searchLbl:'Search', searchPh:'Search stores, categories or products…',
@@ -899,18 +1114,88 @@ const T = {
     locFail:'Could not get your location. Allow location access or type your address.', openMap:'🗺 Location set — open on map',
     myOrders:'My orders', noOrders:'No orders yet.', history:'History', activeOrders:'Current orders',
     stNew:'Order received', stPrep:'Preparing your order', stReady:'Order ready', stRoad:'On the way', stDone:'Delivered', stCancel:'Cancelled',
-    stOpen:'Open', stSoon:'Soon', stClosed:'Closed',
+    stOpen:'Open', stSoon:'Soon', stClosed:'Closed', stUnpaid:'Closed — Monthly subscription due',
     hoursRange:(o,c)=>`Open ${o} – ${c}`,
     closedHoursRange:(o,c)=>`Closed now — opens ${o} – ${c}`,
     storeNotOpen:'Store is not accepting orders right now',
     loading:'Loading stores…', slowNote:'Connection is a bit slow, still loading…',
-    loadFail:'Could not load the stores. Check your internet connection.', retry:'Try again'
+    loadFail:'Could not load the stores. Check your internet connection.', retry:'Try again',
+    welcomeDefault:'Welcome to Fayhaa Store'
   }
 };
 const tr = (lang, k, ...a) => { const v = (T[lang] || T.ar)[k]; return typeof v === 'function' ? v(...a) : v; };
 const langOf = st => state.pref.lang || (st && st.lang === 'en' ? 'en' : 'ar');
 const themeOf = st => state.pref.theme || (st && st.theme === 'dark' ? 'dark' : 'light');
 const viewOf = st => ['large','medium','small','list'].includes(st?.viewSize) ? st.viewSize : 'large';
+
+/* ================= نظام الاشتراك الشهري (10$ عبر Wish Money على 81400899) ================= */
+function addMonthsClamped(dateObj, monthsToAdd){
+  const d = new Date(dateObj.getTime());
+  const targetMonth = d.getMonth() + monthsToAdd;
+  const targetYear = d.getFullYear() + Math.floor(targetMonth / 12);
+  const normMonth = ((targetMonth % 12) + 12) % 12;
+  const maxDay = new Date(targetYear, normMonth + 1, 0).getDate();
+  const clampedDay = Math.min(d.getDate(), maxDay);
+  return new Date(targetYear, normMonth, clampedDay, d.getHours(), d.getMinutes(), d.getSeconds());
+}
+
+function parseDateInput(val){
+  if (!val) return null;
+  const parts = String(val).trim().split('-').map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return null;
+  return new Date(parts[0], parts[1] - 1, parts[2], 23, 59, 59);
+}
+
+function toDateInputString(ts){
+  if (!ts) return '';
+  const d = new Date(ts);
+  if (isNaN(d.getTime())) return '';
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function subscriptionExpiryMs(st){
+  if (st?.subDueDateMs) return Number(st.subDueDateMs);
+  const dueParsed = parseDateInput(st?.subDueDate);
+  if (dueParsed) return dueParsed.getTime();
+
+  const paidMs = st?.subPaidDateMs
+    ? Number(st.subPaidDateMs)
+    : (parseDateInput(st?.subPaidDate)?.getTime() || 0);
+  if (!paidMs) return 0;
+  return addMonthsClamped(new Date(paidMs), 1).getTime();
+}
+
+function evaluateSubscription(st){
+  const override = st?.adminOverride || 'auto';
+  const subEnabled = !!st?.subEnabled;
+  const fee = Number(st?.subFee ?? DEFAULT_SUB_FEE) || DEFAULT_SUB_FEE;
+  const expMs = subscriptionExpiryMs(st);
+  const nowMs = Date.now();
+  const paidActive = !subEnabled || (expMs > nowMs);
+  const expStr = expMs ? new Date(expMs).toLocaleDateString('ar-LB') : 'غير محدد';
+
+  if (override === 'force_open') {
+    return { enabled: subEnabled, paidActive: true, blockedBySub: false, fee, expMs, expStr, override: 'force_open' };
+  }
+  if (override === 'force_closed') {
+    return { enabled: subEnabled, paidActive: false, blockedBySub: true, fee, expMs, expStr, override: 'force_closed' };
+  }
+  if (!subEnabled) {
+    return { enabled: false, paidActive: true, blockedBySub: false, fee, expMs, expStr, override: 'auto' };
+  }
+  return { enabled: true, paidActive, blockedBySub: !paidActive, fee, expMs, expStr, override: 'auto' };
+}
+
+function wishMoneyConfirmUrl(st){
+  const sub = evaluateSubscription(st);
+  const expLabel = sub.expMs ? new Date(sub.expMs).toLocaleDateString('ar-LB') : '';
+  const msg = [
+    `مرحباً الإدارة، تم تحويل اشتراك متجر (${st.name}) بقيمة ${usd(sub.fee)} عبر Wish Money إلى الرقم ${WISH_MONEY_PHONE}.`,
+    `تاريخ الدفع: ${new Date().toLocaleDateString('ar-LB')}`,
+    expLabel ? `صلاحية الشهر حتى: ${expLabel}` : ''
+  ].filter(Boolean).join('\n');
+  return `https://wa.me/961${WISH_MONEY_PHONE}?text=${encodeURIComponent(msg)}`;
+}
 
 /* ================= حالة المتجر بتوقيت بيروت ورسوم التوصيل ================= */
 function parseMinutes(hhmm){
@@ -940,6 +1225,17 @@ function isWithinHours(openStr, closeStr){
 }
 function storeStatusInfo(st){
   const L = langOf(st);
+  const sub = evaluateSubscription(st);
+
+  if (sub.blockedBySub) {
+    return {
+      kind: 'closed',
+      canOrder: false,
+      label: tr(L, 'stUnpaid'),
+      hoursText: sub.enabled ? `اشتراك ${usd(sub.fee)} عبر Wish Money (${WISH_MONEY_PHONE})` : ''
+    };
+  }
+
   const mode = st?.statusMode || 'open';
   const o = (st?.openTime || '').trim();
   const c = (st?.closeTime || '').trim();
@@ -964,10 +1260,15 @@ function storeStatusInfo(st){
   const hrs = (o && c) ? tr(L, 'hoursRange', o, c) : '';
   return { kind: 'open', canOrder: true, label: tr(L, 'stOpen'), hoursText: hrs };
 }
+
 function storeBadgeHTML(st){
   const info = storeStatusInfo(st);
+  const sub = evaluateSubscription(st);
   const dot = info.kind === 'open' ? '●' : (info.kind === 'soon' ? '◔' : '○');
   let html = `<span class="st-badge is-${info.kind}">${dot} ${esc(info.label)}</span>`;
+  if (sub.enabled && canManageStore(st.id)) {
+    html += ` <span class="st-badge is-sub">💳 ${usd(sub.fee)} • حتى ${esc(sub.expStr)}</span>`;
+  }
   if (st?.hidden && canManageStore(st.id)) {
     html += ` <span class="st-badge is-hidden">🙈 ${esc(tr(langOf(st), 'hiddenStore'))}</span>`;
   }
@@ -1017,6 +1318,7 @@ const stLabel = (L, s) => {
 const state = {
   dbStores: [], dbBooks: [], dbGlobal: storeLS.get('fayhaa_global_v1', []), orders: [],
   auditLogs: storeLS.get('fayhaa_audit_v1', []),
+  seasonCfg: storeLS.get('fayhaa_season_v1', { mode: 'auto', welcomeText: '', months: { ...DEFAULT_MONTH_THEMES } }),
   storesReady: false, booksReady: false,
   storesLive: false, booksLive: false,
   dbError: false, slow: false,
@@ -1029,9 +1331,41 @@ const state = {
   loc: null, openOrders: new Set()
 };
 
-let fb = null, fbApp = null, unsubOrders = null, unsubAudit = null, unsubGlobal = null, unsubMy = [];
+let fb = null, fbApp = null, unsubOrders = null, unsubAudit = null, unsubGlobal = null, unsubConfig = null, unsubMy = [];
 
-/* ================= إدارة حالة الواجهات والروابط دون تضارب مع سجل المتصفح ================= */
+/* ================= الترحيب وسيمات الأشهر ================= */
+function currentMonthNumber(){
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: STORE_TZ, month: 'numeric' }).formatToParts(new Date());
+    const m = Number(parts.find(p => p.type === 'month')?.value);
+    if (m >= 1 && m <= 12) return m;
+  } catch (_) {}
+  return new Date().getMonth() + 1;
+}
+
+function activeSeasonalKey(){
+  const cfg = state.seasonCfg || {};
+  const mode = cfg.mode || 'auto';
+  if (mode === 'auto') {
+    const m = currentMonthNumber();
+    const mapped = cfg.months?.[m] || DEFAULT_MONTH_THEMES[m] || 'classic';
+    return SEASON_PRESETS[mapped] ? mapped : 'classic';
+  }
+  return SEASON_PRESETS[mode] ? mode : 'classic';
+}
+
+function applySeasonalAndWelcome(){
+  const key = activeSeasonalKey();
+  const preset = SEASON_PRESETS[key] || SEASON_PRESETS.classic;
+  const lang = langOf(pageStore());
+  document.body.dataset.seasonal = key;
+  $('#seasonalSvgBox').innerHTML = preset.svg;
+  $('#seasonalBadge').textContent = preset.badge;
+  const customWelcome = (state.seasonCfg?.welcomeText || '').trim();
+  $('#welcomeTitle').textContent = customWelcome || tr(lang, 'welcomeDefault');
+  $('#welcomeSub').textContent = lang === 'en' ? preset.subEn : preset.subAr;
+}
+
 function setMode(mode, id = null){
   state.mode = mode;
   state.activeStoreId = id;
@@ -1067,6 +1401,55 @@ function getStoreById(id){ return getStores().find(s => s.id === id) || state.db
 function getBooks(){ return state.dbBooks; }
 function byId(id){ return getBooks().find(b => b.id === id); }
 const storeOfItem = b => getStoreById(b.storeId);
+
+/* ================= نافذة إعداد السيمات والأشهر (للأدمن) ================= */
+function buildMonthsMapUI(){
+  const grid = $('#monthsMapGrid');
+  const months = state.seasonCfg?.months || DEFAULT_MONTH_THEMES;
+  grid.innerHTML = MONTH_LABELS_AR.map((lbl, idx) => {
+    const mNum = idx + 1;
+    const val = months[mNum] || DEFAULT_MONTH_THEMES[mNum] || 'classic';
+    return `<div class="field" style="margin:0">
+      <label for="mTheme_${mNum}" style="font-size:12.5px">${esc(lbl)}</label>
+      <select id="mTheme_${mNum}">
+        ${Object.entries(SEASON_PRESETS).map(([k, p]) => `<option value="${k}" ${val === k ? 'selected' : ''}>${esc(p.arName)}</option>`).join('')}
+      </select>
+    </div>`;
+  }).join('');
+}
+
+$('#themeSeasonBtn').addEventListener('click', () => {
+  if (!state.isSuperAdmin) return toast('إعداد السيمات متاح لحساب الإدارة فقط');
+  $('#seasonModeSel').value = state.seasonCfg?.mode || 'auto';
+  $('#welcomeCustomInput').value = state.seasonCfg?.welcomeText || '';
+  buildMonthsMapUI();
+  $('#seasonDlg').showModal();
+});
+
+$('#seasonForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!state.isSuperAdmin) return;
+  const months = {};
+  for (let m = 1; m <= 12; m++) {
+    months[m] = $(`#mTheme_${m}`)?.value || DEFAULT_MONTH_THEMES[m] || 'classic';
+  }
+  const nextCfg = {
+    mode: $('#seasonModeSel').value,
+    welcomeText: $('#welcomeCustomInput').value.trim(),
+    months,
+    updatedAtMs: Date.now()
+  };
+  state.seasonCfg = nextCfg;
+  storeLS.set('fayhaa_season_v1', nextCfg);
+  applySeasonalAndWelcome();
+  $('#seasonDlg').close();
+  toast('تم حفظ إعداد السيمات والترحيب');
+  if (fb) {
+    try {
+      await fb.F.setDoc(fb.F.doc(fb.db, CONFIG_COL, 'seasonal'), { ...nextCfg, updatedAt: fb.F.serverTimestamp() });
+    } catch (_) {}
+  }
+});
 
 /* ================= القائمة الجانبية على اليمين والملف الشخصي ================= */
 function openSideMenu(on){
@@ -1307,7 +1690,7 @@ $('#auditList').addEventListener('click', async e => {
   } catch (err) { toast(errMsg(err)); }
 });
 
-/* ================= قارئ الباركود (كاميرا + صورة + ZXing محسّن) ================= */
+/* ================= قارئ الباركود ================= */
 let activeScanStream = null;
 let activeScanRaf = null;
 let activeScanTarget = null;
@@ -1723,6 +2106,7 @@ function applyLook(){
   $('#langBtn').setAttribute('aria-label', lang === 'en' ? 'التبديل إلى العربية' : 'Switch to English');
   $('#themeBtn').textContent = theme === 'dark' ? '☀' : '☾';
   $('#themeBtn').setAttribute('aria-label', theme === 'dark' ? (lang === 'en' ? 'Light mode' : 'الوضع الفاتح') : (lang === 'en' ? 'Dark mode' : 'الوضع الداكن'));
+  applySeasonalAndWelcome();
   showLoc();
   renderMy();
 }
@@ -1767,11 +2151,29 @@ function renderStoresList(){
   box.innerHTML = list.length ? list.map(st => {
     const L = langOf(st);
     const info = storeStatusInfo(st);
+    const sub = evaluateSubscription(st);
     const banner = st.image
       ? `<img src="${esc(st.image)}" alt="${esc(st.name)}" loading="lazy" decoding="async">`
       : `<div class="store-banner-fallback"><div class="big">${esc(st.name)}</div><div class="sub">${esc(st.type || '')}</div></div>`;
     const canEdit = canManageStore(st.id);
     const isHid = !!st.hidden;
+    const isOwnerOfThis = state.ownedStoreIds.includes(st.id);
+
+    const adminQuickSub = state.isSuperAdmin
+      ? `<button class="btn btn--ghost btn--sm" data-admin-renew="${esc(st.id)}" type="button">💳 تجديد شهر (+10$)</button>
+         <button class="btn btn--ghost btn--sm" data-admin-toggle-force="${esc(st.id)}" type="button">${sub.override === 'force_closed' ? '🔓 فتح قسري' : '🔒 إغلاق قسري'}</button>`
+      : '';
+
+    const ownerSubNotice = (isOwnerOfThis && sub.blockedBySub)
+      ? `<div class="sub-pay-box" dir="rtl" lang="ar">
+           <div style="font-weight:700;color:var(--bad)">⚠️ المتجر مغلق بانتظار دفع الاشتراك الشهري (${usd(sub.fee)})</div>
+           <div class="hint">حوّل <strong>${usd(sub.fee)}</strong> عبر <strong>Wish Money</strong> إلى الرقم <strong>${WISH_MONEY_PHONE}</strong> ثم اضغط الزر أدناه لإرسال إشعار التحويل ويُفتح المتجر فوراً عند التأكيد.</div>
+           <div style="display:flex;gap:8px;flex-wrap:wrap">
+             <button class="btn btn--wa btn--sm" type="button" data-owner-confirm-pay="${esc(st.id)}">✓ حوّلت ${usd(sub.fee)} عبر Wish Money</button>
+           </div>
+         </div>`
+      : '';
+
     return `<article class="store-row ${isHid ? 'is-hidden-store' : ''}" ${lookAttrs(st)}>
       <div class="store-banner" data-open-store="${esc(st.id)}" role="button" tabindex="0" aria-label="${esc(st.name)}">${banner}</div>
       <div class="store-body">
@@ -1789,9 +2191,11 @@ function renderStoresList(){
           ${st.active === false ? `<span style="color:#c0392b">• ${tr(L,'stopped')}</span>` : ''}
         </div>
         ${st.description ? `<p class="store-desc">${esc(st.description)}</p>` : ''}
+        ${ownerSubNotice}
         ${canEdit ? `<div class="store-admin-bar" dir="rtl" lang="ar">
-          <button class="btn btn--ghost btn--sm" data-edit-store="${esc(st.id)}" type="button">تعديل المتجر والحالة والتوصيل</button>
+          <button class="btn btn--ghost btn--sm" data-edit-store="${esc(st.id)}" type="button">تعديل المتجر والاشتراك</button>
           <button class="btn btn--ghost btn--sm" data-toggle-hide="${esc(st.id)}" type="button">${isHid ? '👁 إظهار المتجر' : '🙈 إخفاء (Hide)'}</button>
+          ${adminQuickSub}
           ${state.isSuperAdmin ? `<button class="btn btn--ghost btn--sm" data-del-store="${esc(st.id)}" type="button" style="border-color:#c0392b;color:#c0392b">حذف المتجر</button>` : ''}
         </div>` : ''}
       </div>
@@ -1856,10 +2260,23 @@ function renderStoreOrExplore(){
 
   if (isDetail && st) {
     const info = storeStatusInfo(st);
+    const sub = evaluateSubscription(st);
     const zonesCount = (st.deliveryZones || []).length;
     const delivInfo = zonesCount || Number(st.defaultDeliveryFee || 0) > 0
       ? `<span class="hours-note">• توصيل حسب المنطقة${zonesCount ? ` (${zonesCount} مناطق)` : ` (${usd(st.defaultDeliveryFee || 0)})`}</span>`
       : '';
+
+    const isOwnerOfThis = state.ownedStoreIds.includes(st.id);
+    $('#storeOwnerPayBanner').innerHTML = (isOwnerOfThis && sub.blockedBySub)
+      ? `<div class="sub-pay-box" style="margin-bottom:12px">
+           <div style="font-weight:700;color:var(--bad)">⚠️ المتجر مغلق حالياً لأن فترة الاشتراك الشهري انتهت أو بانتظار الدفع (${usd(sub.fee)})</div>
+           <div class="hint">لإعادة فتح المتجر لمدة شهر كامل، حوّل <strong>${usd(sub.fee)}</strong> عبر <strong>Wish Money</strong> إلى الرقم <strong>${WISH_MONEY_PHONE}</strong> ثم اضغط تأكيد التحويل.</div>
+           <div style="display:flex;gap:8px;flex-wrap:wrap">
+             <button class="btn btn--wa btn--sm" type="button" data-owner-confirm-pay="${esc(st.id)}">✓ حوّلت ${usd(sub.fee)} عبر Wish Money وإرسال للإدارة</button>
+           </div>
+         </div>`
+      : '';
+
     $('#storeHeroCard').innerHTML = `
       <div class="store-hero-top">
         <h2>${esc(st.name)}</h2>
@@ -1873,13 +2290,14 @@ function renderStoreOrExplore(){
       </div>`;
     $('#storeAdminBar').innerHTML = canManageStore(st.id)
       ? `<div class="store-admin-bar" style="border-top:0;margin:0 0 12px;padding:0">
-          <button class="btn btn--sm" type="button" data-act="edit-store" data-id="${esc(st.id)}">⚙ إعدادات المتجر وحالته والتوصيل</button>
+          <button class="btn btn--sm" type="button" data-act="edit-store" data-id="${esc(st.id)}">⚙ إعدادات المتجر والاشتراك</button>
           <button class="btn btn--sm" type="button" data-act="toggle-hide" data-id="${esc(st.id)}">${st.hidden ? '👁 إظهار المتجر' : '🙈 إخفاء (Hide)'}</button>
           <button class="btn btn--sm" type="button" data-act="add-item" data-id="${esc(st.id)}">+ إضافة منتج / لوحة</button>
           <button class="btn btn--sm" type="button" data-act="excel" data-id="${esc(st.id)}">📥 Excel</button>
         </div>`
       : '';
   } else {
+    $('#storeOwnerPayBanner').innerHTML = '';
     $('#storeHeroCard').innerHTML = `<h2>${tr(L,'exploreTitle')}</h2><p>${tr(L,'exploreSub')}</p>`;
     $('#storeAdminBar').innerHTML = '';
   }
@@ -2146,11 +2564,30 @@ function startListeners(){
   const {F, db} = fb;
   if (unsubStores) { unsubStores(); unsubStores = null; }
   if (unsubBooks) { unsubBooks(); unsubBooks = null; }
+  if (unsubConfig) { unsubConfig(); unsubConfig = null; }
+
+  try {
+    unsubConfig = F.onSnapshot(F.doc(db, CONFIG_COL, 'seasonal'), snap => {
+      if (snap.exists()) {
+        const d = snap.data();
+        state.seasonCfg = {
+          mode: d.mode || 'auto',
+          welcomeText: d.welcomeText || '',
+          months: { ...DEFAULT_MONTH_THEMES, ...(d.months || {}) }
+        };
+        storeLS.set('fayhaa_season_v1', state.seasonCfg);
+        applySeasonalAndWelcome();
+      }
+    }, () => {});
+  } catch (_) {}
 
   unsubStores = F.onSnapshot(F.collection(db, STORES_COL), {includeMetadataChanges: true}, snap => {
     if (snap.empty && snap.metadata.fromCache) return;
     const prevRoleKey = `${state.ownedStoreIds.join(',')}|${state.pickerStoreIds.join(',')}|${state.driverStoreIds.join(',')}`;
-    state.dbStores = snap.docs.map(d => ({id: d.id, active: true, hidden: false, statusMode: 'open', deliveryZones: [], defaultDeliveryFee: 0, ...d.data()})).sort((x, y) => (y.order || 0) - (x.order || 0));
+    state.dbStores = snap.docs.map(d => ({
+      id: d.id, active: true, hidden: false, statusMode: 'open', adminOverride: 'auto',
+      subEnabled: false, subFee: DEFAULT_SUB_FEE, deliveryZones: [], defaultDeliveryFee: 0, ...d.data()
+    })).sort((x, y) => (y.order || 0) - (x.order || 0));
     state.storesReady = true; state.dbError = false;
     if (!snap.metadata.fromCache) { state.storesLive = true; idbSet('stores', cleanForCache(state.dbStores)); }
     recomputeUserRoles();
@@ -2379,6 +2816,7 @@ function refreshAll(){
   const activePanel = canManageAny();
   $('#adminSection').hidden = !activePanel;
   $('#addStoreBtn').hidden = !state.isSuperAdmin;
+  $('#themeSeasonBtn').hidden = !state.isSuperAdmin;
   if (activePanel) {
     if (state.isSuperAdmin) {
       $('#adminBadge').textContent = 'إدارة فيحاء (كامل الصلاحيات)';
@@ -2493,7 +2931,7 @@ async function shrink(file, maxSide=900, quality=0.72, budget=750000){
   throw new Error('حجم الصورة كبير جداً.');
 }
 
-/* ================= محرر المتجر ================= */
+/* ================= محرر المتجر والاشتراك الشهري ================= */
 let editStoreId = null, stImgData = '', draftZones = [];
 
 function renderZonesList(){
@@ -2545,6 +2983,17 @@ function toggleHoursBox(){
 }
 $('#stStatusMode').addEventListener('change', toggleHoursBox);
 
+$('#markPaidMonthBtn').addEventListener('click', () => {
+  const now = new Date();
+  const nextMonth = addMonthsClamped(now, 1);
+  $('#stSubEnabled').checked = true;
+  if (!$('#stSubFee').value) $('#stSubFee').value = DEFAULT_SUB_FEE;
+  $('#stSubPaidDate').value = toDateInputString(now.getTime());
+  $('#stSubDueDate').value = toDateInputString(nextMonth.getTime());
+  $('#stAdminOverride').value = 'auto';
+  toast('تم تحديد شهر كامل بدءاً من اليوم');
+});
+
 function openStoreDlg(id){
   if (id && !canManageStore(id)) return toast('لا تملك صلاحية تعديل هذا المتجر');
   if (!id && !state.isSuperAdmin) return toast('إضافة متجر جديد متاحة لحساب الإدارة فقط');
@@ -2557,6 +3006,20 @@ function openStoreDlg(id){
   $('#stType').value = st?.type || '';
   $('#stMeta').value = st?.meta || '';
   $('#stDesc').value = st?.description || '';
+
+  // الاشتراك الشهري والتحكم اليدوي
+  $('#stSubEnabled').checked = !!(st && st.subEnabled);
+  $('#stSubEnabled').disabled = !state.isSuperAdmin;
+  $('#stSubFee').value = st && st.subFee != null ? st.subFee : DEFAULT_SUB_FEE;
+  $('#stSubFee').disabled = !state.isSuperAdmin;
+  $('#stSubPaidDate').value = st?.subPaidDate || toDateInputString(st?.subPaidDateMs) || '';
+  $('#stSubPaidDate').disabled = !state.isSuperAdmin;
+  $('#stSubDueDate').value = st?.subDueDate || toDateInputString(st?.subDueDateMs) || '';
+  $('#stSubDueDate').disabled = !state.isSuperAdmin;
+  $('#stAdminOverride').value = st?.adminOverride || 'auto';
+  $('#stAdminOverride').disabled = !state.isSuperAdmin;
+  $('#markPaidMonthBtn').hidden = !state.isSuperAdmin;
+
   $('#stStatusMode').value = st?.statusMode || 'open';
   $('#stOpenTime').value = st?.openTime || '09:00';
   $('#stCloseTime').value = st?.closeTime || '22:00';
@@ -2594,11 +3057,27 @@ $('#storeForm').addEventListener('submit', async e => {
   $('#stSave').disabled = true; $('#stMsg').textContent = 'جارٍ الحفظ…';
   const existing = editStoreId ? state.dbStores.find(x => x.id === editStoreId) : null;
   const defFeeRaw = $('#stDefaultDeliv').value.trim();
+
+  const paidStr = $('#stSubPaidDate').value.trim();
+  const dueStr = $('#stSubDueDate').value.trim();
+  const paidDateObj = parseDateInput(paidStr);
+  let dueDateObj = parseDateInput(dueStr);
+  if (!dueDateObj && paidDateObj) {
+    dueDateObj = addMonthsClamped(paidDateObj, 1);
+  }
+
   const payload = {
     name: $('#stName').value.trim(),
     type: $('#stType').value.trim(),
     meta: $('#stMeta').value.trim(),
     description: $('#stDesc').value.trim(),
+    subEnabled: state.isSuperAdmin ? $('#stSubEnabled').checked : !!(existing?.subEnabled),
+    subFee: state.isSuperAdmin ? (Number($('#stSubFee').value) || DEFAULT_SUB_FEE) : Number(existing?.subFee ?? DEFAULT_SUB_FEE),
+    subPaidDate: state.isSuperAdmin ? paidStr : (existing?.subPaidDate || ''),
+    subPaidDateMs: state.isSuperAdmin ? (paidDateObj ? paidDateObj.getTime() : 0) : Number(existing?.subPaidDateMs || 0),
+    subDueDate: state.isSuperAdmin ? (dueStr || (dueDateObj ? toDateInputString(dueDateObj.getTime()) : '')) : (existing?.subDueDate || ''),
+    subDueDateMs: state.isSuperAdmin ? (dueDateObj ? dueDateObj.getTime() : 0) : Number(existing?.subDueDateMs || 0),
+    adminOverride: state.isSuperAdmin ? $('#stAdminOverride').value : (existing?.adminOverride || 'auto'),
     statusMode: $('#stStatusMode').value,
     openTime: $('#stOpenTime').value || '',
     closeTime: $('#stCloseTime').value || '',
@@ -2628,6 +3107,53 @@ $('#storeForm').addEventListener('submit', async e => {
   } catch (err) { $('#stMsg').textContent = errMsg(err); }
   finally { $('#stSave').disabled = false; }
 });
+
+async function adminRenewStoreMonth(storeId){
+  if (!state.isSuperAdmin || !fb) return;
+  const st = state.dbStores.find(x => x.id === storeId);
+  if (!st) return;
+  const now = new Date();
+  const nextExp = addMonthsClamped(now, 1);
+  const fee = Number(st.subFee ?? DEFAULT_SUB_FEE) || DEFAULT_SUB_FEE;
+  try {
+    await fb.F.updateDoc(fb.F.doc(fb.db, STORES_COL, storeId), {
+      subEnabled: true,
+      subFee: fee,
+      subPaidDate: toDateInputString(now.getTime()),
+      subPaidDateMs: now.getTime(),
+      subDueDate: toDateInputString(nextExp.getTime()),
+      subDueDateMs: nextExp.getTime(),
+      adminOverride: 'auto',
+      updatedAt: fb.F.serverTimestamp()
+    });
+    await recordAudit('update', 'store', storeId, `تجديد اشتراك شهر (${usd(fee)}) لمتجر ${st.name} حتى ${nextExp.toLocaleDateString('ar-LB')}`, storeId, null);
+    toast(`تم تجديد اشتراك «${st.name}» لمدة شهر كامل`);
+  } catch (err) { toast(errMsg(err)); }
+}
+
+async function adminToggleForceOpenClose(storeId){
+  if (!state.isSuperAdmin || !fb) return;
+  const st = state.dbStores.find(x => x.id === storeId);
+  if (!st) return;
+  const nextOverride = st.adminOverride === 'force_closed' ? 'force_open' : 'force_closed';
+  try {
+    await fb.F.updateDoc(fb.F.doc(fb.db, STORES_COL, storeId), {
+      adminOverride: nextOverride,
+      updatedAt: fb.F.serverTimestamp()
+    });
+    await recordAudit('update', 'store', storeId, `${st.name} (${nextOverride === 'force_open' ? 'إجبار الفتح' : 'إجبار الإغلاق'})`, storeId, null);
+    toast(nextOverride === 'force_open' ? `تم فتح «${st.name}» قسرياً` : `تم إغلاق «${st.name}» قسرياً`);
+  } catch (err) { toast(errMsg(err)); }
+}
+
+async function ownerConfirmWishPay(storeId){
+  const st = state.dbStores.find(x => x.id === storeId);
+  if (!st) return;
+  const sub = evaluateSubscription(st);
+  await recordAudit('update', 'message', 'pay_' + Date.now(), `إشعار تحويل اشتراك ${usd(sub.fee)} عبر Wish Money لمتجر ${st.name}`, storeId, null);
+  window.open(wishMoneyConfirmUrl(st), '_blank', 'noopener');
+  toast('تم إرسال إشعار التحويل عبر واتساب الإدارة');
+}
 
 async function toggleStoreHide(storeId){
   if (!fb || !canManageStore(storeId)) return toast('لا تملك صلاحية تعديل هذا المتجر');
@@ -2872,6 +3398,11 @@ $('#tabExplore').addEventListener('click', () => { state.cat = 'all'; setMode('e
 $('#backToStoresBtn').addEventListener('click', () => { setMode('stores'); updateViews(); });
 $('#brandHome').addEventListener('click', e => { e.preventDefault(); setMode('stores'); state.q = ''; $('#q').value = ''; updateViews(); });
 
+document.addEventListener('click', e => {
+  const payBtn = e.target.closest('[data-owner-confirm-pay]');
+  if (payBtn) ownerConfirmWishPay(payBtn.dataset.ownerConfirmPay);
+});
+
 $('#storesStack').addEventListener('click', async e => {
   const retry = e.target.closest('[data-retry]');
   if (retry) {
@@ -2885,6 +3416,10 @@ $('#storesStack').addEventListener('click', async e => {
   if (ed) return openStoreDlg(ed.dataset.editStore);
   const th = e.target.closest('[data-toggle-hide]');
   if (th) return toggleStoreHide(th.dataset.toggleHide);
+  const ren = e.target.closest('[data-admin-renew]');
+  if (ren) return adminRenewStoreMonth(ren.dataset.adminRenew);
+  const frc = e.target.closest('[data-admin-toggle-force]');
+  if (frc) return adminToggleForceOpenClose(frc.dataset.adminToggleForce);
   const dl = e.target.closest('[data-del-store]');
   if (dl && state.isSuperAdmin && fb) {
     const sid = dl.dataset.delStore;
@@ -3147,7 +3682,7 @@ $('#ordersList').addEventListener('click', async e => {
 });
 
 setInterval(() => {
-  if (state.dbStores.some(s => s.statusMode === 'hours')) updateViews();
+  updateViews();
   if (canManageAny()) renderOrders();
 }, 60000);
 
@@ -3155,6 +3690,7 @@ setTimeout(() => { state.slow = true; if (!state.storesReady && !state.dbError) 
 
 /* ================= الإقلاع ================= */
 $('#year').textContent = new Date().getFullYear();
+applySeasonalAndWelcome();
 refreshAll();
 loadCache();
 initFirebase();
