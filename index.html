@@ -8,7 +8,6 @@
 <meta name="theme-color" content="#F2E9DC">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='#8C3B2E'/><path d='M14 24h36M14 34h36M14 44h22' stroke='#F2E9DC' stroke-width='4' stroke-linecap='round'/></svg>">
 
-<!-- تسريع الاتصال: نبدأ تحميل مكتبات Firebase والاتصال بالخوادم فور فتح الرابط -->
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js">
@@ -91,7 +90,7 @@ a{color:inherit}
 .st-badge.is-hidden{background:rgba(90,77,68,.18);color:var(--muted)}
 .hours-note{font-size:13px;color:var(--muted);font-weight:600}
 
-/* stores list (تجاوب كامل من الهاتف إلى سطح المكتب) */
+/* stores list */
 .stores-stack{display:grid;grid-template-columns:1fr;gap:20px;padding:14px 0 24px}
 @media (min-width:768px){
   .stores-stack{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
@@ -116,7 +115,7 @@ a{color:inherit}
 .store-desc{font-size:14px;color:var(--muted)}
 .store-admin-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);align-items:center}
 
-/* skeleton تحميل */
+/* skeleton */
 @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 .skel{background:linear-gradient(90deg,var(--line) 25%,rgba(128,128,128,.22) 50%,var(--line) 75%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
 .skel-line{height:16px;border-radius:8px}
@@ -139,10 +138,11 @@ a{color:inherit}
 .chip{flex:none;min-height:38px;padding:4px 15px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:600;font-size:14px}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:8px}
-.card{color:var(--ink);background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
-.media{position:relative;aspect-ratio:4/5;background:var(--paper);border-bottom:1px solid var(--line)}
-.media img{width:100%;height:100%;object-fit:contain}
+/* توحيد أحجام الصور والبطاقات حسب نوع العرض المحدد للمتجر */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:8px;align-items:stretch}
+.card{color:var(--ink);background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;height:100%}
+.media{position:relative;width:100%;aspect-ratio:4/5;background:var(--paper);border-bottom:1px solid var(--line);overflow:hidden;flex:none}
+.media img{width:100%;height:100%;object-fit:cover;object-position:center}
 
 /* تقليب صور المنتج المتعددة */
 .slider-btn{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:rgba(31,26,23,.68);color:#F2E9DC;font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer;z-index:2}
@@ -153,7 +153,7 @@ a{color:inherit}
 .slider-dot{width:7px;height:7px;border-radius:50%;background:rgba(242,233,220,.45)}
 .slider-dot.on{background:#F2E9DC;transform:scale(1.2)}
 
-.cover{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:20px;position:relative}
+.cover{width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px;padding:20px;position:relative}
 .cover::before,.cover::after{content:"";position:absolute;left:18px;right:18px;height:2px;background:currentColor;opacity:.75}
 .cover::before{top:18px}.cover::after{bottom:18px}
 .cover .ct{font-family:var(--serif);font-weight:700;font-size:24px;line-height:1.25}
@@ -179,21 +179,30 @@ a{color:inherit}
 .admin-actions .del{border-color:#c0392b;color:#c0392b}
 .admin-actions .del:hover{background:#c0392b;color:#fff}
 
-/* أحجام عرض المنتجات (حسب إعداد كل متجر) */
-.grid.g-medium{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
-.grid.g-small{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+/* أحجام عرض المنتجات الموحدة لكل متجر */
+.grid.g-large{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.grid.g-medium{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+.grid.g-small{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .grid.g-list{grid-template-columns:1fr;gap:10px}
 @media (min-width:900px){
-  .grid{grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:18px}
-  .grid.g-medium{grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:14px}
-  .grid.g-small{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+  .grid.g-large{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+  .grid.g-medium{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+  .grid.g-small{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 }
-.card.sz-medium .media,.card.sz-small .media{aspect-ratio:1/1}
-.card.sz-medium .info h3{font-size:17px}
+
+/* كبير (كتب، لوحات): نسبة 4:5 موحدة لكل البطاقات */
+.card.sz-large .media{aspect-ratio:4/5;height:auto}
+
+/* متوسط: نسبة 1:1 موحدة وارتفاع متسق للعنوان */
+.card.sz-medium .media{aspect-ratio:1/1;height:auto}
+.card.sz-medium .info h3{font-size:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:44px}
 .card.sz-medium .price{font-size:19px}
 .card.sz-medium .cover .ct{font-size:18px}
-.card.sz-small .info{padding:8px;gap:3px}
-.card.sz-small .info h3{font-size:14.5px}
+
+/* صغير (سوبرماركت): نسبة 1:1 موحدة، بطاقات متساوية الطول */
+.card.sz-small .media{aspect-ratio:1/1;height:auto}
+.card.sz-small .info{padding:8px;gap:4px}
+.card.sz-small .info h3{font-size:14.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:38px}
 .card.sz-small .price{font-size:16px}
 .card.sz-small .desc,.card.sz-small .author{display:none}
 .card.sz-small .cover{padding:10px}
@@ -201,12 +210,17 @@ a{color:inherit}
 .card.sz-small .cover::before,.card.sz-small .cover::after{display:none}
 .card.sz-small .actions-row{flex-direction:column;align-items:stretch;gap:4px}
 .card.sz-small .avail{font-size:11.5px}
-.card.sz-list{flex-direction:row}
-.card.sz-list .media{width:96px;flex:none;aspect-ratio:1/1;border-bottom:0;border-inline-end:1px solid var(--line)}
+.card.sz-small .slider-btn{width:24px;height:24px;font-size:14px}
+
+/* قائمة: صورة مربعة ثابتة الأبعاد 96x96 بجانب الاسم */
+.card.sz-list{flex-direction:row;align-items:stretch}
+.card.sz-list .media{width:96px;min-width:96px;height:96px;aspect-ratio:1/1;border-bottom:0;border-inline-end:1px solid var(--line)}
 .card.sz-list .cover{padding:8px}
 .card.sz-list .cover .ct{font-size:14px}
 .card.sz-list .cover::before,.card.sz-list .cover::after{display:none}
 .card.sz-list .info h3{font-size:18px}
+.card.sz-list .slider-btn{width:22px;height:22px;font-size:13px}
+.card.sz-list .slider-dots{display:none}
 
 /* floating cart */
 .fab-cart{position:fixed;bottom:20px;left:20px;z-index:60;width:58px;height:58px;border-radius:50%;border:0;background:#22a856;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.28);display:grid;place-items:center;cursor:pointer}
@@ -236,7 +250,7 @@ a{color:inherit}
 .items{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .line{display:grid;grid-template-columns:52px 1fr;gap:10px;background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:9px}
 .thumb{width:52px;height:66px;border-radius:8px;overflow:hidden;background:var(--paper);border:1px solid var(--line)}
-.thumb img{width:100%;height:100%;object-fit:contain}
+.thumb img{width:100%;height:100%;object-fit:cover}
 .qty{display:flex;align-items:center;gap:8px;margin-top:6px}
 .qty button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-size:17px}
 .qty output{min-width:22px;text-align:center;font-weight:700}
@@ -280,7 +294,7 @@ a{color:inherit}
 }
 .oi{display:flex;align-items:center;gap:10px;font-size:13.5px;background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:6px}
 .oi-img{width:54px;height:68px;flex:none;border-radius:8px;overflow:hidden;background:var(--paper);border:1px solid var(--line);display:grid;place-items:center;font-family:var(--serif);font-weight:700}
-.oi-img img{width:100%;height:100%;object-fit:contain}
+.oi-img img{width:100%;height:100%;object-fit:cover}
 .st-pill{background:rgba(140,59,46,.14);color:var(--bur);padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
 .st-pill.s-prep{background:#fff3cd;color:#7a5b00}
 .st-pill.s-done{background:#e7f6ec;color:#14532d}
@@ -392,7 +406,7 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
 </aside>
 
 <main class="wrap" id="top">
-  <!-- واجهة البيكر الخاصة (Picker) عند تسجيل الدخول بإيميل البيكر -->
+  <!-- واجهة البيكر الخاصة (Picker) -->
   <section id="pickerSection" dir="rtl" lang="ar" hidden>
     <div class="orders-box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
@@ -406,7 +420,7 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
     </div>
   </section>
 
-  <!-- واجهة الدرايفر الخاصة (Driver / Delivery) عند تسجيل الدخول بإيميل الدرايفر -->
+  <!-- واجهة الدرايفر الخاصة (Driver / Delivery) -->
   <section id="driverSection" dir="rtl" lang="ar" hidden>
     <div class="orders-box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
@@ -420,7 +434,7 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
     </div>
   </section>
 
-  <!-- لوحة الإدارة والطلبات الواردة (دائماً بالعربية) -->
+  <!-- لوحة الإدارة والطلبات الواردة -->
   <section id="adminSection" dir="rtl" lang="ar" hidden>
     <div class="adminbar">
       <b id="adminBadge">إدارة فيحاء</b>
@@ -432,7 +446,6 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
       <button class="btn btn--ghost btn--sm" id="logoutBtn" type="button">خروج</button>
     </div>
 
-    <!-- داشبورد الإدارة -->
     <div class="orders-box" id="adminDashboard">
       <h3>📊 داشبورد اليوم</h3>
       <div class="dash-grid">
@@ -459,7 +472,6 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
       </div>
     </div>
 
-    <!-- صفحة إدارة الطلبيات (5 مراحل + نهاية اليوم + هيستوري) -->
     <div class="orders-box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
         <h3 style="margin:0">إدارة الطلبيات (<span id="ordersCount">0</span>)</h3>
@@ -538,7 +550,7 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
   </form>
 </aside>
 
-<!-- طلباتي (للزبون مع تفاصيل السلة لكل طلب) -->
+<!-- طلباتي -->
 <dialog class="dlg" id="myDlg">
   <div class="box">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
@@ -563,7 +575,7 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
   </form>
 </dialog>
 
-<!-- دخول المدير / صاحب المتجر / البيكر / الدرايفر / الزبون -->
+<!-- دخول الإدارة / صاحب المتجر / البيكر / الدرايفر / الزبون -->
 <dialog class="dlg" id="loginDlg" dir="rtl" lang="ar">
   <form id="loginForm" method="dialog">
     <h2 id="loginTitle">تسجيل الدخول</h2>
@@ -590,7 +602,7 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
   </form>
 </dialog>
 
-<!-- قسم غلوبال (Global) للمنتجات العامة بالباركود (إضافة + تعديل + قراءة باركود) -->
+<!-- قسم غلوبال -->
 <dialog class="dlg" id="globalDlg" dir="rtl" lang="ar">
   <div class="box">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
@@ -637,7 +649,7 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
   </div>
 </dialog>
 
-<!-- تأكيد كلمة السر للحذف -->
+<!-- تأكيد الحذف (للمدير العام فقط) -->
 <dialog class="dlg" id="pinDlg" dir="rtl" lang="ar">
   <form id="pinForm" method="dialog">
     <h2>تأكيد كلمة السر للحذف</h2>
@@ -690,10 +702,9 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
           <input id="stCloseTime" type="time" value="22:00">
         </div>
       </div>
-      <span class="hint">يُحسب تلقائياً هل المتجر مفتوح أو مغلق الآن بناءً على الوقت الحالي، مع إظهار ساعات العمل.</span>
+      <span class="hint">يُحسب تلقائياً هل المتجر مفتوح أو مغلق الآن بناءً على الوقت الحالي في لبنان، مع إظهار ساعات العمل.</span>
     </div>
 
-    <!-- رسوم التوصيل حسب المناطق -->
     <div class="zones-box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <label style="font-weight:700;font-size:14.5px">رسوم التوصيل حسب المنطقة ($)</label>
@@ -723,14 +734,14 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
       <div class="field"><label for="stLang">لغة المتجر الافتراضية</label>
         <select id="stLang"><option value="ar">العربية</option><option value="en">English</option></select></div>
     </div>
-    <div class="field"><label for="stView">حجم عرض المنتجات</label>
+    <div class="field"><label for="stView">نوع وحجم عرض المنتجات الموحد</label>
       <select id="stView">
-        <option value="large">كبير (كتب، لوحات)</option>
-        <option value="medium">متوسط</option>
-        <option value="small">صغير (سوبرماركت)</option>
-        <option value="list">قائمة (صورة صغيرة بجانب الاسم)</option>
+        <option value="large">كبير موحد 4:5 (كتب، لوحات)</option>
+        <option value="medium">متوسط موحد 1:1</option>
+        <option value="small">صغير موحد 1:1 (سوبرماركت)</option>
+        <option value="list">قائمة موحدة (صورة مربعة بجانب الاسم)</option>
       </select>
-      <span class="hint">يتحكم بحجم صور المنتجات وبطاقاتها داخل هذا المتجر.</span></div>
+      <span class="hint">يوحّد أبعاد ونسب صور وبطاقات جميع المنتجات داخل هذا المتجر دون اختلاف أحجامها.</span></div>
     <div class="field"><label for="stWa">رقم واتساب المتجر</label><input id="stWa" type="tel" dir="ltr" placeholder="96181400899"><span class="hint">بالصيغة الدولية بدون + (لبنان 961). إذا تُرك فارغاً يُستعمل الرقم الافتراضي 96181400899.</span></div>
     <div class="field"><label for="stImage">صورة المتجر (من جهازك)</label><input id="stImage" type="file" accept="image/*"></div>
     <div class="pvs" id="stPv"></div>
@@ -741,7 +752,7 @@ footer{margin-top:28px;padding:24px 0;border-top:1px solid var(--line);text-alig
   </form>
 </dialog>
 
-<!-- منتج / لوحة (مع قراءة باركود بالكاميرا أو صورة) -->
+<!-- منتج / لوحة -->
 <dialog class="dlg" id="itemDlg" dir="rtl" lang="ar">
   <form id="itemForm" method="dialog">
     <h2 id="itemT">منتج جديد</h2>
@@ -826,6 +837,7 @@ const GLOBAL_COL = 'bs_global_catalog';
 const INBOX_COL = 'bs_contact_messages';
 const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
 const ACTIVE_ST = ['جديد', 'قيد التجهيز', 'جاهزة', 'في الطريق'];
+const STORE_TZ = 'Asia/Beirut';
 
 const DEFAULT_TRIPOLI_ZONES = [
   { area: 'القبة', fee: 2 },
@@ -900,18 +912,29 @@ const langOf = st => state.pref.lang || (st && st.lang === 'en' ? 'en' : 'ar');
 const themeOf = st => state.pref.theme || (st && st.theme === 'dark' ? 'dark' : 'light');
 const viewOf = st => ['large','medium','small','list'].includes(st?.viewSize) ? st.viewSize : 'large';
 
-/* ================= حالة المتجر ورسوم التوصيل ================= */
+/* ================= حالة المتجر بتوقيت بيروت ورسوم التوصيل ================= */
 function parseMinutes(hhmm){
   if (!hhmm || !/^\d{1,2}:\d{2}$/.test(String(hhmm).trim())) return null;
   const [h, m] = String(hhmm).trim().split(':').map(Number);
   if (h < 0 || h > 23 || m < 0 || m > 59) return null;
   return h * 60 + m;
 }
+function getStoreMinutesNow(){
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: STORE_TZ, hour: '2-digit', minute: '2-digit', hour12: false
+    }).formatToParts(new Date());
+    const h = Number(parts.find(p => p.type === 'hour')?.value);
+    const m = Number(parts.find(p => p.type === 'minute')?.value);
+    if (!isNaN(h) && !isNaN(m)) return h * 60 + m;
+  } catch (_) {}
+  const now = new Date();
+  return now.getHours() * 60 + now.getMinutes();
+}
 function isWithinHours(openStr, closeStr){
   const o = parseMinutes(openStr), c = parseMinutes(closeStr);
   if (o == null || c == null || o === c) return true;
-  const now = new Date();
-  const cur = now.getHours() * 60 + now.getMinutes();
+  const cur = getStoreMinutesNow();
   if (o < c) return cur >= o && cur < c;
   return cur >= o || cur < c;
 }
@@ -979,7 +1002,8 @@ const dayKeyOf = ts => {
 };
 const storeLS = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
-  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  remove(k){ try{ localStorage.removeItem(k); }catch(e){} }
 };
 const hue = id => [...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % 3;
 const mapsUrl = l => `https://www.google.com/maps?q=${l.lat},${l.lng}`;
@@ -1007,34 +1031,11 @@ const state = {
 
 let fb = null, fbApp = null, unsubOrders = null, unsubAudit = null, unsubGlobal = null, unsubMy = [];
 
-/* ================= زر الرجوع في الهاتف ================= */
-const navStack = [];
-let navSkip = 0;
-function navPush(name){ navStack.push(name); try{ history.pushState({fh:1}, ''); }catch(e){} }
-function navRelease(name){
-  const i = navStack.lastIndexOf(name);
-  if (i < 0) return;
-  navStack.splice(i, 1);
-  navSkip++; history.back();
-}
+/* ================= إدارة حالة الواجهات والروابط دون تضارب مع سجل المتصفح ================= */
 function setMode(mode, id = null){
-  state.mode = mode; state.activeStoreId = id;
-  if (mode === 'stores') navRelease('view');
-  else if (!navStack.includes('view')) navPush('view');
+  state.mode = mode;
+  state.activeStoreId = id;
 }
-window.addEventListener('popstate', () => {
-  if (navSkip > 0) { navSkip--; return; }
-  const top = navStack.pop();
-  if (top === 'drawer') openCart(false);
-  else if (top === 'sidemenu') openSideMenu(false);
-  else if (top && top.startsWith('dlg:')) { const d = document.getElementById(top.slice(4)); if (d && d.open) d.close(); }
-  else if (top === 'view') { state.mode = 'stores'; state.activeStoreId = null; updateViews(); }
-});
-document.querySelectorAll('dialog').forEach(d => {
-  const name = 'dlg:' + d.id, orig = d.showModal.bind(d);
-  d.showModal = () => { if (!navStack.includes(name)) navPush(name); orig(); };
-  d.addEventListener('close', () => { stopAllScanners(); navRelease(name); });
-});
 
 const canManageAny = () => state.isSuperAdmin || state.ownedStoreIds.length > 0;
 const canManageStore = storeId => state.isSuperAdmin || (storeId && state.ownedStoreIds.includes(storeId));
@@ -1069,8 +1070,6 @@ const storeOfItem = b => getStoreById(b.storeId);
 
 /* ================= القائمة الجانبية على اليمين والملف الشخصي ================= */
 function openSideMenu(on){
-  if (on && !navStack.includes('sidemenu')) navPush('sidemenu');
-  if (!on) navRelease('sidemenu');
   $('#sideMenu').classList.toggle('on', on);
   $('#overlay').classList.toggle('on', on || $('#drawer').classList.contains('on'));
   $('#sideMenu').setAttribute('aria-hidden', String(!on));
@@ -1165,11 +1164,19 @@ $('#contactMsgForm').addEventListener('submit', async e => {
       });
     } catch (_) {}
   }
-  await recordAudit('create', 'order', 'msg_' + Date.now(), `رسالة من ${senderName}: ${txt.slice(0, 40)}`, '', null);
+  await recordAudit('create', 'message', 'msg_' + Date.now(), `رسالة من ${senderName}: ${txt.slice(0, 40)}`, '', null);
   $('#cMsgText').value = '';
   $('#contactBox').hidden = true;
   toast('تم إرسال رسالتك إلى الإدارة');
 });
+
+function clearCustomerLocalSession(){
+  state.customerUser = null;
+  storeLS.remove('fayhaa_customer_user_v1');
+  storeLS.remove('fayhaa_cust_v1');
+  savedCust.name = ''; savedCust.phone = ''; savedCust.area = '';
+  $('#oName').value = ''; $('#oPhone').value = ''; $('#oArea').value = '';
+}
 
 $('#mAuthBtn').addEventListener('click', async () => {
   openSideMenu(false);
@@ -1178,18 +1185,18 @@ $('#mAuthBtn').addEventListener('click', async () => {
     return;
   }
   if (state.customerUser) {
-    state.customerUser = null;
-    storeLS.remove('fayhaa_customer_user_v1');
-    renderSideMenuUser();
-    toast('تم تسجيل الخروج');
+    clearCustomerLocalSession();
+    renderSideMenuUser(); renderCart();
+    toast('تم تسجيل الخروج ومسح بيانات الزبون من هذا الجهاز');
     return;
   }
   openLoginDialog('staff');
 });
 
-/* ================= تأكيد كلمة السر للحذف (81400899) ================= */
+/* ================= تأكيد الحذف (للمدير العام فقط مع كلمة السر) ================= */
 let pendingPinResolve = null;
-function askDeletePin(description = 'أدخل كلمة السر 81400899 لتأكيد الحذف.'){
+function askDeletePin(description = 'أدخل كلمة السر المطلوبة لتأكيد الحذف.'){
+  if (!state.isSuperAdmin) return Promise.resolve(false);
   return new Promise(resolve => {
     pendingPinResolve = resolve;
     $('#pinDesc').textContent = description;
@@ -1202,8 +1209,8 @@ function askDeletePin(description = 'أدخل كلمة السر 81400899 لتأ�
 $('#pinForm').addEventListener('submit', e => {
   e.preventDefault();
   const val = $('#pinInput').value.trim();
-  if (val !== DELETE_PIN) {
-    $('#pinMsg').textContent = 'كلمة السر غير صحيحة.';
+  if (!state.isSuperAdmin || val !== DELETE_PIN) {
+    $('#pinMsg').textContent = 'كلمة السر غير صحيحة أو غير مصرح لك.';
     return;
   }
   const res = pendingPinResolve;
@@ -1258,10 +1265,12 @@ function renderAuditList(){
     return;
   }
   const actName = a => a === 'delete' ? 'حذف' : a === 'create' ? 'إضافة' : a === 'restore' ? 'استعادة' : 'تعديل';
-  const typeName = t => t === 'store' ? 'متجر' : t === 'order' ? 'طلب' : 'منتج';
+  const typeName = t => t === 'store' ? 'متجر' : t === 'order' ? 'طلب' : t === 'message' ? 'رسالة' : 'منتج';
   box.innerHTML = visibleLogs.map(x => {
     const dt = new Date(x.ts || Date.now()).toLocaleString('ar-LB');
-    const canRestore = x.action === 'delete' && x.snapshot && (x.entityType === 'item' || x.entityType === 'store');
+    const canRestore = x.action === 'delete' && x.snapshot && (
+      x.entityType === 'item' || (x.entityType === 'store' && state.isSuperAdmin)
+    );
     return `<div class="audit-item">
       <div class="audit-head">
         <span><span class="audit-tag ${x.action === 'delete' ? 'del' : x.action === 'create' ? 'add' : ''}">${esc(actName(x.action))} ${esc(typeName(x.entityType))}</span> <strong>${esc(x.title)}</strong></span>
@@ -1281,6 +1290,8 @@ $('#auditList').addEventListener('click', async e => {
   if (!btn || !fb) return;
   const log = state.auditLogs.find(x => x.id === btn.dataset.restoreAudit);
   if (!log || !log.snapshot) return;
+  if (log.entityType === 'item' && !canManageStore(log.storeId)) return toast('لا تملك صلاحية استعادة هذا المنتج');
+  if (log.entityType === 'store' && !state.isSuperAdmin) return toast('استعادة المتاجر متاحة للمدير العام فقط');
   try {
     if (log.entityType === 'item') {
       const { id: _oldId, ...data } = log.snapshot;
@@ -1296,11 +1307,12 @@ $('#auditList').addEventListener('click', async e => {
   } catch (err) { toast(errMsg(err)); }
 });
 
-/* ================= قارئ الباركود (كاميرا + صورة + ZXing احتياطي) ================= */
+/* ================= قارئ الباركود (كاميرا + صورة + ZXing محسّن) ================= */
 let activeScanStream = null;
 let activeScanRaf = null;
 let activeScanTarget = null;
 let zxingReaderPromise = null;
+let lastScanTick = 0;
 
 function loadZXing(){
   if (window.ZXing?.BrowserMultiFormatReader) return Promise.resolve(window.ZXing);
@@ -1354,6 +1366,7 @@ function onBarcodeDetected(target, rawCode){
 async function startCameraScanner(target){
   stopScanner(null);
   activeScanTarget = target;
+  lastScanTick = 0;
   const box = $('#' + target + 'ScanBox');
   const vid = $('#' + target + 'ScanVideo');
   const st = $('#' + target + 'ScanStatus');
@@ -1387,6 +1400,8 @@ async function startCameraScanner(target){
     }
 
     let zxingReader = null;
+    const snapCanvas = document.createElement('canvas');
+    const snapCtx = snapCanvas.getContext('2d');
     if (!detector) {
       try {
         const ZX = await loadZXing();
@@ -1394,9 +1409,10 @@ async function startCameraScanner(target){
       } catch (_) {}
     }
 
-    const tick = async () => {
+    const tick = async (now) => {
       if (activeScanTarget !== target || !vid.srcObject) return;
-      if (vid.readyState >= 2) {
+      if (vid.readyState >= 2 && now - lastScanTick >= 180) {
+        lastScanTick = now;
         try {
           if (detector) {
             const codes = await detector.detect(vid);
@@ -1404,11 +1420,12 @@ async function startCameraScanner(target){
               onBarcodeDetected(target, codes[0].rawValue);
               return;
             }
-          } else if (zxingReader) {
-            const c = document.createElement('canvas');
-            c.width = vid.videoWidth || 640; c.height = vid.videoHeight || 480;
-            c.getContext('2d').drawImage(vid, 0, 0, c.width, c.height);
-            const res = await zxingReader.decodeFromImageElement((() => { const im = new Image(); im.src = c.toDataURL('image/jpeg', 0.7); return im; })()).catch(() => null);
+          } else if (zxingReader && vid.videoWidth) {
+            snapCanvas.width = vid.videoWidth;
+            snapCanvas.height = vid.videoHeight;
+            snapCtx.drawImage(vid, 0, 0, snapCanvas.width, snapCanvas.height);
+            const dataUrl = snapCanvas.toDataURL('image/jpeg', 0.65);
+            const res = await zxingReader.decodeFromImageUrl(dataUrl).catch(() => null);
             if (res && res.getText) {
               onBarcodeDetected(target, res.getText());
               return;
@@ -1470,7 +1487,7 @@ $('#itScanImgFile').addEventListener('change', async e => {
   if (f) await decodeBarcodeFromFile(f, 'it');
 });
 
-/* ================= قسم غلوبال (Global) للمنتجات العامة (إضافة + تعديل) ================= */
+/* ================= قسم غلوبال (Global) للمنتجات العامة ================= */
 let gImgData = '';
 let editingGlobalId = null;
 
@@ -1633,7 +1650,7 @@ function applyGlobalProductByCode(rawCode, quietIfMissing = false){
 $('#lookupGlobalBtn').addEventListener('click', () => applyGlobalProductByCode($('#itBarcode').value));
 $('#itBarcode').addEventListener('change', () => applyGlobalProductByCode($('#itBarcode').value, true));
 
-/* ================= كاش محلي (IndexedDB) — يعرض المتاجر فوراً ================= */
+/* ================= كاش محلي (IndexedDB) ================= */
 const IDB_NAME = 'fayhaa_cache_v1', IDB_STORE = 'kv';
 let idbP = null;
 function idbOpen(){
@@ -1782,10 +1799,11 @@ function renderStoresList(){
   }).join('') : `<p style="grid-column:1/-1;text-align:center;color:var(--muted);padding:36px 0">${tr(langOf(null),'noStores')}</p>`;
 }
 
-/* ================= داخل المتجر / استكشاف + تقليب صور المنتج ================= */
+/* ================= داخل المتجر / استكشاف + توحيد الأحجام ================= */
 function itemCardHTML(b){
   const st = storeOfItem(b);
   const L = langOf(st);
+  const vSize = viewOf(st);
   const sInfo = st ? storeStatusInfo(st) : { canOrder: true, label: '' };
   const canBuy = !!b.available && sInfo.canOrder;
   const imgs = b.images || [];
@@ -1805,7 +1823,7 @@ function itemCardHTML(b){
     ? `<div class="admin-actions" dir="rtl"><button type="button" data-edit-item="${esc(b.id)}">تعديل</button><button type="button" class="del" data-del-item="${esc(b.id)}">حذف</button></div>`
     : '';
   const availTxt = !b.available ? tr(L,'out') : (!sInfo.canOrder ? sInfo.label : tr(L,'avail'));
-  return `<article class="card sz-${viewOf(st)}" data-slide-card="${esc(b.id)}" data-sidx="0" ${lookAttrs(st)}>
+  return `<article class="card sz-${vSize}" data-slide-card="${esc(b.id)}" data-sidx="0" ${lookAttrs(st)}>
     <div class="media">${media}${b.isNew ? `<span class="badge">${tr(L,'isNew')}</span>` : ''}</div>
     <div class="info">
       <h3>${esc(b.title)}</h3>
@@ -1833,7 +1851,8 @@ function renderStoreOrExplore(){
   const isDetail = state.mode === 'storeDetail' && state.activeStoreId;
   const st = isDetail ? getStoreById(state.activeStoreId) : null;
   const L = langOf(st);
-  $('#itemsGrid').className = 'grid g-' + (isDetail && st ? viewOf(st) : 'medium');
+  const gridSize = isDetail && st ? viewOf(st) : 'medium';
+  $('#itemsGrid').className = 'grid g-' + gridSize;
 
   if (isDetail && st) {
     const info = storeStatusInfo(st);
@@ -1977,8 +1996,6 @@ function addToCart(id){
 }
 
 function openCart(on){
-  if (on && !navStack.includes('drawer')) navPush('drawer');
-  if (!on) navRelease('drawer');
   $('#drawer').classList.toggle('on', on);
   $('#overlay').classList.toggle('on', on || $('#sideMenu').classList.contains('on'));
   $('#drawer').setAttribute('aria-hidden', String(!on));
@@ -2010,7 +2027,7 @@ $('#locBtn').addEventListener('click', () => {
   {enableHighAccuracy: true, timeout: 15000, maximumAge: 60000});
 });
 
-/* ================= طلباتي (الزبون مع تفاصيل السلة) ================= */
+/* ================= طلباتي ================= */
 function saveMy(){ storeLS.set('fayhaa_my_orders_v1', state.my.slice(0, 30)); }
 function watchMy(){
   unsubMy.forEach(u => u()); unsubMy = [];
@@ -2297,7 +2314,7 @@ function orderCardHTML(o, mode = 'admin'){
         ${s === 'جاهزة' ? `<button class="btn btn--sm" data-oset="${esc(o.id)}" data-ostat="في الطريق">🛵 ذهبت إلى الزبون</button>` : ''}
         ${['جديد','قيد التجهيز','جاهزة','في الطريق'].includes(s) ? `<button class="btn btn--sm btn--wa" data-oset="${esc(o.id)}" data-ostat="مكتمل">✓ وصلت إلى الزبون</button>` : ''}
         ${s !== 'ملغى' ? `<button class="btn btn--ghost btn--sm" data-oset="${esc(o.id)}" data-ostat="ملغى" style="border-color:#c0392b;color:#c0392b">إلغاء</button>` : ''}
-        <button class="btn btn--ghost btn--sm" data-odel="${esc(o.id)}" style="border-color:#c0392b;color:#c0392b">حذف</button>
+        ${state.isSuperAdmin ? `<button class="btn btn--ghost btn--sm" data-odel="${esc(o.id)}" style="border-color:#c0392b;color:#c0392b">حذف</button>` : ''}
       </div>
     </div>
   </details>`;
@@ -2456,6 +2473,9 @@ $('#loginForm').addEventListener('submit', async e => {
 });
 
 document.addEventListener('click', e => { const c = e.target.closest('[data-close]'); if (c) c.closest('dialog').close(); });
+document.querySelectorAll('dialog').forEach(d => {
+  d.addEventListener('close', () => stopAllScanners());
+});
 
 /* ================= الصور ================= */
 const blobToURL = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
@@ -2473,7 +2493,7 @@ async function shrink(file, maxSide=900, quality=0.72, budget=750000){
   throw new Error('حجم الصورة كبير جداً.');
 }
 
-/* ================= محرر المتجر (حالة + إخفاء Hide + رسوم التوصيل + إيميل البيكر والدرايفر) ================= */
+/* ================= محرر المتجر ================= */
 let editStoreId = null, stImgData = '', draftZones = [];
 
 function renderZonesList(){
@@ -2828,7 +2848,8 @@ $('#xlForm').addEventListener('submit', async e => {
   const st = getStoreById(sid);
   if (!st) { $('#xlMsg').textContent = 'المتجر غير موجود.'; return; }
   if (mode === 'replace') {
-    const okPin = await askDeletePin(`استبدال منتجات «${st.name}» يتطلب إدخال كلمة السر 81400899.`);
+    if (!state.isSuperAdmin) { $('#xlMsg').textContent = 'استبدال كل المنتجات متاح للمدير العام فقط.'; return; }
+    const okPin = await askDeletePin(`استبدال منتجات «${st.name}» يتطلب إدخال كلمة السر.`);
     if (!okPin) return;
   }
   $('#xlGo').disabled = true; $('#xlMsg').textContent = 'جارٍ الاستيراد…';
@@ -2868,7 +2889,7 @@ $('#storesStack').addEventListener('click', async e => {
   if (dl && state.isSuperAdmin && fb) {
     const sid = dl.dataset.delStore;
     const stObj = state.dbStores.find(x => x.id === sid);
-    const okPin = await askDeletePin(`حذف المتجر «${stObj?.name || ''}» وجميع منتجاته يتطلب كلمة السر 81400899.`);
+    const okPin = await askDeletePin(`حذف المتجر «${stObj?.name || ''}» وجميع منتجاته يتطلب كلمة السر.`);
     if (!okPin) return;
     try {
       const storeBooks = state.dbBooks.filter(b => b.storeId === sid);
@@ -2876,9 +2897,9 @@ $('#storesStack').addEventListener('click', async e => {
       ops.push(bt => bt.delete(fb.F.doc(fb.db, STORES_COL, sid)));
       await commitOps(ops);
       await recordAudit('delete', 'store', sid, stObj?.name || sid, sid, stObj ? cleanForCache([stObj])[0] : null);
-      storeBooks.forEach(bk => {
-        recordAudit('delete', 'item', bk.id, bk.title, sid, cleanForCache([bk])[0]);
-      });
+      for (const bk of storeBooks) {
+        await recordAudit('delete', 'item', bk.id, bk.title, sid, cleanForCache([bk])[0]);
+      }
       toast('تم حذف المتجر');
     } catch (err) { toast(errMsg(err)); }
   }
@@ -2926,7 +2947,7 @@ $('#itemsGrid').addEventListener('click', async e => {
   if (dl && fb) {
     const bk = state.dbBooks.find(x => x.id === dl.dataset.delItem);
     if (!bk || !canManageStore(bk.storeId)) return;
-    const okPin = await askDeletePin(`حذف المنتج «${bk.title}» يتطلب كلمة السر 81400899.`);
+    const okPin = await askDeletePin(`حذف المنتج «${bk.title}» يتطلب كلمة السر.`);
     if (!okPin) return;
     try {
       await fb.F.deleteDoc(fb.F.doc(fb.db, BOOKS_COL, bk.id));
@@ -3004,9 +3025,6 @@ $('#orderForm').addEventListener('submit', async e => {
   (channel === 'wa' ? btnWa : btnApp).textContent = tr(L,'sending');
   box.hidden = true;
 
-  let win = null;
-  if (channel === 'wa') { try { win = window.open('', '_blank'); } catch(_) {} }
-
   let subtotal = 0, pendingCount = 0;
   const items = lines.map(({i, b}) => {
     if (b.price == null) pendingCount += i.qty; else subtotal += Number(b.price) * i.qty;
@@ -3032,17 +3050,16 @@ $('#orderForm').addEventListener('submit', async e => {
       state.my.unshift({id: ref.id, storeName: st.name, total, items, ts: Date.now(), st: 'جديد'});
       saveMy(); watchMy();
     }
-    if (channel === 'wa') {
-      const url = `https://wa.me/${wa}?text=${encodeURIComponent(waText(L, st, shortId, items, subtotal, deliveryFee, total, pendingCount, cust, loc))}`;
-      if (win) win.location.href = url; else window.location.href = url;
-    }
     state.cart = []; saveCart(); $('#oNote').value = ''; state.loc = null;
     renderCart();
     box.hidden = false;
     box.textContent = channel === 'wa' ? tr(L,'okWa') : tr(L,'okApp',shortId);
     toast(box.textContent);
+    if (channel === 'wa') {
+      const url = `https://wa.me/${wa}?text=${encodeURIComponent(waText(L, st, shortId, items, subtotal, deliveryFee, total, pendingCount, cust, loc))}`;
+      window.open(url, '_blank', 'noopener');
+    }
   } catch (err) {
-    if (win) win.close();
     toast(errMsg(err));
   } finally { reset(); }
 });
@@ -3115,9 +3132,9 @@ $('#ordersList').addEventListener('click', async e => {
     return;
   }
   const del = e.target.closest('[data-odel]');
-  if (del) {
+  if (del && state.isSuperAdmin) {
     const ord = state.orders.find(x => x.id === del.dataset.odel);
-    const okPin = await askDeletePin(`حذف الطلب #${del.dataset.odel.slice(-6)} نهائياً يتطلب كلمة السر 81400899.`);
+    const okPin = await askDeletePin(`حذف الطلب #${del.dataset.odel.slice(-6)} نهائياً يتطلب كلمة السر.`);
     if (!okPin) return;
     try {
       await fb.F.deleteDoc(fb.F.doc(fb.db, ORDERS_COL, del.dataset.odel));
@@ -3129,13 +3146,11 @@ $('#ordersList').addEventListener('click', async e => {
   }
 });
 
-// تحديث تلقائي لحالة المتاجر والداشبورد كل دقيقة
 setInterval(() => {
   if (state.dbStores.some(s => s.statusMode === 'hours')) updateViews();
   if (canManageAny()) renderOrders();
 }, 60000);
 
-// إذا تأخر الاتصال أكثر من 6 ثوانٍ نُظهر رسالة "الاتصال بطيء" بدل الصمت
 setTimeout(() => { state.slow = true; if (!state.storesReady && !state.dbError) updateViews(); }, 6000);
 
 /* ================= الإقلاع ================= */
