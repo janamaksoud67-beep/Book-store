@@ -3,6 +3,7 @@ import { useOptimistic, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Mail, MailOpen, MessageCircle, Phone, Trash2 } from 'lucide-react';
 import { Empty } from '@/shared/ui/Empty';
+import { PageButtons, usePage } from '@/shared/ui/PageButtons';
 import { useToast } from '@/shared/ui/Toast';
 import { fmtDateTime } from '@/shared/lib/time';
 import { waNumber } from '@/shared/lib/text';
@@ -16,10 +17,12 @@ export function MessagesList({ messages }: { messages: InboxMessage[] }) {
   const [list, apply] = useOptimistic(messages, (cur, a: { id: string; read?: boolean; gone?: boolean }) =>
     a.gone ? cur.filter(m => m.id !== a.id) : cur.map(m => (m.id === a.id ? { ...m, read: a.read ?? m.read } : m)));
 
+  const pg = usePage(list, 20);
   if (!list.length) return <Empty icon={<Mail aria-hidden />} title="لا توجد رسائل" />;
   return (
+    <>
     <div className="orders-grid">
-      {list.map(m => (
+      {pg.items.map(m => (
         <article key={m.id} className="order-card" data-tone={m.read ? 'done' : 'new'}>
           <div className="o-head">
             <strong style={{ flex: 1 }}>{m.name || 'بدون اسم'}</strong>
@@ -49,5 +52,7 @@ export function MessagesList({ messages }: { messages: InboxMessage[] }) {
         </article>
       ))}
     </div>
+    <PageButtons page={pg.page} pages={pg.pages} onPage={n => { pg.setPage(n); scrollTo({ top: 0, behavior: 'smooth' }); }} label="صفحات الرسائل" />
+    </>
   );
 }

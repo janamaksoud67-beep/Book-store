@@ -181,3 +181,14 @@ p { text-wrap: pretty; }
 
 /* Honeypot: hidden from people, still submitted by bots. Clipped in place so it never widens the page (RTL). */
 .hp-field { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); opacity: 0; pointer-events: none; }
+
+/* Pagination (shared by storefront and admin) */
+.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin-top: var(--s-6); }
+.pg-btn { min-width: 40px; height: 40px; padding: 0 10px; display: inline-grid; place-items: center; border-radius: 999px; border: 1px solid var(--border);
+  background: transparent; color: var(--text); font-weight: 600; font-size: 14px; text-decoration: none; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.pg-btn:hover:not([aria-current]):not(:disabled):not(span) { border-color: color-mix(in srgb, var(--text) 40%, transparent); }
+.pg-btn[aria-current="page"] { background: var(--text); border-color: var(--text); color: var(--surface); }
+.pg-btn:disabled, span.pg-btn { opacity: .35; cursor: default; }
+.pg-arrow svg { width: 18px; height: 18px; }
+[dir="ltr"] .pg-arrow svg { scale: -1 1; }
+.pg-gap { min-width: 20px; text-align: center; color: var(--text-muted); }

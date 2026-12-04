@@ -6,6 +6,7 @@ import { ProductCard } from '@/modules/catalog/client';
 import { storeStatus } from '@/modules/catalog';
 import { getLook } from '@/modules/site/server';
 import { Empty } from '@/shared/ui/Empty';
+import { Pagination } from '@/shared/ui/Pagination';
 import { norm } from '@/shared/lib/text';
 import { t } from '@/shared/i18n/dict';
 
@@ -65,13 +66,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
           {list.map((p, i) => <ProductCard key={p.id} p={p} lang={look.lang} canOrder={canOrder.get(p.storeId) ?? false} storeName={storeById.get(p.storeId)?.name} priority={i < 4} />)}
         </div>
       ) : <Empty icon={<PackageSearch aria-hidden />} title={d.noItems} />}
-      {pages > 1 && (
-        <nav className="pager" aria-label="pagination">
-          {page > 1 && <Link className="btn btn--ghost" href={href({ page: String(page - 1) })}>‹</Link>}
-          <span className="btn btn--soft num" aria-current="page">{page} / {pages}</span>
-          {page < pages && <Link className="btn btn--ghost" href={href({ page: String(page + 1) })}>›</Link>}
-        </nav>
-      )}
+      <Pagination base="/explore" params={{ q: sp.q, cat: sp.cat, store: sp.store }} page={Math.min(page, pages)} pages={pages} label={d.items} />
     </div>
   );
 }

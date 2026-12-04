@@ -188,3 +188,10 @@
 .chip--off { opacity: .6; border-style: dashed; }
 .chip--off[aria-pressed="true"] { opacity: 1; }
 .chip-flag { font-size: 11px; margin-inline-start: 6px; padding: 0 6px; border-radius: 6px; background: color-mix(in srgb, var(--text) 10%, transparent); }
+
+/* Sidebar never scrolls sideways: long emails/labels truncate instead */
+.admin-side { overflow-x: hidden; }
+.admin-side > *, .admin-side .who, .admin-side .who > div { min-width: 0; max-width: 100%; }
+.admin-side .who .avatar, .admin-side .who form { flex: none; }
+.admin-side .who .hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-side > .btn { justify-content: center; }

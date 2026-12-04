@@ -214,7 +214,7 @@ h1, h2, h3, .page-title, .section-title { font-family: var(--font-sans); font-we
 .store-hero .cover { overflow: hidden; max-height: 300px; }
 .store-hero .body { padding: var(--s-5); gap: 10px; }
 .store-hero h1 { font-size: clamp(26px, 3.6vw, 36px); }
-.toolbar { background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.toolbar { background: var(--bg); box-shadow: 0 1px 0 color-mix(in srgb, var(--border) 70%, transparent); margin-bottom: var(--s-3); }
 
 /* ═════════════ Product page ═════════════ */
 .gallery-track { border-radius: 24px; box-shadow: var(--elev-1); animation: galleryIn .7s var(--out-expo) both; }

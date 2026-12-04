@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Settings2, Eye, EyeOff, CreditCard, Lock, Unlock, Package, ExternalLink, Store, MessageCircle } from 'lucide-react';
 import { Img } from '@/shared/ui/Img';
 import { Empty } from '@/shared/ui/Empty';
+import { PageButtons, usePage } from '@/shared/ui/PageButtons';
 import { useToast } from '@/shared/ui/Toast';
 import { fmtDate } from '@/shared/lib/time';
 import { usd } from '@/shared/lib/text';
@@ -23,10 +24,12 @@ export function StoresList({ stores, counts, isSuperAdmin }: { stores: StoreReco
     if (r.ok) { toast(msg); router.refresh(); } else toast(r.error ?? 'خطأ', 'error');
   });
 
+  const pg = usePage(stores, 12);
   if (!stores.length) return <Empty icon={<Store aria-hidden />} title="لا توجد متاجر بعد" />;
   return (
+    <>
     <div className="stores-grid">
-      {stores.map(s => {
+      {pg.items.map(s => {
         const pub = { ...s, subExpiryMs: subscriptionExpiryMs(s) };
         const st = storeStatus(pub);
         const sub = evaluateSubscription(pub);
@@ -68,5 +71,7 @@ export function StoresList({ stores, counts, isSuperAdmin }: { stores: StoreReco
         );
       })}
     </div>
+    <PageButtons page={pg.page} pages={pg.pages} onPage={n => { pg.setPage(n); scrollTo({ top: 0, behavior: 'smooth' }); }} label="صفحات المتاجر" />
+    </>
   );
 }

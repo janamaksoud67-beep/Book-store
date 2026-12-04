@@ -3,6 +3,7 @@ import { useDeferredValue, useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { RotateCcw, ScrollText, Search } from 'lucide-react';
 import { Empty } from '@/shared/ui/Empty';
+import { PageButtons, usePage } from '@/shared/ui/PageButtons';
 import { useToast } from '@/shared/ui/Toast';
 import { fmtDateTime } from '@/shared/lib/time';
 import { norm } from '@/shared/lib/text';
@@ -22,6 +23,7 @@ export function AuditList({ entries, storeNames }: { entries: AuditEntry[]; stor
     const n = norm(dq);
     return entries.filter(e => (action === 'all' || e.action === action) && (!n || norm(`${e.title} ${e.actor} ${storeNames[e.storeId] ?? ''}`).includes(n)));
   }, [entries, dq, action, storeNames]);
+  const pg = usePage(list, 25, `${dq}|${action}`);
 
   return (
     <div className="stack" style={{ gap: 14 }}>
@@ -35,7 +37,7 @@ export function AuditList({ entries, storeNames }: { entries: AuditEntry[]; stor
       </div>
       {list.length ? (
         <div className="table-wrap">
-          {list.map(e => (
+          {pg.items.map(e => (
             <div key={e.id} className="audit-row">
               <span className={`pill ${TONE[e.action]}`}>{ACTION_LABEL[e.action]}</span>
               <div style={{ minWidth: 0 }}>
@@ -52,6 +54,7 @@ export function AuditList({ entries, storeNames }: { entries: AuditEntry[]; stor
           ))}
         </div>
       ) : <Empty icon={<ScrollText aria-hidden />} title="لا توجد سجلات" />}
+      <PageButtons page={pg.page} pages={pg.pages} onPage={n => { pg.setPage(n); scrollTo({ top: 0, behavior: 'smooth' }); }} label="صفحات السجل" />
     </div>
   );
 }

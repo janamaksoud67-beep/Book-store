@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Search, Pencil, Trash2, Save, Globe, X } from 'lucide-react';
 import { Img } from '@/shared/ui/Img';
 import { Empty } from '@/shared/ui/Empty';
+import { PageButtons, usePage } from '@/shared/ui/PageButtons';
 import { useToast } from '@/shared/ui/Toast';
 import { norm, usd } from '@/shared/lib/text';
 import { deleteGlobalItemAction, saveGlobalItemAction } from '../../server/actions';
@@ -24,6 +25,7 @@ export function GlobalPanel({ items }: { items: GlobalItem[] }) {
   const edit = (g: GlobalItem) => { setF({ id: g.id, code: g.code, category: g.category, title: g.title, author: g.author, description: g.description, price: g.price == null ? '' : String(g.price), image: g.image }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const onCode = (code: string) => { const ex = items.find(g => norm(g.code) === norm(code)); if (ex) { edit(ex); toast(`تعديل «${ex.title}»`); } else setF(x => ({ ...x, code })); };
 
+  const pg = usePage(list, 30, dq);
   return (
     <div className="form-layout">
       <form className="form-section" onSubmit={e => { e.preventDefault(); start(async () => {
@@ -50,7 +52,7 @@ export function GlobalPanel({ items }: { items: GlobalItem[] }) {
         <div className="search-box field"><Search aria-hidden /><input type="search" placeholder="بحث بالكود أو الاسم…" value={q} onChange={e => setQ(e.target.value)} aria-label="بحث" /></div>
         {list.length ? (
           <div className="list-group">
-            {list.slice(0, 200).map(g => (
+            {pg.items.map(g => (
               <div className="list-item" key={g.id}>
                 <div className="up-item" style={{ width: 48, height: 48, flex: 'none' }}>{g.image ? <Img src={g.image} alt="" sizes="48px" /> : null}</div>
                 <div style={{ flex: 1, minWidth: 0 }}><strong>{g.title}</strong><div className="hint"><span dir="ltr">{g.code}</span> · {g.category}{g.price != null ? ` · ${usd(g.price)}` : ''}</div></div>
@@ -60,6 +62,7 @@ export function GlobalPanel({ items }: { items: GlobalItem[] }) {
             ))}
           </div>
         ) : <Empty icon={<Globe aria-hidden />} title="لا توجد عناصر" />}
+        <PageButtons page={pg.page} pages={pg.pages} onPage={pg.setPage} label="صفحات غلوبال" />
       </aside>
     </div>
   );
