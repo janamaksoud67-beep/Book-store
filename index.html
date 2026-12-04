@@ -167,8 +167,10 @@ a{color:inherit}
 
 .media-slider{position:relative;border-radius:20px;overflow:hidden;border:1.5px solid var(--line);background:var(--paper-2);box-shadow:var(--shadow);aspect-ratio:16/7;max-height:290px}
 @media (max-width:640px){.media-slider{aspect-ratio:16/9;max-height:215px}}
-.media-slide{position:relative;width:100%;height:100%}
-.media-slide img{width:100%;height:100%;object-fit:cover}
+.media-stack{position:absolute;inset:0}
+.media-slide{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:1;pointer-events:none;transition:opacity 0s linear .85s}
+.media-slide.on{opacity:1;z-index:2;pointer-events:auto;transition:opacity .85s ease}
+.media-slide img{width:100%;height:100%;object-fit:cover;display:block;background:var(--paper-2)}
 .media-caption{position:absolute;inset-inline:0;bottom:0;padding:12px 16px;background:linear-gradient(to top,rgba(10,16,28,.82),transparent);color:#FFFFFF}
 .media-cap-title{font-weight:800;font-size:15.5px}
 .media-cap-sub{font-size:12.5px;opacity:.92}
@@ -185,21 +187,25 @@ a{color:inherit}
 .spot-img{aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--paper);border:1px solid var(--line)}
 .spot-img img{width:100%;height:100%;object-fit:cover}
 .spot-body{display:flex;flex-direction:column;gap:6px}
+.spot-stack{display:grid}
+.spot-slide{grid-area:1/1;opacity:0;z-index:1;pointer-events:none;transition:opacity 0s linear .75s}
+.spot-slide.on{opacity:1;z-index:2;pointer-events:auto;transition:opacity .75s ease}
 
 /* شريط حركة سلس ومنتظم للمنتجات والصور */
 .marquee-wrap{overflow:hidden;position:relative;padding:4px 0}
-.marquee-track{display:flex;gap:12px;width:max-content;will-change:transform;animation:marqueeScroll 36s linear infinite}
+.marquee-track{display:flex;gap:0;width:max-content;will-change:transform;animation:marqueeScroll 36s linear infinite}
 .marquee-wrap:hover .marquee-track{animation-play-state:paused}
 @keyframes marqueeScroll{
   0%{transform:translateX(0)}
   100%{transform:translateX(50%)}
 }
-[dir="ltr"] @keyframes marqueeScroll{
+@keyframes marqueeScrollLtr{
   0%{transform:translateX(0)}
   100%{transform:translateX(-50%)}
 }
+html[dir="ltr"] .marquee-track{animation-name:marqueeScrollLtr}
 .mini-prod-card{
-  width:168px;flex:none;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;
+  width:168px;flex:none;margin-inline-end:12px;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;
   overflow:hidden;display:flex;flex-direction:column;transition:transform .25s ease,border-color .25s ease;
 }
 .mini-prod-card:hover{transform:translateY(-2px);border-color:var(--bur)}
@@ -1536,7 +1542,7 @@ function applyBrandAndWelcome(){
   const cfg = state.brandCfg || {};
   const logoImg = $('#brandLogoImg'), svgBox = $('#seasonalSvgBox');
   if (cfg.logoUrl) {
-    logoImg.src = cfg.logoUrl;
+    if (logoImg.getAttribute('src') !== cfg.logoUrl) logoImg.src = cfg.logoUrl;
     logoImg.hidden = false;
     svgBox.hidden = true;
   } else {
@@ -1553,7 +1559,7 @@ function applyBrandAndWelcome(){
   } else {
     badgeEl.hidden = true;
   }
-  $('#seasonalSvgBox').innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 9l8-5 8 5v10a2 2 0 01-2 2H6a2 2 0 01-2-2V9z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 21V12h6v9" stroke="currentColor" stroke-width="2"/></svg>`;
+  if (!svgBox.firstElementChild) svgBox.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 9l8-5 8 5v10a2 2 0 01-2 2H6a2 2 0 01-2-2V9z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 21V12h6v9" stroke="currentColor" stroke-width="2"/></svg>`;
   const metaColor = getComputedStyle(document.body).getPropertyValue('--bur').trim();
   if (metaColor) $('meta[name="theme-color"]').content = metaColor;
 }
@@ -1604,39 +1610,80 @@ let draftGreetingImgs = [], draftOfferImgs = [];
 function saveGreetingsLocal(){ storeLS.set('fayhaa_greetings_v1', state.greetings.slice(0, 25)); }
 function saveOffersLocal(){ storeLS.set('fayhaa_offers_v1', state.offers.slice(0, 25)); }
 
-async function publishSharedList(docId, list){
-  if (!fb) return false;
-  try {
-    await fb.F.setDoc(fb.F.doc(fb.db, CONFIG_COL, docId), { list, updatedAtMs: Date.now(), updatedAt: fb.F.serverTimestamp() });
-    return true;
-  } catch (err) {
-    console.error(err);
-    toast('تعذّر مزامنة النشر مع الخادم — حُفظ محلياً');
-    return false;
-  }
+const DOC_SAFE_BYTES = 900000;     /* أقل من حد Firestore (1MB) لكل وثيقة */
+const MEDIA_IMG_BUDGET = 150000;   /* أقصى حجم لكل صورة مرفوعة (نص base64) */
+
+function imgSig(s){
+  s = String(s || '');
+  const m = s.length >> 1;
+  return s.length + ':' + s.slice(0, 24) + s.slice(m, m + 24) + s.slice(-24);
+}
+function jsonBytes(v){
+  try { return new Blob([JSON.stringify(v)]).size; } catch (_) { return JSON.stringify(v).length * 2; }
 }
 
+async function publishSharedList(docId, list){
+  if (!fb) return { ok: false, list, trimmed: 0, error: tr(langOf(null), 'noDb') };
+  const out = list.slice();
+  let trimmed = 0;
+  while (out.length > 1 && jsonBytes(out) > DOC_SAFE_BYTES) { out.pop(); trimmed++; }
+  try {
+    await fb.F.setDoc(fb.F.doc(fb.db, CONFIG_COL, docId), { list: out, updatedAtMs: Date.now(), updatedAt: fb.F.serverTimestamp() });
+    return { ok: true, list: out, trimmed };
+  } catch (err) {
+    console.error(err);
+    return { ok: false, list: out, trimmed, error: errMsg(err) };
+  }
+}
+async function commitMediaList(kind){
+  const isG = kind === 'g';
+  const res = await publishSharedList(isG ? 'greetings' : 'offers', isG ? state.greetings : state.offers);
+  if (res.ok && res.trimmed) {
+    if (isG) { state.greetings = res.list; state.greetingIdx = 0; saveGreetingsLocal(); renderGreetingsSlider(); renderMediaManageList('#greetingsManageList', state.greetings, 'data-del-greeting'); }
+    else { state.offers = res.list; state.offerIdx = 0; saveOffersLocal(); renderOffersSlider(); renderMediaManageList('#offersManageList', state.offers, 'data-del-offer'); }
+  }
+  return res;
+}
+function reportPublish(res, label, msgSel){
+  const msgEl = $(msgSel);
+  if (res.ok && !res.trimmed) { if (msgEl) msgEl.textContent = ''; toast(`تم نشر ${label} لجميع الزبائن ✓`); return; }
+  const txt = res.ok
+    ? `تم النشر، لكن حُذف ${res.trimmed} من الأقدم لتجاوز حد حجم الخادم (1MB). استخدم رابط صورة مباشر أو صوراً أقل.`
+    : `لم يُنشر للزبائن (${res.error}). التغيير محفوظ على جهازك فقط.`;
+  if (msgEl) msgEl.textContent = txt;
+  toast(txt);
+}
+
+/* سلايدر ثابت: الشرائح تُبنى مرة واحدة فقط، والتبديل بتلاشي ناعم بدون إعادة تحميل الصور = بدون وميض */
 function renderSliderBox(boxId, list, idx, prefix){
   const box = $(boxId); if (!box) return;
   const arr = (Array.isArray(list) && list.length) ? list : (prefix === 'g' ? DEFAULT_GREETINGS : DEFAULT_OFFERS);
-  const curIdx = idx < arr.length ? idx : 0;
-  const cur = arr[curIdx] || arr[0];
-  const imgHtml = cur.image
-    ? `<img src="${esc(cur.image)}" alt="${esc(cur.title || '')}" loading="eager" decoding="async">`
-    : `<div class="store-banner-fallback" style="width:100%;height:100%"><div class="big">${esc(cur.title || 'Fayhaa')}</div><div class="sub">${esc(cur.sub || '')}</div></div>`;
-  box.innerHTML = `<div class="media-slide glide-soft" data-slide-item="${esc(cur.id)}_${curIdx}">
-    ${imgHtml}
-    <div class="media-caption">
-      <div class="media-cap-title">${esc(cur.title || '')}</div>
-      ${cur.sub ? `<div class="media-cap-sub">${esc(cur.sub)}</div>` : ''}
-    </div>
-    ${arr.length > 1 ? `
+  const curIdx = (idx >= 0 && idx < arr.length) ? idx : 0;
+  const sig = arr.map(x => [x.id, x.title || '', x.sub || '', imgSig(x.image)].join('|')).join('~');
+  if (box.dataset.sig !== sig) {
+    const slides = arr.map((cur, i) => {
+      const imgHtml = cur.image
+        ? `<img src="${esc(cur.image)}" alt="${esc(cur.title || '')}" loading="eager" decoding="async" draggable="false">`
+        : `<div class="store-banner-fallback" style="width:100%;height:100%"><div class="big">${esc(cur.title || 'Fayhaa')}</div><div class="sub">${esc(cur.sub || '')}</div></div>`;
+      return `<div class="media-slide${i === curIdx ? ' on' : ''}" data-slide-item="${esc(cur.id)}">
+        ${imgHtml}
+        <div class="media-caption">
+          <div class="media-cap-title">${esc(cur.title || '')}</div>
+          ${cur.sub ? `<div class="media-cap-sub">${esc(cur.sub)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    const nav = arr.length > 1 ? `
       <button class="s-nav-btn prev" type="button" data-snav="${prefix}" data-dir="-1">›</button>
       <button class="s-nav-btn next" type="button" data-snav="${prefix}" data-dir="1">‹</button>
-      <div class="s-dots">${arr.map((_, i) => `<button class="s-dot ${i === curIdx ? 'on' : ''}" type="button" data-sdot="${prefix}" data-idx="${i}"></button>`).join('')}</div>
-    ` : ''}
-  </div>`;
+      <div class="s-dots">${arr.map((_, i) => `<button class="s-dot ${i === curIdx ? 'on' : ''}" type="button" data-sdot="${prefix}" data-idx="${i}"></button>`).join('')}</div>` : '';
+    box.innerHTML = `<div class="media-stack">${slides}</div>${nav}`;
+    box.dataset.sig = sig;
+  }
+  box.querySelectorAll('.media-slide').forEach((el, i) => el.classList.toggle('on', i === curIdx));
+  box.querySelectorAll('.s-dot').forEach((el, i) => el.classList.toggle('on', i === curIdx));
 }
+
 function renderGreetingsSlider(){
   $('#manageGreetingsQuickBtn').hidden = !canManageAny();
   renderSliderBox('#greetingSlider', state.greetings, state.greetingIdx, 'g');
@@ -1701,7 +1748,7 @@ function renderDraftPvs(containerId, imgs){
 }
 $('#grFile').addEventListener('change', async e => {
   for (const f of [...e.target.files]) {
-    try { draftGreetingImgs.push(await shrink(f, 820, 0.68, 380000)); renderDraftPvs('#grPv', draftGreetingImgs); }
+    try { draftGreetingImgs.push(await shrinkMedia(f)); renderDraftPvs('#grPv', draftGreetingImgs); }
     catch (err) { $('#grMsg').textContent = err.message; }
   }
   e.target.value = '';
@@ -1710,7 +1757,7 @@ $('#grPv').addEventListener('click', e => { const b = e.target.closest('[data-rm
 
 $('#ofFile').addEventListener('change', async e => {
   for (const f of [...e.target.files]) {
-    try { draftOfferImgs.push(await shrink(f, 820, 0.68, 380000)); renderDraftPvs('#ofPv', draftOfferImgs); }
+    try { draftOfferImgs.push(await shrinkMedia(f)); renderDraftPvs('#ofPv', draftOfferImgs); }
     catch (err) { $('#ofMsg').textContent = err.message; }
   }
   e.target.value = '';
@@ -1726,17 +1773,17 @@ $('#greetingForm').addEventListener('submit', async e => {
   state.greetings = [...newEntries, ...state.greetings.filter(x => x.id !== 'gr_default_1')].slice(0, 12);
   state.greetingIdx = 0;
   saveGreetingsLocal(); renderGreetingsSlider(); renderMediaManageList('#greetingsManageList', state.greetings, 'data-del-greeting');
-  await publishSharedList('greetings', state.greetings);
+  const pubRes = await commitMediaList('g');
   draftGreetingImgs = []; $('#grTitle').value = ''; $('#grSub').value = ''; $('#grUrl').value = ''; $('#grPv').innerHTML = '';
-  toast('تم نشر المعايدة لجميع الزبائن ✓');
+  reportPublish(pubRes, 'المعايدة', '#grMsg');
 });
 $('#greetingsManageList').addEventListener('click', async e => {
   const btn = e.target.closest('[data-del-greeting]'); if (!btn) return;
   state.greetings = state.greetings.filter(x => x.id !== btn.dataset.delGreeting);
   if (!state.greetings.length) state.greetings = [...DEFAULT_GREETINGS];
   saveGreetingsLocal(); renderGreetingsSlider(); renderMediaManageList('#greetingsManageList', state.greetings, 'data-del-greeting');
-  await publishSharedList('greetings', state.greetings);
-  toast('تم التحديث');
+  const delRes = await commitMediaList('g');
+  if (delRes.ok) toast('تم التحديث'); else reportPublish(delRes, 'التحديث', '#grMsg');
 });
 
 $('#offerForm').addEventListener('submit', async e => {
@@ -1748,17 +1795,17 @@ $('#offerForm').addEventListener('submit', async e => {
   state.offers = [...newEntries, ...state.offers.filter(x => x.id !== 'of_default_1')].slice(0, 12);
   state.offerIdx = 0;
   saveOffersLocal(); renderOffersSlider(); renderMediaManageList('#offersManageList', state.offers, 'data-del-offer');
-  await publishSharedList('offers', state.offers);
+  const pubRes = await commitMediaList('o');
   draftOfferImgs = []; $('#ofTitle').value = ''; $('#ofSub').value = ''; $('#ofUrl').value = ''; $('#ofPv').innerHTML = '';
-  toast('تم نشر العرض لجميع الزبائن ✓');
+  reportPublish(pubRes, 'العرض', '#ofMsg');
 });
 $('#offersManageList').addEventListener('click', async e => {
   const btn = e.target.closest('[data-del-offer]'); if (!btn) return;
   state.offers = state.offers.filter(x => x.id !== btn.dataset.delOffer);
   if (!state.offers.length) state.offers = [...DEFAULT_OFFERS];
   saveOffersLocal(); renderOffersSlider(); renderMediaManageList('#offersManageList', state.offers, 'data-del-offer');
-  await publishSharedList('offers', state.offers);
-  toast('تم التحديث');
+  const delRes = await commitMediaList('o');
+  if (delRes.ok) toast('تم التحديث'); else reportPublish(delRes, 'التحديث', '#ofMsg');
 });
 
 /* اختيار المنتجات المختارة للزبائن */
@@ -1826,26 +1873,7 @@ function renderHomeView(){
   $('#pickFeaturedQuickBtn').hidden = !canManageAny();
 
   const stores = getStores();
-  const spotBox = $('#homeStoreSpotlight');
-  if (!stores.length) {
-    spotBox.innerHTML = `<p class="hint">${state.storesReady ? tr(langOf(null), 'noStores') : tr(langOf(null), 'loading')}</p>`;
-  } else {
-    if (state.homeStoreIdx >= stores.length) state.homeStoreIdx = 0;
-    const st = stores[state.homeStoreIdx];
-    const L = langOf(st);
-    const media = st.image
-      ? `<img src="${esc(st.image)}" alt="${esc(st.name)}" loading="eager" decoding="async">`
-      : `<div class="store-banner-fallback" style="min-height:140px"><div class="big">${esc(st.name)}</div></div>`;
-    spotBox.innerHTML = `<div class="store-spotlight glide-soft" data-spot-key="${esc(st.id)}_${state.homeStoreIdx}" data-open-store="${esc(st.id)}">
-      <div class="spot-img">${media}</div>
-      <div class="spot-body">
-        <div class="store-title-wrap"><h3 class="store-title">${esc(st.name)}</h3>${storeBadgeHTML(st)}</div>
-        <div class="store-meta"><span>${esc(st.type || '')}</span>${st.meta ? `<span>• ${esc(st.meta)}</span>` : ''}</div>
-        ${st.description ? `<p class="store-desc">${esc(st.description)}</p>` : ''}
-        <div style="margin-top:4px"><button class="btn btn--sm" type="button" data-open-store="${esc(st.id)}">${tr(L,'openStore')}</button></div>
-      </div>
-    </div>`;
-  }
+  renderHomeSpotlight();
 
   const visibleIds = new Set(stores.map(s => s.id));
   const allPool = getBooks().filter((b, idx, arr) => b && visibleIds.has(b.storeId) && b.available !== false && arr.findIndex(x => x.id === b.id) === idx);
@@ -1859,41 +1887,82 @@ function renderHomeView(){
 
   const mBox = $('#homeProductsMarquee');
   if (!pool.length) {
-    mBox.innerHTML = `<p class="hint">افتح أي متجر لاستعراض منتجاته مباشرة.</p>`;
+    if (mBox.dataset.sig !== 'empty') { mBox.innerHTML = `<p class="hint">افتح أي متجر لاستعراض منتجاته مباشرة.</p>`; mBox.dataset.sig = 'empty'; }
   } else {
-    const loopItems = [...pool, ...pool];
-    mBox.innerHTML = `<div class="marquee-track">${loopItems.map(b => {
-      const st = getStoreById(b.storeId);
-      const pic = (b.images || [])[0]
-        ? `<img src="${esc(b.images[0])}" alt="${esc(b.title)}" loading="eager" decoding="async">`
-        : `<div class="cover c${hue(b.id)}"><span class="ct" style="font-size:14px">${esc(b.title)}</span></div>`;
-      return `<div class="mini-prod-card">
-        <div class="mini-prod-img" style="cursor:pointer" data-open-store="${esc(b.storeId)}">${pic}</div>
-        <div class="mini-prod-info">
-          <div class="mini-prod-t">${esc(b.title)}</div>
-          <div class="mini-prod-st">${esc(st?.name || '')}</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:auto">
-            <strong style="font-size:13.5px">${b.price != null ? usd(b.price) : '—'}</strong>
-            <button class="btn btn--sm" style="min-height:30px;padding:2px 9px;font-size:12px" type="button" data-add="${esc(b.id)}">${tr(langOf(st),'add')}</button>
+    const mSig = pool.map(b => { const st = getStoreById(b.storeId); return [b.id, b.title, b.price, b.storeId, st?.name || '', langOf(st), imgSig((b.images || [])[0])].join('|'); }).join('~');
+    if (mBox.dataset.sig !== mSig) {
+      let half = pool.slice();
+      while (half.length < 8) half = half.concat(pool);
+      const loopItems = [...half, ...half];
+      const dur = Math.max(26, half.length * 4);
+      mBox.innerHTML = `<div class="marquee-track" style="animation-duration:${dur}s">${loopItems.map(b => {
+        const st = getStoreById(b.storeId);
+        const pic = (b.images || [])[0]
+          ? `<img src="${esc(b.images[0])}" alt="${esc(b.title)}" loading="eager" decoding="async">`
+          : `<div class="cover c${hue(b.id)}"><span class="ct" style="font-size:14px">${esc(b.title)}</span></div>`;
+        return `<div class="mini-prod-card">
+          <div class="mini-prod-img" style="cursor:pointer" data-open-store="${esc(b.storeId)}">${pic}</div>
+          <div class="mini-prod-info">
+            <div class="mini-prod-t">${esc(b.title)}</div>
+            <div class="mini-prod-st">${esc(st?.name || '')}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:auto">
+              <strong style="font-size:13.5px">${b.price != null ? usd(b.price) : '—'}</strong>
+              <button class="btn btn--sm" style="min-height:30px;padding:2px 9px;font-size:12px" type="button" data-add="${esc(b.id)}">${tr(langOf(st),'add')}</button>
+            </div>
           </div>
-        </div>
-      </div>`;
-    }).join('')}</div>`;
+        </div>`;
+      }).join('')}</div>`;
+      mBox.dataset.sig = mSig;
+    }
   }
 
   const lastOrder = state.my?.[0];
   $('#homeReorderBtn').hidden = !(lastOrder && Array.isArray(lastOrder.items) && lastOrder.items.length);
 }
 
-/* تقليب هادئ ومنتظم للمعايدات والعروض والمتاجر */
+/* جولة المتاجر: شرائح ثابتة + تبديل بتلاشي ناعم (بدون إعادة بناء الصور) */
+function spotBodyHTML(st){
+  const L = langOf(st);
+  return `<div class="store-title-wrap"><h3 class="store-title">${esc(st.name)}</h3>${storeBadgeHTML(st)}</div>
+    <div class="store-meta"><span>${esc(st.type || '')}</span>${st.meta ? `<span>• ${esc(st.meta)}</span>` : ''}</div>
+    ${st.description ? `<p class="store-desc">${esc(st.description)}</p>` : ''}
+    <div style="margin-top:4px"><button class="btn btn--sm" type="button" data-open-store="${esc(st.id)}">${tr(L,'openStore')}</button></div>`;
+}
+function renderHomeSpotlight(){
+  const box = $('#homeStoreSpotlight'); if (!box) return;
+  const stores = getStores();
+  if (!stores.length) {
+    const msg = state.storesReady ? tr(langOf(null), 'noStores') : tr(langOf(null), 'loading');
+    if (box.dataset.sig !== 'empty:' + msg) { box.innerHTML = `<p class="hint">${msg}</p>`; box.dataset.sig = 'empty:' + msg; }
+    return;
+  }
+  const sig = stores.map(s => [s.id, s.name, imgSig(s.image)].join('|')).join('~');
+  if (box.dataset.sig !== sig) {
+    box.innerHTML = `<div class="spot-stack">${stores.map((st, i) => {
+      const media = st.image
+        ? `<img src="${esc(st.image)}" alt="${esc(st.name)}" loading="eager" decoding="async">`
+        : `<div class="store-banner-fallback" style="min-height:140px"><div class="big">${esc(st.name)}</div></div>`;
+      return `<div class="store-spotlight spot-slide" data-i="${i}" data-open-store="${esc(st.id)}"><div class="spot-img">${media}</div><div class="spot-body"></div></div>`;
+    }).join('')}</div>`;
+    box.dataset.sig = sig;
+  }
+  if (state.homeStoreIdx >= stores.length || state.homeStoreIdx < 0) state.homeStoreIdx = 0;
+  box.querySelectorAll('.spot-slide').forEach((el, i) => {
+    const body = el.querySelector('.spot-body'), html = spotBodyHTML(stores[i]);
+    if (body && body.dataset.h !== html) { body.innerHTML = html; body.dataset.h = html; }
+    el.classList.toggle('on', i === state.homeStoreIdx);
+  });
+}
+
+/* تقليب هادئ ومنتظم للمعايدات والعروض والمتاجر (تبديل كلاسات فقط) */
 setInterval(() => {
-  if (state.mode !== 'home' || state.pausedSliders) return;
+  if (state.mode !== 'home' || state.pausedSliders || document.hidden) return;
   const gList = state.greetings?.length ? state.greetings : DEFAULT_GREETINGS;
   if (gList.length > 1) { state.greetingIdx = (state.greetingIdx + 1) % gList.length; renderGreetingsSlider(); }
   const oList = state.offers?.length ? state.offers : DEFAULT_OFFERS;
   if (oList.length > 1) { state.offerIdx = (state.offerIdx + 1) % oList.length; renderOffersSlider(); }
   const stList = getStores();
-  if (stList.length > 1) { state.homeStoreIdx = (state.homeStoreIdx + 1) % stList.length; renderHomeView(); }
+  if (stList.length > 1) { state.homeStoreIdx = (state.homeStoreIdx + 1) % stList.length; renderHomeSpotlight(); }
 }, 5200);
 
 function setMode(mode, id = null){
@@ -2640,7 +2709,7 @@ function startListeners(){
         saveGreetingsLocal();
         if (state.mode === 'home') renderGreetingsSlider();
       }
-    }, () => {});
+    }, err => console.warn('greetings listener:', err));
   } catch (_) {}
 
   try {
@@ -2650,7 +2719,7 @@ function startListeners(){
         saveOffersLocal();
         if (state.mode === 'home') renderOffersSlider();
       }
-    }, () => {});
+    }, err => console.warn('offers listener:', err));
   } catch (_) {}
 
   try {
@@ -2832,6 +2901,17 @@ const blobToURL = b => new Promise((res, rej) => { const r = new FileReader(); r
 async function shrink(file, maxSide=900, quality=0.72, budget=750000){
   const bmp = await createImageBitmap(file);
   for (const [m, q] of [[maxSide, quality],[720, .62],[560, .52]]){
+    const k = Math.min(1, m / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+    const url = await blobToURL(await new Promise(r => c.toBlob(r, 'image/jpeg', q)));
+    if (url.length <= budget) return url;
+  }
+  throw new Error('حجم الصورة كبير جداً.');
+}
+async function shrinkMedia(file, budget = MEDIA_IMG_BUDGET){
+  const bmp = await createImageBitmap(file);
+  for (const [m, q] of [[1000,.74],[900,.68],[800,.62],[720,.56],[640,.5],[560,.45],[480,.4]]){
     const k = Math.min(1, m / Math.max(bmp.width, bmp.height));
     const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
