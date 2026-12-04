@@ -33,14 +33,19 @@ Checks: `npm run typecheck`, `npm run lint`, `npm run build`.
 3. Deploy. Then point the domain at Vercel and turn the old Netlify site off.
 4. After the old site is off, deploy the Firebase rules (they block the old site's direct browser access on purpose):
    ```bash
-   npx firebase-tools deploy --only firestore:rules,storage --project fayhaa-c5ff9
+   npx firebase-tools deploy --only firestore:rules --project fayhaa-c5ff9
    ```
-   The index can be deployed any time — it is needed by the per-store order board:
-   ```bash
-   npx firebase-tools deploy --only firestore:indexes --project fayhaa-c5ff9
-   ```
+   The app needs no composite index: every query uses Firestore's automatic single-field indexes, so it runs
+   on the free Spark plan as-is. `firestore.indexes.json` lists one optional index (orders by store and date) that
+   would let the store-scoped order queries move back into Firestore if order volume grows; `storage.rules` only
+   matters if Storage is enabled later.
 
-## Moving images out of Firestore
+## Free plan notes
+
+Everything runs on Firebase's free Spark plan and Vercel's Hobby plan: no Cloud Storage, no composite indexes,
+no paid services. Pages are cached on the server, so the large image data in Firestore is read rarely.
+
+## Moving images out of Firestore (optional, needs the Blaze plan)
 
 Most of the product data (~20 MB) is base64 images inside the documents, which makes every cold read slow.
 Once Cloud Storage is enabled in the Firebase console (Build → Storage; needs the Blaze plan):

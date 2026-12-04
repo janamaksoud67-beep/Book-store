@@ -57,16 +57,17 @@ export function useLiveOrders(initial: Order[], scope: { all: boolean; storeIds:
         const col = fs.collection(db, 'bs_orders');
         const queries = scopeKey === '*'
           ? [fs.query(col, fs.where('createdAtMs', '>=', since), fs.orderBy('createdAtMs', 'desc'), fs.limit(1000))]
-          : scopeKey.split(',').filter(Boolean).map(id => fs.query(col, fs.where('storeId', '==', id), fs.where('createdAtMs', '>=', since), fs.orderBy('createdAtMs', 'desc'), fs.limit(500)));
+          // Equality-only per store (no composite index on the project); the 14-day window is applied below.
+          : scopeKey.split(',').filter(Boolean).map(id => fs.query(col, fs.where('storeId', '==', id)));
         const buckets = new Map<number, Order[]>();
         queries.forEach((q, i) => {
           let first = true;
           unsubs.push(fs.onSnapshot(q, snap => {
-            buckets.set(i, snap.docs.map(d => parseOrder(d.id, d.data())));
+            buckets.set(i, snap.docs.map(d => parseOrder(d.id, d.data())).filter(o => o.createdAtMs >= since));
             const merged = [...buckets.values()].flat().sort((a, b) => b.createdAtMs - a.createdAtMs);
             setOrders(merged);
             setLive(true);
-            if (!first && snap.docChanges().some(c => c.type === 'added' && !c.doc.metadata.hasPendingWrites)) {
+            if (!first && snap.docChanges().some(c => c.type === 'added' && !c.doc.metadata.hasPendingWrites && Number(c.doc.get('createdAtMs')) >= since)) {
               beep(); navigator.vibrate?.([120, 60, 120]);
               if (document.hidden) document.title = '🔔 ' + baseTitle;
               onNewRef.current();
