@@ -167,6 +167,15 @@ a{color:inherit}
 
 .media-slider{position:relative;border-radius:20px;overflow:hidden;border:1.5px solid var(--line);background:var(--paper-2);box-shadow:var(--shadow);aspect-ratio:16/7;max-height:290px}
 @media (max-width:640px){.media-slider{aspect-ratio:16/9;max-height:215px}}
+.media-slider[data-size="small"]{aspect-ratio:16/5;max-height:170px}
+.media-slider[data-size="large"]{aspect-ratio:16/9;max-height:430px}
+.media-slider[data-size="xl"]{aspect-ratio:4/3;max-height:560px}
+@media (max-width:640px){
+  .media-slider[data-size="small"]{aspect-ratio:16/6;max-height:140px}
+  .media-slider[data-size="large"]{aspect-ratio:4/3;max-height:320px}
+  .media-slider[data-size="xl"]{aspect-ratio:1/1;max-height:420px}
+}
+.media-slider[data-fit="contain"] .media-slide img{object-fit:contain}
 .media-stack{position:absolute;inset:0}
 .media-slide{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:1;pointer-events:none;transition:opacity 0s linear .85s}
 .media-slide.on{opacity:1;z-index:2;pointer-events:auto;transition:opacity .85s ease}
@@ -820,8 +829,13 @@ footer{margin-top:20px;padding:18px 0;border-top:1px solid var(--line);text-alig
       <h2>✨ اختيار المنتجات المختارة في Home</h2>
       <button class="icon-btn" type="button" data-close aria-label="X">✕</button>
     </div>
-    <p class="hint">حدّد المنتجات التي تريد ظهورها لكل الزبائن في قسم «منتجات مختارة» (إذا لم تحدد شيئاً، تظهر منتجات مختارة تلقائياً).</p>
-    <div id="featuredCandidateList" style="display:grid;gap:8px;max-height:55dvh;overflow-y:auto"></div>
+    <p class="hint">اختر المتجر ثم حدّد منتجاته (يمكنك التنقل بين المتاجر واختيار من كل متجر). إذا لم تحدد شيئاً يظهر عرض تلقائي.</p>
+    <div class="row2">
+      <div class="field"><label for="featStoreSel">المتجر</label><select id="featStoreSel"></select></div>
+      <div class="field"><label for="featSearch">بحث</label><input id="featSearch" type="search" placeholder="اسم المنتج أو القسم..."></div>
+    </div>
+    <div class="hint" id="featCount"></div>
+    <div id="featuredCandidateList" style="display:grid;gap:8px;max-height:50dvh;overflow-y:auto"></div>
     <div class="dlg-actions">
       <button class="btn" type="button" id="saveFeaturedSelectionBtn">حفظ الاختيار للجميع</button>
       <button class="btn btn--ghost" type="button" id="clearFeaturedSelectionBtn">تلقائي (إلغاء التخصيص)</button>
@@ -848,6 +862,10 @@ footer{margin-top:20px;padding:18px 0;border-top:1px solid var(--line);text-alig
       <h2>🎉 صور المعايدات في Home</h2>
       <button class="icon-btn" type="button" data-close aria-label="X">✕</button>
     </div>
+    <div class="row2" style="background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px">
+      <div class="field"><label for="grSizeSel">📐 حجم الصور (لكل الزبائن)</label><select id="grSizeSel"><option value="small">صغير</option><option value="medium">متوسط</option><option value="large">كبير</option><option value="xl">كبير جداً</option></select></div>
+      <div class="field"><label for="grFitSel">🖼 طريقة عرض الصورة</label><select id="grFitSel"><option value="cover">ملء المساحة (قد تُقص الأطراف)</option><option value="contain">الصورة كاملة بدون قص</option></select></div>
+    </div>
     <form id="greetingForm" style="display:grid;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px">
       <div class="field"><label for="grTitle">عنوان المعايدة</label><input id="grTitle" required placeholder="مثال: كل عام وأنتم بخير"></div>
       <div class="field"><label for="grSub">وصف قصير (اختياري)</label><input id="grSub" placeholder="مثال: أجمل التمنيات من Fayhaa"></div>
@@ -857,7 +875,7 @@ footer{margin-top:20px;padding:18px 0;border-top:1px solid var(--line);text-alig
       </div>
       <div class="pvs" id="grPv"></div>
       <p class="msg" id="grMsg" role="alert"></p>
-      <button class="btn btn--sm" type="submit" id="grSave">نشر المعايدة لكل الزبائن</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--sm" type="submit" id="grSave">نشر المعايدة لكل الزبائن</button><button class="btn btn--ghost btn--sm" type="button" id="grCancelEdit" hidden>إلغاء التعديل</button></div>
     </form>
     <div id="greetingsManageList"></div>
   </div>
@@ -870,6 +888,10 @@ footer{margin-top:20px;padding:18px 0;border-top:1px solid var(--line);text-alig
       <h2>🔥 صور العروض في Home</h2>
       <button class="icon-btn" type="button" data-close aria-label="X">✕</button>
     </div>
+    <div class="row2" style="background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px">
+      <div class="field"><label for="ofSizeSel">📐 حجم الصور (لكل الزبائن)</label><select id="ofSizeSel"><option value="small">صغير</option><option value="medium">متوسط</option><option value="large">كبير</option><option value="xl">كبير جداً</option></select></div>
+      <div class="field"><label for="ofFitSel">🖼 طريقة عرض الصورة</label><select id="ofFitSel"><option value="cover">ملء المساحة (قد تُقص الأطراف)</option><option value="contain">الصورة كاملة بدون قص</option></select></div>
+    </div>
     <form id="offerForm" style="display:grid;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px">
       <div class="field"><label for="ofTitle">عنوان العرض</label><input id="ofTitle" required placeholder="مثال: خصومات نهاية الأسبوع"></div>
       <div class="field"><label for="ofSub">تفاصيل العرض (اختياري)</label><input id="ofSub" placeholder="مثال: توصيل سريع داخل طرابلس"></div>
@@ -879,7 +901,7 @@ footer{margin-top:20px;padding:18px 0;border-top:1px solid var(--line);text-alig
       </div>
       <div class="pvs" id="ofPv"></div>
       <p class="msg" id="ofMsg" role="alert"></p>
-      <button class="btn btn--sm" type="submit" id="ofSave">نشر العرض لكل الزبائن</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--sm" type="submit" id="ofSave">نشر العرض لكل الزبائن</button><button class="btn btn--ghost btn--sm" type="button" id="ofCancelEdit" hidden>إلغاء التعديل</button></div>
     </form>
     <div id="offersManageList"></div>
   </div>
@@ -1417,6 +1439,13 @@ const mapsUrl = l => `https://www.google.com/maps?q=${l.lat},${l.lng}`;
 const stKey = s => s === 'قيد التجهيز' ? 'prep' : s === 'جاهزة' ? 'prep' : s === 'في الطريق' ? 'prep' : s === 'مكتمل' ? 'done' : s === 'ملغى' ? 'cancel' : 'new';
 const stLabel = (L, s) => s === 'جاهزة' ? tr(L, 'stReady') : s === 'في الطريق' ? tr(L, 'stRoad') : tr(L, {new:'stNew', prep:'stPrep', done:'stDone', cancel:'stCancel'}[stKey(s)]);
 
+function normMediaCfg(c){
+  const ok = (v, arr, d) => arr.includes(v) ? v : d;
+  const f = x => ({ size: ok(x?.size, ['small','medium','large','xl'], 'medium'), fit: ok(x?.fit, ['cover','contain'], 'cover') });
+  return { g: f(c?.g), o: f(c?.o) };
+}
+function saveMediaCfg(){ storeLS.set('fayhaa_media_cfg_v1', state.mediaCfg); }
+
 const FAST_STORES_KEY = 'fayhaa_stores_fast_v1';
 const initialFastStores = storeLS.get(FAST_STORES_KEY, []);
 
@@ -1426,10 +1455,12 @@ const state = {
   loadedStoreIds: new Set(),
   featuredSampleBooks: storeLS.get('fayhaa_home_sample_v1', []),
   featuredItemIds: storeLS.get('fayhaa_featured_ids_v1', []),
+  featuredChecked: false,
   loadingStoreId: null,
   dbGlobal: storeLS.get('fayhaa_global_v1', []),
   greetings: storeLS.get('fayhaa_greetings_v1', DEFAULT_GREETINGS),
   offers: storeLS.get('fayhaa_offers_v1', DEFAULT_OFFERS),
+  mediaCfg: normMediaCfg(storeLS.get('fayhaa_media_cfg_v1', null)),
   greetingIdx: 0,
   offerIdx: 0,
   homeStoreIdx: 0,
@@ -1622,13 +1653,13 @@ function jsonBytes(v){
   try { return new Blob([JSON.stringify(v)]).size; } catch (_) { return JSON.stringify(v).length * 2; }
 }
 
-async function publishSharedList(docId, list){
+async function publishSharedList(docId, list, extra = {}){
   if (!fb) return { ok: false, list, trimmed: 0, error: tr(langOf(null), 'noDb') };
   const out = list.slice();
   let trimmed = 0;
   while (out.length > 1 && jsonBytes(out) > DOC_SAFE_BYTES) { out.pop(); trimmed++; }
   try {
-    await fb.F.setDoc(fb.F.doc(fb.db, CONFIG_COL, docId), { list: out, updatedAtMs: Date.now(), updatedAt: fb.F.serverTimestamp() });
+    await fb.F.setDoc(fb.F.doc(fb.db, CONFIG_COL, docId), { list: out, ...extra, updatedAtMs: Date.now(), updatedAt: fb.F.serverTimestamp() });
     return { ok: true, list: out, trimmed };
   } catch (err) {
     console.error(err);
@@ -1637,7 +1668,7 @@ async function publishSharedList(docId, list){
 }
 async function commitMediaList(kind){
   const isG = kind === 'g';
-  const res = await publishSharedList(isG ? 'greetings' : 'offers', isG ? state.greetings : state.offers);
+  const res = await publishSharedList(isG ? 'greetings' : 'offers', isG ? state.greetings : state.offers, state.mediaCfg[kind]);
   if (res.ok && res.trimmed) {
     if (isG) { state.greetings = res.list; state.greetingIdx = 0; saveGreetingsLocal(); renderGreetingsSlider(); renderMediaManageList('#greetingsManageList', state.greetings, 'data-del-greeting'); }
     else { state.offers = res.list; state.offerIdx = 0; saveOffersLocal(); renderOffersSlider(); renderMediaManageList('#offersManageList', state.offers, 'data-del-offer'); }
@@ -1659,6 +1690,8 @@ function renderSliderBox(boxId, list, idx, prefix){
   const box = $(boxId); if (!box) return;
   const arr = (Array.isArray(list) && list.length) ? list : (prefix === 'g' ? DEFAULT_GREETINGS : DEFAULT_OFFERS);
   const curIdx = (idx >= 0 && idx < arr.length) ? idx : 0;
+  const mcfg = (state.mediaCfg && state.mediaCfg[prefix]) || {};
+  box.dataset.size = mcfg.size || 'medium'; box.dataset.fit = mcfg.fit || 'cover';
   const sig = arr.map(x => [x.id, x.title || '', x.sub || '', imgSig(x.image)].join('|')).join('~');
   if (box.dataset.sig !== sig) {
     const slides = arr.map((cur, i) => {
@@ -1724,20 +1757,89 @@ $('#offersSlider').addEventListener('click', e => handleSliderClick(e, 'o'));
 
 function renderMediaManageList(listId, arr, delAttr){
   const box = $(listId); if (!box) return;
-  box.innerHTML = arr.length ? arr.map(g => `<div class="my-row"><div style="display:flex;align-items:center;gap:10px"><div class="thumb">${g.image ? `<img src="${esc(g.image)}" alt="">` : `<div style="height:100%;display:grid;place-items:center">✨</div>`}</div><div><strong>${esc(g.title)}</strong><div class="hint">${esc(g.sub || '')}</div></div></div><button class="btn btn--ghost btn--sm" type="button" ${delAttr}="${esc(g.id)}" style="border-color:var(--bad);color:var(--bad)">حذف</button></div>`).join('') : '<p class="hint">لا توجد عناصر بعد.</p>';
+  const editAttr = delAttr.replace('-del-', '-edit-');
+  box.innerHTML = arr.length ? arr.map(g => `<div class="my-row"><div style="display:flex;align-items:center;gap:10px"><div class="thumb">${g.image ? `<img src="${esc(g.image)}" alt="">` : `<div style="height:100%;display:grid;place-items:center">✨</div>`}</div><div><strong>${esc(g.title)}</strong><div class="hint">${esc(g.sub || '')}</div></div></div><div style="display:flex;gap:6px"><button class="btn btn--ghost btn--sm" type="button" ${editAttr}="${esc(g.id)}">تعديل</button><button class="btn btn--ghost btn--sm" type="button" ${delAttr}="${esc(g.id)}" style="border-color:var(--bad);color:var(--bad)">حذف</button></div></div>`).join('') : '<p class="hint">لا توجد عناصر بعد.</p>';
 }
-function openGreetingsDlg(){
+
+const MEDIA_UI = {
+  g: { label: 'المعايدة', dlg: '#greetingsDlg', manage: '#greetingsManageList', del: 'data-del-greeting', edit: 'data-edit-greeting', defId: 'gr_default_1', pre: 'gr_', saveTxt: 'نشر المعايدة لكل الزبائن',
+       ids: { title: '#grTitle', sub: '#grSub', url: '#grUrl', file: '#grFile', pv: '#grPv', msg: '#grMsg', save: '#grSave', cancel: '#grCancelEdit', size: '#grSizeSel', fit: '#grFitSel' } },
+  o: { label: 'العرض', dlg: '#offersDlg', manage: '#offersManageList', del: 'data-del-offer', edit: 'data-edit-offer', defId: 'of_default_1', pre: 'of_', saveTxt: 'نشر العرض لكل الزبائن',
+       ids: { title: '#ofTitle', sub: '#ofSub', url: '#ofUrl', file: '#ofFile', pv: '#ofPv', msg: '#ofMsg', save: '#ofSave', cancel: '#ofCancelEdit', size: '#ofSizeSel', fit: '#ofFitSel' } }
+};
+const editingMedia = { g: null, o: null };
+const editKeep = { g: '', o: '' };
+const mediaList = k => k === 'g' ? state.greetings : state.offers;
+const setMediaList = (k, v) => { if (k === 'g') state.greetings = v; else state.offers = v; };
+const getDrafts = k => k === 'g' ? draftGreetingImgs : draftOfferImgs;
+const setDrafts = (k, v) => { if (k === 'g') draftGreetingImgs = v; else draftOfferImgs = v; };
+const saveMediaLocal = k => k === 'g' ? saveGreetingsLocal() : saveOffersLocal();
+const renderMediaSlider = k => k === 'g' ? renderGreetingsSlider() : renderOffersSlider();
+const renderMediaManage = k => renderMediaManageList(MEDIA_UI[k].manage, mediaList(k), MEDIA_UI[k].del);
+
+function applyMediaSnapshot(k, snap){
+  if (!snap.exists()) return;
+  const d = snap.data() || {};
+  if (Array.isArray(d.list) && d.list.length) { setMediaList(k, d.list); saveMediaLocal(k); }
+  if (d.size || d.fit) { state.mediaCfg = normMediaCfg({ ...state.mediaCfg, [k]: { size: d.size, fit: d.fit } }); saveMediaCfg(); }
+  if (state.mode === 'home') renderMediaSlider(k);
+}
+
+function resetMediaForm(k){
+  const u = MEDIA_UI[k].ids;
+  editingMedia[k] = null; editKeep[k] = ''; setDrafts(k, []);
+  $(u.title).value = ''; $(u.sub).value = ''; $(u.file).value = ''; $(u.url).value = ''; $(u.pv).innerHTML = ''; $(u.msg).textContent = '';
+  $(u.save).textContent = MEDIA_UI[k].saveTxt; $(u.cancel).hidden = true;
+}
+function openMediaDlg(k){
   if (!canManageAny()) return toast('متاح للإدارة وأصحاب المتاجر');
-  draftGreetingImgs = []; $('#grTitle').value = ''; $('#grSub').value = ''; $('#grFile').value = ''; $('#grUrl').value = ''; $('#grPv').innerHTML = ''; $('#grMsg').textContent = '';
-  renderMediaManageList('#greetingsManageList', state.greetings, 'data-del-greeting');
-  $('#greetingsDlg').showModal();
+  resetMediaForm(k);
+  const cfg = state.mediaCfg[k], u = MEDIA_UI[k].ids;
+  $(u.size).value = cfg.size; $(u.fit).value = cfg.fit;
+  renderMediaManage(k);
+  $(MEDIA_UI[k].dlg).showModal();
 }
-function openOffersDlg(){
-  if (!canManageAny()) return toast('متاح للإدارة وأصحاب المتاجر');
-  draftOfferImgs = []; $('#ofTitle').value = ''; $('#ofSub').value = ''; $('#ofFile').value = ''; $('#ofUrl').value = ''; $('#ofPv').innerHTML = ''; $('#ofMsg').textContent = '';
-  renderMediaManageList('#offersManageList', state.offers, 'data-del-offer');
-  $('#offersDlg').showModal();
+function openGreetingsDlg(){ openMediaDlg('g'); }
+function openOffersDlg(){ openMediaDlg('o'); }
+
+function startEditMedia(k, id){
+  const item = mediaList(k).find(x => x.id === id); if (!item) return;
+  const u = MEDIA_UI[k].ids;
+  resetMediaForm(k);
+  editingMedia[k] = id; editKeep[k] = item.image || '';
+  $(u.title).value = item.title || ''; $(u.sub).value = item.sub || '';
+  if (item.image && !String(item.image).startsWith('data:')) $(u.url).value = item.image;
+  $(u.pv).innerHTML = item.image ? `<div class="pv"><img src="${esc(item.image)}" alt=""></div>` : '';
+  $(u.save).textContent = 'حفظ التعديل ونشره'; $(u.cancel).hidden = false;
+  $(u.msg).textContent = 'أنت تعدّل عنصراً موجوداً — اختر صورة جديدة لاستبدالها أو اترك الصورة كما هي.';
+  try { $(u.title).scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {}
 }
+
+async function submitMedia(k){
+  if (!canManageAny()) return;
+  const u = MEDIA_UI[k].ids, pre = MEDIA_UI[k].pre;
+  const title = $(u.title).value.trim(), sub = $(u.sub).value.trim(), urlVal = $(u.url).value.trim();
+  if (!title) return;
+  const drafts = getDrafts(k), editId = editingMedia[k];
+  const pics = drafts.length ? drafts.slice() : (urlVal ? [urlVal] : [editId ? editKeep[k] : '']);
+  let list = mediaList(k).slice();
+  const at = editId ? list.findIndex(x => x.id === editId) : -1;
+  if (at >= 0) {
+    list[at] = { ...list[at], title, sub, image: pics[0] };
+    const extra = pics.slice(1).map((img, i) => ({ id: pre + Date.now() + '_' + (i + 1), title: `${title} (${i + 2})`, sub, image: img }));
+    list.splice(at + 1, 0, ...extra);
+  } else {
+    const entries = pics.map((img, idx) => ({ id: pre + Date.now() + '_' + idx, title: pics.length > 1 ? `${title} (${idx + 1})` : title, sub, image: img }));
+    list = [...entries, ...list.filter(x => x.id !== MEDIA_UI[k].defId)];
+  }
+  setMediaList(k, list.slice(0, 12));
+  if (k === 'g') state.greetingIdx = 0; else state.offerIdx = 0;
+  saveMediaLocal(k); renderMediaSlider(k); renderMediaManage(k);
+  const res = await commitMediaList(k);
+  resetMediaForm(k); renderMediaManage(k);
+  reportPublish(res, MEDIA_UI[k].label, u.msg);
+}
+
 $('#greetingsBtn').addEventListener('click', openGreetingsDlg);
 $('#manageGreetingsQuickBtn').addEventListener('click', openGreetingsDlg);
 $('#offersBtn').addEventListener('click', openOffersDlg);
@@ -1764,93 +1866,122 @@ $('#ofFile').addEventListener('change', async e => {
 });
 $('#ofPv').addEventListener('click', e => { const b = e.target.closest('[data-rm-draft]'); if (b) { draftOfferImgs.splice(+b.dataset.rmDraft, 1); renderDraftPvs('#ofPv', draftOfferImgs); } });
 
-$('#greetingForm').addEventListener('submit', async e => {
-  e.preventDefault(); if (!canManageAny()) return;
-  const title = $('#grTitle').value.trim(), sub = $('#grSub').value.trim(), urlVal = $('#grUrl').value.trim();
-  if (!title) return;
-  const pics = draftGreetingImgs.length ? draftGreetingImgs : (urlVal ? [urlVal] : ['']);
-  const newEntries = pics.map((img, idx) => ({ id: 'gr_' + Date.now() + '_' + idx, title: pics.length > 1 ? `${title} (${idx + 1})` : title, sub, image: img }));
-  state.greetings = [...newEntries, ...state.greetings.filter(x => x.id !== 'gr_default_1')].slice(0, 12);
-  state.greetingIdx = 0;
-  saveGreetingsLocal(); renderGreetingsSlider(); renderMediaManageList('#greetingsManageList', state.greetings, 'data-del-greeting');
-  const pubRes = await commitMediaList('g');
-  draftGreetingImgs = []; $('#grTitle').value = ''; $('#grSub').value = ''; $('#grUrl').value = ''; $('#grPv').innerHTML = '';
-  reportPublish(pubRes, 'المعايدة', '#grMsg');
-});
-$('#greetingsManageList').addEventListener('click', async e => {
-  const btn = e.target.closest('[data-del-greeting]'); if (!btn) return;
-  state.greetings = state.greetings.filter(x => x.id !== btn.dataset.delGreeting);
-  if (!state.greetings.length) state.greetings = [...DEFAULT_GREETINGS];
-  saveGreetingsLocal(); renderGreetingsSlider(); renderMediaManageList('#greetingsManageList', state.greetings, 'data-del-greeting');
-  const delRes = await commitMediaList('g');
-  if (delRes.ok) toast('تم التحديث'); else reportPublish(delRes, 'التحديث', '#grMsg');
+$('#greetingForm').addEventListener('submit', e => { e.preventDefault(); submitMedia('g'); });
+$('#offerForm').addEventListener('submit', e => { e.preventDefault(); submitMedia('o'); });
+
+['g', 'o'].forEach(k => {
+  const ui = MEDIA_UI[k], u = ui.ids;
+  $(u.cancel).addEventListener('click', () => resetMediaForm(k));
+
+  $(ui.manage).addEventListener('click', async e => {
+    const ed = e.target.closest(`[${ui.edit}]`);
+    if (ed) { startEditMedia(k, ed.getAttribute(ui.edit)); return; }
+    const btn = e.target.closest(`[${ui.del}]`); if (!btn) return;
+    const id = btn.getAttribute(ui.del);
+    let list = mediaList(k).filter(x => x.id !== id);
+    if (!list.length) list = [...(k === 'g' ? DEFAULT_GREETINGS : DEFAULT_OFFERS)];
+    setMediaList(k, list);
+    if (editingMedia[k] === id) resetMediaForm(k);
+    if (k === 'g') state.greetingIdx = 0; else state.offerIdx = 0;
+    saveMediaLocal(k); renderMediaSlider(k); renderMediaManage(k);
+    const res = await commitMediaList(k);
+    if (res.ok) toast('تم التحديث'); else reportPublish(res, 'التحديث', u.msg);
+  });
+
+  const onCfgChange = async () => {
+    state.mediaCfg = normMediaCfg({ ...state.mediaCfg, [k]: { size: $(u.size).value, fit: $(u.fit).value } });
+    saveMediaCfg(); renderMediaSlider(k);
+    const res = await commitMediaList(k);
+    if (res.ok) toast('تم تطبيق الحجم لجميع الزبائن ✓'); else reportPublish(res, 'الإعداد', u.msg);
+  };
+  $(u.size).addEventListener('change', onCfgChange);
+  $(u.fit).addEventListener('change', onCfgChange);
 });
 
-$('#offerForm').addEventListener('submit', async e => {
-  e.preventDefault(); if (!canManageAny()) return;
-  const title = $('#ofTitle').value.trim(), sub = $('#ofSub').value.trim(), urlVal = $('#ofUrl').value.trim();
-  if (!title) return;
-  const pics = draftOfferImgs.length ? draftOfferImgs : (urlVal ? [urlVal] : ['']);
-  const newEntries = pics.map((img, idx) => ({ id: 'of_' + Date.now() + '_' + idx, title: pics.length > 1 ? `${title} (${idx + 1})` : title, sub, image: img }));
-  state.offers = [...newEntries, ...state.offers.filter(x => x.id !== 'of_default_1')].slice(0, 12);
-  state.offerIdx = 0;
-  saveOffersLocal(); renderOffersSlider(); renderMediaManageList('#offersManageList', state.offers, 'data-del-offer');
-  const pubRes = await commitMediaList('o');
-  draftOfferImgs = []; $('#ofTitle').value = ''; $('#ofSub').value = ''; $('#ofUrl').value = ''; $('#ofPv').innerHTML = '';
-  reportPublish(pubRes, 'العرض', '#ofMsg');
-});
-$('#offersManageList').addEventListener('click', async e => {
-  const btn = e.target.closest('[data-del-offer]'); if (!btn) return;
-  state.offers = state.offers.filter(x => x.id !== btn.dataset.delOffer);
-  if (!state.offers.length) state.offers = [...DEFAULT_OFFERS];
-  saveOffersLocal(); renderOffersSlider(); renderMediaManageList('#offersManageList', state.offers, 'data-del-offer');
-  const delRes = await commitMediaList('o');
-  if (delRes.ok) toast('تم التحديث'); else reportPublish(delRes, 'التحديث', '#ofMsg');
-});
-
-/* اختيار المنتجات المختارة للزبائن */
-async function openFeaturedPickerDlg(){
-  if (!canManageAny()) return toast('متاح للإدارة وأصحاب المتاجر');
-  if (fb && !state.featuredSampleBooks.length) {
-    try {
-      const snap = await fb.F.getDocs(fb.F.query(fb.F.collection(fb.db, BOOKS_COL), fb.F.limit(40)));
-      state.featuredSampleBooks = snap.docs.map(d => ({ id: d.id, images: [], ...d.data() }));
-    } catch (_) {}
+/* اختيار المنتجات المختارة للزبائن: اختيار من أي متجر + بحث، وتحميل المنتجات المحددة للجميع */
+let featDraft = new Set();
+function updateFeatCount(){
+  const el = $('#featCount'); if (!el) return;
+  el.textContent = featDraft.size ? `المنتجات المحددة: ${featDraft.size}` : 'لم تحدد شيئاً — سيظهر عرض تلقائي';
+}
+async function renderFeaturedCandidates(){
+  const sid = $('#featStoreSel').value, box = $('#featuredCandidateList');
+  if (!sid) { box.innerHTML = '<p class="hint">لا توجد متاجر.</p>'; updateFeatCount(); return; }
+  if (!state.storeBooksMap[sid]) {
+    box.innerHTML = '<p class="hint">جارٍ تحميل منتجات المتجر…</p>';
+    await ensureStoreBooksLoaded(sid);
+    if ($('#featStoreSel').value !== sid) return;
   }
-  const candidates = getBooks();
-  const box = $('#featuredCandidateList');
-  box.innerHTML = candidates.length ? candidates.map(b => {
-    const st = getStoreById(b.storeId);
-    const checked = state.featuredItemIds.includes(b.id) ? 'checked' : '';
-    return `<label class="my-row" style="margin:0;cursor:pointer">
-      <span style="display:flex;align-items:center;gap:8px">
-        <input type="checkbox" data-feat-id="${esc(b.id)}" ${checked} style="width:18px;height:18px;accent-color:var(--bur)">
-        <span><strong>${esc(b.title)}</strong> <span class="hint">(${esc(st?.name || '')})</span></span>
+  const q = norm($('#featSearch').value);
+  const items = (state.storeBooksMap[sid] || []).filter(b => !q || norm((b.title || '') + ' ' + (b.category || '')).includes(q));
+  box.innerHTML = items.length ? items.map(b => `<label class="my-row" style="margin:0;cursor:pointer">
+      <span style="display:flex;align-items:center;gap:8px;min-width:0">
+        <input type="checkbox" data-feat-id="${esc(b.id)}" ${featDraft.has(b.id) ? 'checked' : ''} style="width:18px;height:18px;accent-color:var(--bur);flex:none">
+        <span><strong>${esc(b.title)}</strong> <span class="hint">(${esc(b.category || 'عام')}${b.available === false ? ' • غير متوفر' : ''})</span></span>
       </span>
       <strong>${b.price != null ? usd(b.price) : '—'}</strong>
-    </label>`;
-  }).join('') : '<p class="hint">لا توجد منتجات متاحة بعد.</p>';
-  $('#pickFeaturedDlg').showModal();
+    </label>`).join('') : '<p class="hint">لا توجد منتجات مطابقة في هذا المتجر.</p>';
+  updateFeatCount();
 }
+async function openFeaturedPickerDlg(){
+  if (!canManageAny()) return toast('متاح للإدارة وأصحاب المتاجر');
+  featDraft = new Set(state.featuredItemIds || []);
+  const stores = state.isSuperAdmin ? state.dbStores : state.dbStores.filter(s => state.ownedStoreIds.includes(s.id));
+  $('#featStoreSel').innerHTML = stores.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+  $('#featSearch').value = '';
+  $('#pickFeaturedDlg').showModal();
+  await renderFeaturedCandidates();
+}
+$('#featStoreSel').addEventListener('change', renderFeaturedCandidates);
+$('#featSearch').addEventListener('input', renderFeaturedCandidates);
+$('#featuredCandidateList').addEventListener('change', e => {
+  const cb = e.target.closest('[data-feat-id]'); if (!cb) return;
+  if (cb.checked) featDraft.add(cb.dataset.featId); else featDraft.delete(cb.dataset.featId);
+  updateFeatCount();
+});
 $('#pickFeaturedBtn').addEventListener('click', openFeaturedPickerDlg);
 $('#pickFeaturedQuickBtn').addEventListener('click', openFeaturedPickerDlg);
 
+/* يجلب المنتجات المختارة بمعرّفاتها حتى لو لم تكن من العينة الأولى، فتظهر عند كل الزبائن */
+async function ensureFeaturedLoaded(){
+  try {
+    const ids = state.featuredItemIds || [];
+    if (!ids.length) { state.featuredChecked = true; return; }
+    if (!fb) return;
+    const missing = ids.filter(id => !byId(id)).slice(0, 40);
+    if (missing.length) {
+      const docs = await Promise.all(missing.map(id => fb.F.getDoc(fb.F.doc(fb.db, BOOKS_COL, id)).catch(() => null)));
+      const got = docs.filter(d => d && d.exists()).map(d => ({ id: d.id, images: [], ...d.data() }));
+      const fresh = got.filter(g => !state.featuredSampleBooks.some(x => x.id === g.id));
+      if (fresh.length) {
+        state.featuredSampleBooks = [...state.featuredSampleBooks, ...fresh];
+        storeLS.set('fayhaa_home_sample_v1', state.featuredSampleBooks.slice(0, 60));
+      }
+    }
+    state.featuredChecked = true;
+  } catch (e) { console.warn(e); state.featuredChecked = true; }
+  finally { if (state.mode === 'home') renderHomeView(); }
+}
+
 async function saveFeaturedIds(ids){
-  state.featuredItemIds = ids;
+  state.featuredItemIds = ids; state.featuredChecked = false;
   storeLS.set('fayhaa_featured_ids_v1', ids);
   if (state.mode === 'home') renderHomeView();
-  if (fb) { try { await fb.F.setDoc(fb.F.doc(fb.db, CONFIG_COL, 'featured_items'), { ids, updatedAt: fb.F.serverTimestamp() }); } catch (_) {} }
+  let ok = true, err = '';
+  if (fb) { try { await fb.F.setDoc(fb.F.doc(fb.db, CONFIG_COL, 'featured_items'), { ids, updatedAt: fb.F.serverTimestamp() }); } catch (e) { ok = false; err = errMsg(e); } }
+  ensureFeaturedLoaded();
+  return { ok, err };
 }
 $('#saveFeaturedSelectionBtn').addEventListener('click', async () => {
-  const chosen = [...document.querySelectorAll('[data-feat-id]:checked')].map(el => el.dataset.featId);
-  await saveFeaturedIds(chosen);
+  const chosen = [...featDraft];
+  const r = await saveFeaturedIds(chosen);
   $('#pickFeaturedDlg').close();
-  toast(chosen.length ? `تم نشر ${chosen.length} منتج مختار للجميع` : 'تمت العودة للعرض التلقائي');
+  toast(r.ok ? (chosen.length ? `تم نشر ${chosen.length} منتج مختار للجميع` : 'تمت العودة للعرض التلقائي') : `لم يُنشر للزبائن (${r.err})`);
 });
 $('#clearFeaturedSelectionBtn').addEventListener('click', async () => {
-  await saveFeaturedIds([]);
+  const r = await saveFeaturedIds([]);
   $('#pickFeaturedDlg').close();
-  toast('تم تفعيل العرض التلقائي للمنتجات');
+  toast(r.ok ? 'تم تفعيل العرض التلقائي للمنتجات' : `لم يُنشر للزبائن (${r.err})`);
 });
 
 async function loadHomeSampleBooks(){
@@ -1860,8 +1991,9 @@ async function loadHomeSampleBooks(){
     const snap = await fb.F.getDocs(qSample);
     const items = snap.docs.map(d => ({ id: d.id, images: [], ...d.data() }));
     if (items.length) {
-      state.featuredSampleBooks = items;
-      storeLS.set('fayhaa_home_sample_v1', items);
+      const keep = state.featuredSampleBooks.filter(b => (state.featuredItemIds || []).includes(b.id) && !items.some(x => x.id === b.id));
+      state.featuredSampleBooks = [...items, ...keep];
+      storeLS.set('fayhaa_home_sample_v1', state.featuredSampleBooks.slice(0, 60));
       if (state.mode === 'home') renderHomeView();
     }
   } catch (_) {}
@@ -1880,7 +2012,7 @@ function renderHomeView(){
   let pool = allPool;
   if (Array.isArray(state.featuredItemIds) && state.featuredItemIds.length) {
     const picked = state.featuredItemIds.map(id => allPool.find(b => b.id === id)).filter(Boolean);
-    if (picked.length) pool = picked;
+    pool = picked.length ? picked : (state.featuredChecked ? allPool.slice(0, 14) : []);
   } else {
     pool = allPool.slice(0, 14);
   }
@@ -2703,30 +2835,20 @@ function startListeners(){
   } catch (_) {}
 
   try {
-    unsubGreetings = F.onSnapshot(F.doc(db, CONFIG_COL, 'greetings'), snap => {
-      if (snap.exists() && Array.isArray(snap.data()?.list) && snap.data().list.length) {
-        state.greetings = snap.data().list;
-        saveGreetingsLocal();
-        if (state.mode === 'home') renderGreetingsSlider();
-      }
-    }, err => console.warn('greetings listener:', err));
+    unsubGreetings = F.onSnapshot(F.doc(db, CONFIG_COL, 'greetings'), snap => applyMediaSnapshot('g', snap), err => console.warn('greetings listener:', err));
   } catch (_) {}
 
   try {
-    unsubOffers = F.onSnapshot(F.doc(db, CONFIG_COL, 'offers'), snap => {
-      if (snap.exists() && Array.isArray(snap.data()?.list) && snap.data().list.length) {
-        state.offers = snap.data().list;
-        saveOffersLocal();
-        if (state.mode === 'home') renderOffersSlider();
-      }
-    }, err => console.warn('offers listener:', err));
+    unsubOffers = F.onSnapshot(F.doc(db, CONFIG_COL, 'offers'), snap => applyMediaSnapshot('o', snap), err => console.warn('offers listener:', err));
   } catch (_) {}
 
   try {
     unsubFeaturedCfg = F.onSnapshot(F.doc(db, CONFIG_COL, 'featured_items'), snap => {
       if (snap.exists() && Array.isArray(snap.data()?.ids)) {
         state.featuredItemIds = snap.data().ids; storeLS.set('fayhaa_featured_ids_v1', state.featuredItemIds);
+        state.featuredChecked = false;
         if (state.mode === 'home') renderHomeView();
+        ensureFeaturedLoaded();
       }
     }, () => {});
   } catch (_) {}
@@ -2748,7 +2870,7 @@ async function initFirebase(attempt = 0){
     let db;
     try { db = F.initializeFirestore(fbApp, {localCache: F.persistentLocalCache({tabManager: F.persistentMultipleTabManager()})}); } catch (e) { db = F.getFirestore(fbApp); }
     fb = {F, A: null, db, auth: null};
-    startListeners(); loadHomeSampleBooks(); watchMy(); loadAuth(); recordSiteVisit();
+    startListeners(); loadHomeSampleBooks(); ensureFeaturedLoaded(); watchMy(); loadAuth(); recordSiteVisit();
   } catch (e) {
     console.error(e); fb = null;
     if (attempt < 5) setTimeout(() => initFirebase(attempt + 1), 1500 * (attempt + 1));
