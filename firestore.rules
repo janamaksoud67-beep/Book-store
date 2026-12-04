@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// Fayhaa — Firestore rules for the Next.js app.
+//
+// DEPLOY ONLY AFTER THE OLD STATIC SITE IS RETIRED. The legacy site (legacy/index.html) reads and writes
+// these collections straight from the browser; these rules block that on purpose.
+//   firebase deploy --only firestore:rules,firestore:indexes --project fayhaa-c5ff9
+//
+// Model: every read and write goes through the Next.js server (Admin SDK, which bypasses rules).
+// The only browser access is the staff live order board, which signs in with a server-minted custom
+// token carrying two claims:  fa = super admin (bool),  st = store ids the user may see (list, ≤ 50).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function staff() { return request.auth != null && request.auth.token.firebase.sign_in_provider == 'custom'; }
+    function superAdmin() { return staff() && request.auth.token.fa == true; }
+    function myStore(storeId) { return staff() && request.auth.token.st is list && storeId in request.auth.token.st; }
+
+    // Live order board: read-only, limited to the stores in the token. Status changes go through server actions.
+    match /bs_orders/{orderId} {
+      allow get, list: if superAdmin() || myStore(resource.data.storeId);
+      allow write: if false;
+    }
+
+    // Everything else is server-only.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

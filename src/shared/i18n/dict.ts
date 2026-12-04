@@ -1,0 +1,82 @@
+export type Lang = 'ar' | 'en';
+export type Theme = 'light' | 'dark';
+
+const ar = {
+  brand: 'فيحاء', locSub: 'المتاجر في', locMain: 'طرابلس — لبنان',
+  navHome: 'الرئيسية', navExplore: 'استكشاف', navCart: 'السلة', navOrders: 'طلباتي', navAccount: 'حسابي',
+  navAbout: 'من نحن', navContact: 'تواصل معنا', navStores: 'المتاجر',
+  searchPh: 'ابحث عن متجر، قسم، أو منتج…', search: 'بحث',
+  storesTitle: 'المتاجر', storesSub: 'اختر متجراً وابدأ طلبك — توصيل مباشر في طرابلس',
+  openStore: 'فتح المتجر', noStores: 'لا توجد متاجر متاحة حالياً.', back: 'رجوع',
+  exploreTitle: 'كل المنتجات', exploreSub: 'تصفّح جميع المنتجات المتوفرة عبر المتاجر.',
+  allCats: 'الكل', allStores: 'كل المتاجر', items: 'منتج', noItems: 'لا توجد منتجات مطابقة.',
+  loadMore: 'عرض المزيد', resultsFor: 'نتائج البحث عن', clear: 'مسح',
+  add: 'أضف', addToCart: 'أضف إلى السلة', added: (n: string) => `أُضيف «${n}» إلى السلة`,
+  avail: 'متوفر', out: 'غير متوفر', isNew: 'جديد', ask: 'السعر عند التأكيد', store: 'المتجر', qty: 'الكمية',
+  description: 'الوصف', moreFromStore: 'المزيد من هذا المتجر', viewStore: 'زيارة المتجر', barcode: 'الكود',
+  stOpen: 'مفتوح', stSoon: 'سيفتح قريباً', stClosed: 'مغلق', stUnpaid: 'مغلق مؤقتاً',
+  hoursRange: (o: string, c: string) => `يفتح من ${o} إلى ${c}`,
+  closedHoursRange: (o: string, c: string) => `مغلق الآن — يفتح من ${o} إلى ${c}`,
+  storeNotOpen: 'المتجر لا يستقبل الطلبات حالياً', deliveryByArea: 'توصيل حسب المنطقة', deliveryFrom: 'التوصيل من',
+  cartTitle: 'سلة الطلب', emptyCart: 'السلة فارغة', emptyCartSub: 'تصفّح المتاجر وأضف ما يعجبك.', browseStores: 'تصفّح المتاجر',
+  subtotal: 'مجموع المنتجات', delivery: 'رسوم التوصيل', total: 'الإجمالي', remove: 'إزالة',
+  pending: (n: number) => `${n} عنصر سعره عند التأكيد.`, diffStore: 'السلة فيها منتجات من متجر آخر. تفريغها وإضافة هذا المنتج؟',
+  checkout: 'بيانات التوصيل', name: 'الاسم', phone: 'رقم الهاتف', address: 'العنوان / المنطقة', note: 'ملاحظة (اختياري)',
+  locate: 'حدد موقعي على الخريطة', locating: 'جارٍ تحديد الموقع…', locOk: 'تم تحديد موقعك', locFail: 'تعذّر تحديد الموقع. اكتب العنوان بدلاً من ذلك.',
+  sendApp: 'إرسال الطلب', sendWa: 'إرسال عبر واتساب', sending: 'جارٍ الإرسال…',
+  okApp: (id: string) => `تم إرسال طلبك بنجاح (#${id})`, okWa: 'تم حفظ طلبك، أكمل الإرسال من واتساب.',
+  myOrders: 'طلباتي', noOrders: 'لا توجد طلبات بعد', noOrdersSub: 'طلباتك ستظهر هنا مع حالتها مباشرة.', activeOrders: 'الطلبات الجارية', history: 'السجل',
+  stNew: 'تم استلام طلبك', stPrep: 'جاري تجهيز طلبك', stReady: 'تم تجهيز طلبك', stRoad: 'في الطريق إليك', stDone: 'تم التوصيل', stCancel: 'ملغى',
+  account: 'حسابي', myDetails: 'بياناتي للتوصيل', myDetailsSub: 'تُحفظ على هذا الجهاز فقط لتعبئة الطلب تلقائياً.', save: 'حفظ', saved: 'تم الحفظ',
+  language: 'اللغة', theme: 'المظهر', light: 'فاتح', dark: 'داكن', staffLogin: 'دخول الإدارة والمتاجر', adminPanel: 'لوحة الإدارة',
+  aboutTitle: 'من نحن', contactTitle: 'تواصل معنا', contactSub: 'رسالتك تصل مباشرة إلى إدارة فيحاء.',
+  message: 'رسالتك', send: 'إرسال', sentOk: 'تم إرسال رسالتك، سنعود إليك قريباً.', whatsappUs: 'راسلنا على واتساب',
+  welcome: 'أهلاً بك في فيحاء', retry: 'إعادة المحاولة', errorTitle: 'حدث خطأ', notFound: 'الصفحة غير موجودة', goHome: 'العودة للرئيسية',
+  footer: 'منصة متاجر طرابلس — طلب مباشر وتوصيل.', rights: 'جميع الحقوق محفوظة',
+  wOrder: 'طلب جديد', wNo: 'رقم الطلب', wSub: 'مجموع المنتجات', wDeliv: 'رسوم التوصيل', wTotal: 'الإجمالي', wPend: 'عناصر سعرها عند التأكيد',
+  wCust: 'الزبون', wPhone: 'الهاتف', wAddr: 'العنوان', wMap: 'الموقع على الخريطة', wNote: 'ملاحظة',
+  installApp: 'ثبّت التطبيق', sortNew: 'الأحدث',
+};
+
+type Dict = typeof ar;
+
+const en: Dict = {
+  brand: 'Fayhaa', locSub: 'Stores in', locMain: 'Tripoli — Lebanon',
+  navHome: 'Home', navExplore: 'Explore', navCart: 'Cart', navOrders: 'Orders', navAccount: 'Account',
+  navAbout: 'About us', navContact: 'Contact us', navStores: 'Stores',
+  searchPh: 'Search stores, categories or products…', search: 'Search',
+  storesTitle: 'Stores', storesSub: 'Pick a store and start your order — direct delivery in Tripoli',
+  openStore: 'Open store', noStores: 'No stores available right now.', back: 'Back',
+  exploreTitle: 'All products', exploreSub: 'Browse everything available across the stores.',
+  allCats: 'All', allStores: 'All stores', items: 'items', noItems: 'No matching products.',
+  loadMore: 'Load more', resultsFor: 'Results for', clear: 'Clear',
+  add: 'Add', addToCart: 'Add to cart', added: n => `“${n}” added to cart`,
+  avail: 'In stock', out: 'Out of stock', isNew: 'New', ask: 'Price on confirmation', store: 'Store', qty: 'Quantity',
+  description: 'Description', moreFromStore: 'More from this store', viewStore: 'Visit store', barcode: 'Code',
+  stOpen: 'Open', stSoon: 'Opening soon', stClosed: 'Closed', stUnpaid: 'Temporarily closed',
+  hoursRange: (o, c) => `Open ${o} – ${c}`, closedHoursRange: (o, c) => `Closed now — opens ${o} – ${c}`,
+  storeNotOpen: 'This store is not taking orders right now', deliveryByArea: 'Delivery by area', deliveryFrom: 'Delivery from',
+  cartTitle: 'Your cart', emptyCart: 'Your cart is empty', emptyCartSub: 'Browse the stores and add what you like.', browseStores: 'Browse stores',
+  subtotal: 'Subtotal', delivery: 'Delivery fee', total: 'Total', remove: 'Remove',
+  pending: n => `${n} item(s) priced on confirmation.`, diffStore: 'Your cart has items from another store. Clear it and add this item?',
+  checkout: 'Delivery details', name: 'Name', phone: 'Phone number', address: 'Address / Area', note: 'Note (optional)',
+  locate: 'Share my location', locating: 'Locating…', locOk: 'Location set', locFail: 'Could not get your location. Type your address instead.',
+  sendApp: 'Place order', sendWa: 'Send via WhatsApp', sending: 'Sending…',
+  okApp: id => `Your order was sent (#${id})`, okWa: 'Order saved — finish sending it on WhatsApp.',
+  myOrders: 'My orders', noOrders: 'No orders yet', noOrdersSub: 'Your orders and their live status show up here.', activeOrders: 'Current orders', history: 'History',
+  stNew: 'Order received', stPrep: 'Preparing', stReady: 'Ready', stRoad: 'On the way', stDone: 'Delivered', stCancel: 'Cancelled',
+  account: 'Account', myDetails: 'My delivery details', myDetailsSub: 'Saved on this device only to prefill your orders.', save: 'Save', saved: 'Saved',
+  language: 'Language', theme: 'Theme', light: 'Light', dark: 'Dark', staffLogin: 'Staff & store login', adminPanel: 'Admin panel',
+  aboutTitle: 'About us', contactTitle: 'Contact us', contactSub: 'Your message goes straight to the Fayhaa team.',
+  message: 'Your message', send: 'Send', sentOk: 'Message sent — we will get back to you soon.', whatsappUs: 'Message us on WhatsApp',
+  welcome: 'Welcome to Fayhaa', retry: 'Try again', errorTitle: 'Something went wrong', notFound: 'Page not found', goHome: 'Back to home',
+  footer: 'Tripoli’s stores platform — direct ordering & delivery.', rights: 'All rights reserved',
+  wOrder: 'New order', wNo: 'Order no.', wSub: 'Subtotal', wDeliv: 'Delivery fee', wTotal: 'Total', wPend: 'item(s) priced on confirmation',
+  wCust: 'Customer', wPhone: 'Phone', wAddr: 'Address', wMap: 'Map location', wNote: 'Note',
+  installApp: 'Install app', sortNew: 'Newest',
+};
+
+export const DICT = { ar, en } satisfies Record<Lang, Dict>;
+export type { Dict };
+export const t = (lang: Lang) => DICT[lang] ?? DICT.ar;
+export const dirOf = (lang: Lang) => (lang === 'en' ? 'ltr' : 'rtl');

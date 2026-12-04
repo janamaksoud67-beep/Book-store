@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F7F4">
+<title>لا يوجد اتصال · فيحاء</title>
+<style>
+  /* Self-contained: works with no network (no external CSS, fonts or images). */
+  :root { --ink:#192820; --muted:#4A5F54; --paper:#F3F7F4; --surface:#fff; --primary:#19643E; --soft:rgba(25,100,62,.12); --line:rgba(25,100,62,.16); }
+  @media (prefers-color-scheme: dark) { :root { --ink:#F3F8F5; --muted:#B2C7BC; --paper:#0D1812; --surface:#15251C; --primary:#5EC289; --soft:rgba(94,194,137,.16); --line:rgba(110,185,142,.2); } }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { display: grid; place-items: center; padding: 24px; background: var(--paper); color: var(--ink);
+    font-family: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif; line-height: 1.7; -webkit-font-smoothing: antialiased; overflow: hidden; }
+  body::before { content: ''; position: fixed; width: 80vmax; aspect-ratio: 1; top: -45vmax; inset-inline-end: -30vmax; border-radius: 50%;
+    background: radial-gradient(closest-side, var(--soft), transparent); animation: breathe 8s ease-in-out infinite alternate; z-index: -1; }
+  .card { width: min(420px, 100%); padding: 36px 28px 28px; border-radius: 28px; background: var(--surface); border: 1px solid var(--line);
+    box-shadow: 0 4px 10px rgba(16,24,20,.06), 0 32px 64px -24px rgba(16,24,20,.3); text-align: center; display: grid; gap: 14px; justify-items: center;
+    animation: up .6s cubic-bezier(.16,1,.3,1) both; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 22px; }
+  .mark { width: 38px; height: 38px; border-radius: 12px; background: var(--primary); color: var(--surface); display: grid; place-items: center; }
+  .icon { width: 84px; height: 84px; border-radius: 26px; display: grid; place-items: center; background: var(--soft); color: var(--primary); margin-top: 8px; animation: float 4s ease-in-out infinite; }
+  h1 { font-size: 22px; line-height: 1.35; }
+  p { color: var(--muted); font-size: 15px; max-width: 32ch; }
+  button { margin-top: 6px; min-height: 48px; padding: 0 26px; border: 0; border-radius: 14px; background: var(--primary); color: var(--surface);
+    font: inherit; font-weight: 600; font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: transform .2s; }
+  button:active { transform: scale(.97); }
+  .hint { font-size: 13px; }
+  @keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes float { 50% { transform: translateY(-6px); } }
+  @keyframes breathe { to { transform: scale(1.12); opacity: .7; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } }
+</style>
+</head>
+<body>
+  <main class="card">
+    <span class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5h16v1a3 3 0 0 1-5.33 1.9A3 3 0 0 1 12 13.5a3 3 0 0 1-2.67-1.1A3 3 0 0 1 4 10.5z"/><path d="M5.5 13.5V20h13v-6.5"/><path d="M10 20v-4h4v4"/></svg>
+      </span>
+      فيحاء
+    </span>
+    <span class="icon" aria-hidden="true">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><path d="M19 12.86a10 10 0 0 0-2.01-1.52"/><path d="M2 8.82a15 15 0 0 1 4.18-2.65"/><path d="M22 8.82a15 15 0 0 0-11.29-3.76"/><path d="m2 2 20 20"/></svg>
+    </span>
+    <h1>لا يوجد اتصال بالإنترنت</h1>
+    <p>تحقّق من الشبكة ثم أعد المحاولة. سلّتك محفوظة على جهازك ولن تضيع.</p>
+    <button type="button" onclick="location.reload()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></svg>
+      إعادة المحاولة
+    </button>
+    <span class="hint">You're offline — check your connection and try again.</span>
+  </main>
+  <script>addEventListener('online', function () { location.reload(); });</script>
+</body>
+</html>

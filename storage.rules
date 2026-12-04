@@ -1,0 +1,10 @@
+rules_version = '2';
+// Images are uploaded by the server (Admin SDK) and shown through tokenised download URLs, which do not
+// depend on these rules. No direct browser access is needed.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
