@@ -184,3 +184,7 @@
 .th-color input[type="color"]::-webkit-color-swatch { border: 1px solid var(--line); border-radius: 10px; }
 .th-color span { display: grid; line-height: 1.3; }
 .th-color small { color: var(--muted); font-family: ui-monospace, monospace; }
+.chip-count { font-size: 12px; opacity: .6; margin-inline-start: 6px; }
+.chip--off { opacity: .6; border-style: dashed; }
+.chip--off[aria-pressed="true"] { opacity: 1; }
+.chip-flag { font-size: 11px; margin-inline-start: 6px; padding: 0 6px; border-radius: 6px; background: color-mix(in srgb, var(--text) 10%, transparent); }
