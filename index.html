@@ -34,7 +34,6 @@
   --bad:#a6261b; --bad-bg:rgba(166,38,27,.14);
 }
 
-/* الوضع الكلاسيكي */
 body[data-theme="light"],
 body[data-seasonal="classic"][data-theme="light"]{
   --ink:#1F1A17; --paper:#F2E9DC; --paper-2:#FAF6EF; --bur:#8C3B2E;
@@ -50,7 +49,6 @@ body[data-seasonal="classic"][data-theme="dark"]{
   --banner-bg:linear-gradient(135deg,#241C17 0%,#191411 100%);
 }
 
-/* ديسمبر — كريسماس وشجرة الميلاد */
 body[data-seasonal="christmas"][data-theme="light"]{
   --ink:#192820; --paper:#F3F7F4; --paper-2:#FFFFFF; --bur:#19643E;
   --bur-soft:rgba(25,100,62,.12); --muted:#4A5F54; --line:rgba(25,100,62,.18);
@@ -64,7 +62,6 @@ body[data-seasonal="christmas"][data-theme="dark"]{
   --banner-bg:linear-gradient(135deg,#192E23 0%,#101E17 100%);
 }
 
-/* نوفمبر — بلاك فرايداي */
 body[data-seasonal="blackfriday"][data-theme="light"]{
   --ink:#141416; --paper:#F2F0EC; --paper-2:#FFFFFF; --bur:#B91C1C;
   --bur-soft:rgba(185,28,28,.11); --muted:#52525B; --line:rgba(20,20,22,.16);
@@ -78,7 +75,6 @@ body[data-seasonal="blackfriday"][data-theme="dark"]{
   --banner-bg:linear-gradient(135deg,#1D1D24 0%,#101014 100%);
 }
 
-/* رمضان والأعياد */
 body[data-seasonal="ramadan"][data-theme="light"]{
   --ink:#172520; --paper:#F2F5F1; --paper-2:#FDFBF6; --bur:#1B5242;
   --bur-soft:rgba(27,82,66,.12); --muted:#4A6058; --line:rgba(27,82,66,.18);
@@ -92,7 +88,6 @@ body[data-seasonal="ramadan"][data-theme="dark"]{
   --banner-bg:linear-gradient(135deg,#182D27 0%,#0E1B17 100%);
 }
 
-/* الربيع */
 body[data-seasonal="spring"][data-theme="light"]{
   --ink:#19261F; --paper:#F1F6F2; --paper-2:#FFFFFF; --bur:#2A6F4E;
   --bur-soft:rgba(42,111,78,.12); --muted:#4B6156; --line:rgba(42,111,78,.18);
@@ -106,7 +101,6 @@ body[data-seasonal="spring"][data-theme="dark"]{
   --banner-bg:linear-gradient(135deg,#192D24 0%,#101C16 100%);
 }
 
-/* الصيف */
 body[data-seasonal="summer"][data-theme="light"]{
   --ink:#12232E; --paper:#EEF5F8; --paper-2:#FFFFFF; --bur:#0D69A3;
   --bur-soft:rgba(13,105,163,.12); --muted:#465E6E; --line:rgba(13,105,163,.18);
@@ -216,13 +210,9 @@ a{color:inherit}
 .hours-note{font-size:12.5px;color:var(--muted);font-weight:600}
 
 .sub-pay-box{
-  margin-top:8px;
-  padding:12px 14px;
-  border-radius:12px;
-  border:1.5px solid var(--bad);
-  background:var(--bad-bg);
-  display:grid;
-  gap:8px;
+  margin-top:8px;padding:12px 14px;border-radius:12px;
+  border:1.5px solid var(--bad);background:var(--bad-bg);
+  display:grid;gap:8px;
 }
 
 .stores-stack{display:grid;grid-template-columns:1fr;gap:16px;padding:12px 0 24px}
@@ -1112,7 +1102,7 @@ const T = {
     hoursRange:(o,c)=>`يفتح من ${o} إلى ${c}`,
     closedHoursRange:(o,c)=>`مغلق الآن — يفتح من ${o} إلى ${c}`,
     storeNotOpen:'المتجر غير مفتوح للطلبات حالياً',
-    loading:'جارٍ فتح المتاجر…', slowNote:'الاتصال بطيء قليلاً، جارٍ تحديث البيانات…',
+    loading:'جارٍ فتح المتاجر…', loadingItems:'جارٍ تحميل منتجات المتجر…', slowNote:'الاتصال بطيء قليلاً، جارٍ تحديث البيانات…',
     loadFail:'تعذّر تحميل المتاجر. تحقق من الاتصال بالإنترنت.', retry:'إعادة المحاولة',
     welcomeDefault:'Welcome to Fayhaa Store'
   },
@@ -1140,7 +1130,7 @@ const T = {
     hoursRange:(o,c)=>`Open ${o} – ${c}`,
     closedHoursRange:(o,c)=>`Closed now — opens ${o} – ${c}`,
     storeNotOpen:'Store is not accepting orders right now',
-    loading:'Opening stores…', slowNote:'Connection is a bit slow, updating data…',
+    loading:'Opening stores…', loadingItems:'Loading store products…', slowNote:'Connection is a bit slow, updating data…',
     loadFail:'Could not load the stores. Check your internet connection.', retry:'Try again',
     welcomeDefault:'Welcome to Fayhaa Store'
   }
@@ -1299,20 +1289,22 @@ const stLabel = (L, s) => {
 };
 
 const FAST_STORES_KEY = 'fayhaa_stores_fast_v1';
-const FAST_BOOKS_KEY = 'fayhaa_books_fast_v1';
 const initialFastStores = storeLS.get(FAST_STORES_KEY, []);
-const initialFastBooks = storeLS.get(FAST_BOOKS_KEY, []);
 
 const state = {
   dbStores: Array.isArray(initialFastStores) ? initialFastStores : [],
-  dbBooks: Array.isArray(initialFastBooks) ? initialFastBooks : [],
+  storeBooksMap: {},      // كاش منتجات كل متجر على حدة { [storeId]: items[] }
+  loadedStoreIds: new Set(),
+  allBooksLoaded: false,
+  allBooks: [],
+  loadingStoreId: null,
+  loadingAllBooks: false,
   dbGlobal: storeLS.get('fayhaa_global_v1', []),
   orders: [],
   auditLogs: storeLS.get('fayhaa_audit_v1', []),
   seasonCfg: storeLS.get('fayhaa_season_v1', { mode: 'auto', welcomeText: '', months: { ...DEFAULT_MONTH_THEMES } }),
   storesReady: Array.isArray(initialFastStores) && initialFastStores.length > 0,
-  booksReady: Array.isArray(initialFastBooks) && initialFastBooks.length > 0,
-  storesLive: false, booksLive: false,
+  storesLive: false,
   dbError: false, slow: false,
   user: null, isSuperAdmin: false, ownedStoreIds: [], pickerStoreIds: [], driverStoreIds: [],
   customerUser: storeLS.get('fayhaa_customer_user_v1', null),
@@ -1324,6 +1316,7 @@ const state = {
 };
 
 let fb = null, fbApp = null, unsubOrders = null, unsubAudit = null, unsubGlobal = null, unsubConfig = null, unsubMy = [];
+const activeStoreItemSubs = new Map();
 
 function currentMonthNumber(){
   try {
@@ -1357,7 +1350,15 @@ function applySeasonalAndWelcome(){
   if (metaColor) $('meta[name="theme-color"]').content = metaColor;
 }
 
-function setMode(mode, id = null){ state.mode = mode; state.activeStoreId = id; }
+function setMode(mode, id = null){
+  state.mode = mode;
+  state.activeStoreId = id;
+  if (mode === 'storeDetail' && id) {
+    ensureStoreBooksLoaded(id);
+  } else if (mode === 'explore' || (state.q && state.q.trim())) {
+    ensureAllBooksLoaded();
+  }
+}
 const canManageAny = () => state.isSuperAdmin || state.ownedStoreIds.length > 0;
 const canManageStore = storeId => state.isSuperAdmin || (storeId && state.ownedStoreIds.includes(storeId));
 const isPickerOnly = () => !canManageAny() && state.pickerStoreIds.length > 0;
@@ -1375,9 +1376,92 @@ function getStores(){
   return raw.filter(s => state.ownedStoreIds.includes(s.id) || (s.active !== false && !s.hidden));
 }
 function getStoreById(id){ return getStores().find(s => s.id === id) || state.dbStores.find(s => s.id === id); }
-function getBooks(){ return state.dbBooks; }
-function byId(id){ return getBooks().find(b => b.id === id); }
+
+function getBooks(){
+  if (state.allBooksLoaded && state.allBooks.length) return state.allBooks;
+  const merged = new Map();
+  Object.values(state.storeBooksMap).forEach(arr => {
+    (arr || []).forEach(b => merged.set(b.id, b));
+  });
+  state.allBooks.forEach(b => merged.set(b.id, b));
+  return [...merged.values()];
+}
+function byId(id){
+  for (const list of Object.values(state.storeBooksMap)) {
+    const hit = (list || []).find(b => b.id === id);
+    if (hit) return hit;
+  }
+  return state.allBooks.find(b => b.id === id);
+}
 const storeOfItem = b => getStoreById(b.storeId);
+
+/* جلب منتجات متجر واحد فقط عند دخوله + كاش الجلسة */
+async function ensureStoreBooksLoaded(storeId){
+  if (!storeId) return;
+  if (state.storeBooksMap[storeId]) {
+    renderStoreOrExplore();
+    return;
+  }
+  if (!fb) {
+    state.loadingStoreId = storeId;
+    renderStoreOrExplore();
+    return;
+  }
+  state.loadingStoreId = storeId;
+  renderStoreOrExplore();
+  try {
+    const qStore = fb.F.query(fb.F.collection(fb.db, BOOKS_COL), fb.F.where('storeId', '==', storeId));
+    const snap = await fb.F.getDocs(qStore);
+    const items = snap.docs
+      .map(d => ({ id: d.id, images: [], ...d.data() }))
+      .sort((x, y) => (y.order || 0) - (x.order || 0));
+    state.storeBooksMap[storeId] = items;
+    state.loadedStoreIds.add(storeId);
+  } catch (e) {
+    console.error(e);
+  } finally {
+    if (state.loadingStoreId === storeId) state.loadingStoreId = null;
+    renderStoreOrExplore();
+  }
+}
+
+/* جلب كل المنتجات فقط عند فتح استكشاف الكل أو البحث النصي */
+async function ensureAllBooksLoaded(){
+  if (state.allBooksLoaded || !fb || state.loadingAllBooks) return;
+  state.loadingAllBooks = true;
+  renderStoreOrExplore();
+  try {
+    const snap = await fb.F.getDocs(fb.F.collection(fb.db, BOOKS_COL));
+    state.allBooks = snap.docs
+      .map(d => ({ id: d.id, images: [], ...d.data() }))
+      .sort((x, y) => (y.order || 0) - (x.order || 0));
+    state.allBooksLoaded = true;
+    const grouped = {};
+    state.allBooks.forEach(b => {
+      if (!grouped[b.storeId]) grouped[b.storeId] = [];
+      grouped[b.storeId].push(b);
+    });
+    Object.entries(grouped).forEach(([sid, arr]) => {
+      state.storeBooksMap[sid] = arr;
+      state.loadedStoreIds.add(sid);
+    });
+  } catch (e) {
+    console.error(e);
+  } finally {
+    state.loadingAllBooks = false;
+    updateViews();
+  }
+}
+
+function invalidateStoreCache(storeId){
+  if (storeId) delete state.storeBooksMap[storeId];
+  state.allBooksLoaded = false;
+  if (state.mode === 'storeDetail' && state.activeStoreId === storeId) {
+    ensureStoreBooksLoaded(storeId);
+  } else if (state.mode === 'explore') {
+    ensureAllBooksLoaded();
+  }
+}
 
 function buildMonthsMapUI(){
   const grid = $('#monthsMapGrid');
@@ -1570,6 +1654,7 @@ $('#auditList').addEventListener('click', async e => {
     if (log.entityType === 'item') {
       const { id: _oldId, ...data } = log.snapshot;
       await fb.F.setDoc(fb.F.doc(fb.db, BOOKS_COL, log.entityId || ('rest_' + Date.now())), { ...data, updatedAt: fb.F.serverTimestamp() });
+      invalidateStoreCache(log.storeId);
       await recordAudit('restore', 'item', log.entityId, log.title, log.storeId, null); toast('تمت استعادة المنتج');
     } else if (log.entityType === 'store' && state.isSuperAdmin) {
       const { id: _oldId, ...data } = log.snapshot;
@@ -1704,7 +1789,7 @@ function renderGlobalList(){
   if (!list.length) { box.innerHTML = '<p class="hint" style="text-align:center;padding:12px">لا توجد منتجات في غلوبال بعد.</p>'; return; }
   box.innerHTML = list.map(g => `<div class="my-row" style="margin-bottom:8px">
     <div style="display:flex;align-items:center;gap:10px;min-width:0">
-      <div class="thumb">${g.image ? `<img src="${esc(g.image)}" alt="">` : `<div style="height:100%;display:grid;place-items:center;font-weight:700">${esc((g.title||'').slice(0,2))}</div>`}</div>
+      <div class="thumb">${g.image ? `<img src="${esc(g.image)}" alt="" loading="lazy">` : `<div style="height:100%;display:grid;place-items:center;font-weight:700">${esc((g.title||'').slice(0,2))}</div>`}</div>
       <div style="min-width:0">
         <div><strong>${esc(g.title)}</strong> <span class="st-pill">${esc(g.code || 'بدون كود')}</span></div>
         <div class="hint">${esc(g.category || 'عام')} ${g.price != null ? '• ' + usd(g.price) : ''}</div>
@@ -1764,8 +1849,8 @@ function applyGlobalProductByCode(rawCode, quietIfMissing = false){
 $('#lookupGlobalBtn').addEventListener('click', () => applyGlobalProductByCode($('#itBarcode').value));
 $('#itBarcode').addEventListener('change', () => applyGlobalProductByCode($('#itBarcode').value, true));
 
-/* كاش سريع فوري + IndexedDB */
-const IDB_NAME = 'fayhaa_cache_v1';
+/* كاش المتاجر فقط عند البدء */
+const IDB_NAME = 'fayhaa_cache_v2';
 let idbP = null;
 function idbOpen(){
   if (idbP) return idbP;
@@ -1785,19 +1870,19 @@ async function idbSet(key, val){
   try { const db = await idbOpen(); await new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(val, key); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); } catch (e) {}
 }
 const cleanForCache = list => list.map(o => { const {createdAt, updatedAt, ...rest} = o; return rest; });
-function saveFastCache(type, list){
+function saveFastStoresCache(list){
   try {
-    const slim = cleanForCache(list).slice(0, type === 'stores' ? 60 : 250);
-    localStorage.setItem(type === 'stores' ? FAST_STORES_KEY : FAST_BOOKS_KEY, JSON.stringify(slim));
+    const slim = cleanForCache(list).slice(0, 60);
+    localStorage.setItem(FAST_STORES_KEY, JSON.stringify(slim));
   } catch (_) {}
 }
 async function loadCache(){
   try {
-    const [s, b] = await Promise.all([idbGet('stores'), idbGet('books')]);
-    let changed = false;
-    if (Array.isArray(s) && s.length && !state.storesLive && !state.dbStores.length) { state.dbStores = s; state.storesReady = true; changed = true; }
-    if (Array.isArray(b) && b.length && !state.booksLive && !state.dbBooks.length) { state.dbBooks = b; state.booksReady = true; changed = true; }
-    if (changed) { recomputeUserRoles(); refreshAll(); }
+    const s = await idbGet('stores');
+    if (Array.isArray(s) && s.length && !state.storesLive && !state.dbStores.length) {
+      state.dbStores = s; state.storesReady = true;
+      recomputeUserRoles(); refreshAll();
+    }
   } catch (e) {}
 }
 
@@ -1902,7 +1987,7 @@ function itemCardHTML(b){
   const sInfo = st ? storeStatusInfo(st) : { canOrder: true, label: '' };
   const canBuy = !!b.available && sInfo.canOrder, imgs = b.images || [], hasMulti = imgs.length > 1;
   const media = imgs.length
-    ? `<img class="p-slide-img" src="${esc(imgs[0])}" alt="${esc(b.title)}" loading="eager" decoding="async">
+    ? `<img class="p-slide-img" src="${esc(imgs[0])}" alt="${esc(b.title)}" loading="lazy" decoding="async">
        ${hasMulti ? `<button class="slider-btn prev" type="button" data-slide="${esc(b.id)}" data-dir="-1" aria-label="الصورة السابقة">›</button>
          <button class="slider-btn next" type="button" data-slide="${esc(b.id)}" data-dir="1" aria-label="الصورة التالية">‹</button>
          <div class="slider-dots" data-dots="${esc(b.id)}">${imgs.map((_, i) => `<span class="slider-dot ${i === 0 ? 'on' : ''}"></span>`).join('')}</div>` : ''}`
@@ -1956,12 +2041,22 @@ function renderStoreOrExplore(){
     $('#storeAdminBar').innerHTML = '';
   }
 
-  if (!state.booksReady && !state.dbError) { $('#catChips').innerHTML = ''; $('#storeStatus').textContent = ''; $('#itemsGrid').innerHTML = itemsSkeletonHTML(); return; }
-  const base = getBooks().filter(b => (!canManageAny() && !visible.has(b.storeId)) ? false : !(isDetail && st && b.storeId !== st.id));
-  const cats = ['all', ...new Set(base.map(b => (b.category || 'عام').trim()).filter(Boolean))];
+  const isLoadingThisView = (isDetail && st && state.loadingStoreId === st.id && !state.storeBooksMap[st.id]) || (!isDetail && state.loadingAllBooks && !state.allBooksLoaded);
+  if (isLoadingThisView) {
+    $('#catChips').innerHTML = '';
+    $('#storeStatus').textContent = tr(L, 'loadingItems');
+    $('#itemsGrid').innerHTML = itemsSkeletonHTML();
+    return;
+  }
+
+  const sourceList = (isDetail && st)
+    ? (state.storeBooksMap[st.id] || [])
+    : getBooks().filter(b => (!canManageAny() && !visible.has(b.storeId)) ? false : true);
+
+  const cats = ['all', ...new Set(sourceList.map(b => (b.category || 'عام').trim()).filter(Boolean))];
   if (!cats.includes(state.cat)) state.cat = 'all';
   $('#catChips').innerHTML = cats.map(c => `<button class="chip" type="button" data-cat="${esc(c)}" aria-pressed="${c === state.cat}">${c === 'all' ? tr(L,'allCats') : esc(c)}</button>`).join('');
-  const final = base.filter(b => (state.cat === 'all' || (b.category || 'عام').trim() === state.cat) && (!q || norm(b.title + ' ' + b.author + ' ' + b.category + ' ' + (b.description || '')).includes(q)));
+  const final = sourceList.filter(b => (state.cat === 'all' || (b.category || 'عام').trim() === state.cat) && (!q || norm(b.title + ' ' + b.author + ' ' + b.category + ' ' + (b.description || '')).includes(q)));
   $('#storeStatus').textContent = final.length ? `${tr(L,'count')}: ${final.length}` : '';
   $('#itemsGrid').innerHTML = final.length ? final.map(itemCardHTML).join('') : `<p style="grid-column:1/-1;text-align:center;color:var(--muted);padding:36px 0">${tr(L,'noItems')}</p>`;
 }
@@ -1974,7 +2069,12 @@ function updateViews(){
   if (state.mode === 'stores') renderStoresList(); else renderStoreOrExplore();
   applyLook();
 }
-function openStore(id){ state.cat = 'all'; setMode('storeDetail', id); updateViews(); window.scrollTo({top: 0, behavior: 'smooth'}); }
+function openStore(id){
+  state.cat = 'all';
+  setMode('storeDetail', id);
+  updateViews();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
 
 function saveCart(){ storeLS.set('fayhaa_cart_v1', state.cart); }
 function cartLines(){ return state.cart.map(i => ({i, b: byId(i.id)})).filter(x => x.b && x.i.qty > 0); }
@@ -1989,7 +2089,7 @@ function renderCart(){
   $('#sPending').hidden = !pending; $('#sPending').textContent = pending ? tr(L,'pending',pending) : '';
   $('#cartItems').innerHTML = lines.length ? lines.map(({i, b}) => {
     const st = storeOfItem(b);
-    const thumb = (b.images || []).length ? `<div class="thumb"><img src="${esc(b.images[0])}" alt=""></div>` : `<div class="thumb" style="display:grid;place-items:center;font-family:var(--serif);font-weight:700">${esc(b.title.slice(0,2))}</div>`;
+    const thumb = (b.images || []).length ? `<div class="thumb"><img src="${esc(b.images[0])}" alt="" loading="lazy"></div>` : `<div class="thumb" style="display:grid;place-items:center;font-family:var(--serif);font-weight:700">${esc(b.title.slice(0,2))}</div>`;
     return `<div class="line">${thumb}<div><div style="font-weight:700">${esc(b.title)}</div><div style="font-size:12px;color:var(--bur)">${esc(st ? st.name : '')}</div><div style="font-size:13px;color:var(--muted)">${b.price == null ? tr(L,'ask') : usd(b.price)}</div><div class="qty"><button type="button" data-qact="dec" data-id="${esc(b.id)}">−</button><output>${i.qty}</output><button type="button" data-qact="inc" data-id="${esc(b.id)}">+</button><button type="button" class="rm" data-qact="rm" data-id="${esc(b.id)}">${tr(L,'remove')}</button></div></div></div>`;
   }).join('') : `<p style="text-align:center;color:var(--muted);padding:32px 0">${tr(L,'emptyCart')}</p>`;
   applyLook();
@@ -2036,7 +2136,7 @@ $('#locBtn').addEventListener('click', () => {
 function saveMy(){ storeLS.set('fayhaa_my_orders_v1', state.my.slice(0, 30)); }
 function watchMy(){
   unsubMy.forEach(u => u()); unsubMy = []; if (!fb) return;
-  state.my.slice(0, 15).forEach(o => {
+  state.my.slice(0, 10).forEach(o => {
     unsubMy.push(fb.F.onSnapshot(fb.F.doc(fb.db, ORDERS_COL, o.id), s => {
       if (s.exists()) { const d = s.data(); o.st = d.status || 'جديد'; if (Array.isArray(d.items) && d.items.length) o.items = d.items; state.myLive[o.id] = o.st; }
       else state.myLive[o.id] = '__gone';
@@ -2107,19 +2207,19 @@ function applyAuthState(u){
   recomputeUserRoles(); subscribeOrders(); refreshAll();
 }
 
-let unsubStores = null, unsubBooks = null;
+let unsubStores = null;
 function startListeners(){
   const {F, db} = fb;
   if (unsubStores) { unsubStores(); unsubStores = null; }
-  if (unsubBooks) { unsubBooks(); unsubBooks = null; }
   if (unsubConfig) { unsubConfig(); unsubConfig = null; }
 
+  // نجلب المتاجر وصورها فقط عند الفتح — ولا نجلب منتجات المتاجر إلا عند دخول المتجر
   unsubStores = F.onSnapshot(F.collection(db, STORES_COL), {includeMetadataChanges: true}, snap => {
     if (snap.empty && snap.metadata.fromCache) return;
     const prevRoleKey = `${state.ownedStoreIds.join(',')}|${state.pickerStoreIds.join(',')}|${state.driverStoreIds.join(',')}`;
     state.dbStores = snap.docs.map(d => ({ id: d.id, active: true, hidden: false, statusMode: 'open', adminOverride: 'auto', subEnabled: false, subFee: DEFAULT_SUB_FEE, deliveryZones: [], defaultDeliveryFee: 0, ...d.data() })).sort((x, y) => (y.order || 0) - (x.order || 0));
     state.storesReady = true; state.dbError = false;
-    saveFastCache('stores', state.dbStores);
+    saveFastStoresCache(state.dbStores);
     if (!snap.metadata.fromCache) { state.storesLive = true; idbSet('stores', cleanForCache(state.dbStores)); }
     recomputeUserRoles();
     const curRoleKey = `${state.ownedStoreIds.join(',')}|${state.pickerStoreIds.join(',')}|${state.driverStoreIds.join(',')}`;
@@ -2127,23 +2227,14 @@ function startListeners(){
     refreshAll();
   }, err => { console.error(err); if (!state.storesReady) state.dbError = true; refreshAll(); });
 
-  unsubBooks = F.onSnapshot(F.collection(db, BOOKS_COL), {includeMetadataChanges: true}, snap => {
-    if (snap.empty && snap.metadata.fromCache) return;
-    state.dbBooks = snap.docs.map(d => ({id: d.id, images: [], ...d.data()})).sort((x, y) => (y.order || 0) - (x.order || 0));
-    state.booksReady = true;
-    saveFastCache('books', state.dbBooks);
-    if (!snap.metadata.fromCache) { state.booksLive = true; idbSet('books', cleanForCache(state.dbBooks)); }
-    refreshAll();
-  }, err => { console.error(err); if (!state.booksReady) state.booksReady = true; refreshAll(); });
-
   try {
-    unsubConfig = F.onSnapshot(F.doc(db, CONFIG_COL, 'seasonal'), snap => {
+    F.getDoc(F.doc(db, CONFIG_COL, 'seasonal')).then(snap => {
       if (snap.exists()) {
         const d = snap.data();
         state.seasonCfg = { mode: d.mode || 'auto', welcomeText: d.welcomeText || '', months: { ...DEFAULT_MONTH_THEMES, ...(d.months || {}) } };
         storeLS.set('fayhaa_season_v1', state.seasonCfg); applySeasonalAndWelcome();
       }
-    }, () => {});
+    }).catch(() => {});
   } catch (_) {}
 }
 
@@ -2202,7 +2293,7 @@ function orderCardHTML(o, mode = 'admin'){
   const dt = o.createdAt?.toDate ? o.createdAt.toDate().toLocaleString('ar-LB') : (o.createdAtMs ? new Date(o.createdAtMs).toLocaleString('ar-LB') : '');
   const itemsTxt = (o.items || []).map(it => {
     const bk = byId(it.itemId), im = (bk?.images || [])[0] || it.image || '';
-    const pic = im ? `<img src="${esc(im)}" alt="">` : esc(String(it.title || '').slice(0, 2));
+    const pic = im ? `<img src="${esc(im)}" alt="" loading="lazy">` : esc(String(it.title || '').slice(0, 2));
     return `<li class="oi"><span class="oi-img">${pic}</span><span><strong>${esc(it.title)}</strong> × ${it.qty}${it.price != null ? ` — ${usd(it.price * it.qty)}` : ''}</span></li>`;
   }).join('');
   const wa = o.source === 'whatsapp', s = o.status || 'جديد';
@@ -2471,7 +2562,7 @@ async function toggleStoreHide(storeId){
 let editItem = null;
 function allowedStoresForUser(){ const all = getStores(); return state.isSuperAdmin ? all : all.filter(s => state.ownedStoreIds.includes(s.id)); }
 function openItemDlg(id, presetStoreId=null){
-  const b = id ? state.dbBooks.find(x => x.id === id) : null;
+  const b = id ? byId(id) : null;
   if (b && !canManageStore(b.storeId)) return toast('لا تملك صلاحية تعديل هذا المنتج');
   const sts = allowedStoresForUser(); if (!sts.length) return toast('لا يوجد متجر مرتبط بحسابك');
   editItem = { id: id || null, imgs: (b?.images || []).map(url => ({url})) };
@@ -2488,7 +2579,7 @@ function openItemDlg(id, presetStoreId=null){
 }
 function fillCats(){
   const sid = $('#itStore').value;
-  $('#catSuggestions').innerHTML = [...new Set(getBooks().filter(b => b.storeId === sid).map(b => (b.category || '').trim()).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('');
+  $('#catSuggestions').innerHTML = [...new Set((state.storeBooksMap[sid] || []).map(b => (b.category || '').trim()).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('');
 }
 $('#itStore').addEventListener('change', fillCats);
 function renderItemPv(){ $('#itPvs').innerHTML = editItem.imgs.map((m, i) => `<div class="pv"><img src="${esc(m.url)}" alt=""><button type="button" data-rmp="${i}">×</button></div>`).join(''); }
@@ -2503,6 +2594,7 @@ $('#itemForm').addEventListener('submit', async e => {
     const payload = { storeId: sid, barcode: $('#itBarcode').value.trim(), category: $('#itCat').value.trim() || 'عام', title: $('#itTitle').value.trim(), author: $('#itAuthor').value.trim(), description: $('#itDesc').value.trim(), price: p === '' ? null : Number(p), oldPrice: o === '' ? 0 : Number(o), available: $('#itAvail').checked, isNew: $('#itNew').checked, images, updatedAt: fb.F.serverTimestamp() };
     if (editItem.id) { await fb.F.updateDoc(fb.F.doc(fb.db, BOOKS_COL, editItem.id), payload); await recordAudit('update', 'item', editItem.id, payload.title, sid, null); }
     else { const ref = await fb.F.addDoc(fb.F.collection(fb.db, BOOKS_COL), { ...payload, order: Date.now(), createdAt: fb.F.serverTimestamp() }); await recordAudit('create', 'item', ref.id, payload.title, sid, null); }
+    invalidateStoreCache(sid);
     $('#itemDlg').close(); toast('تم الحفظ');
   } catch (err) { $('#itMsg').textContent = errMsg(err); } finally { $('#itSave').disabled = false; }
 });
@@ -2543,7 +2635,9 @@ $('#xlTpl').addEventListener('click', async () => {
 });
 $('#xlExport').addEventListener('click', async () => {
   try {
-    const sid = $('#xlStore').value, st = getStoreById(sid), list = getBooks().filter(b => b.storeId === sid);
+    const sid = $('#xlStore').value, st = getStoreById(sid);
+    if (!state.storeBooksMap[sid]) await ensureStoreBooksLoaded(sid);
+    const list = state.storeBooksMap[sid] || [];
     if (!list.length) { $('#xlMsg').textContent = 'لا توجد منتجات في هذا المتجر للتصدير.'; return; }
     const X = await loadXLSX();
     const aoa = [XL_HEAD, ...list.map(b => [b.category || '', b.title || '', b.author || '', b.description || '', b.price == null ? '' : b.price, b.oldPrice || '', b.available ? 'نعم' : 'لا', b.isNew ? 'نعم' : 'لا', /^https?:/.test((b.images || [])[0] || '') ? b.images[0] : ''])];
@@ -2574,10 +2668,13 @@ $('#xlForm').addEventListener('submit', async e => {
   }
   $('#xlGo').disabled = true; $('#xlMsg').textContent = 'جارٍ الاستيراد…';
   try {
+    if (!state.storeBooksMap[sid]) await ensureStoreBooksLoaded(sid);
     const ops = [], now = Date.now();
-    if (mode === 'replace') state.dbBooks.filter(b => b.storeId === sid).forEach(b => ops.push(bt => bt.delete(fb.F.doc(fb.db, BOOKS_COL, b.id))));
+    if (mode === 'replace') (state.storeBooksMap[sid] || []).forEach(b => ops.push(bt => bt.delete(fb.F.doc(fb.db, BOOKS_COL, b.id))));
     xlRows.forEach((r, i) => ops.push(bt => bt.set(fb.F.doc(fb.F.collection(fb.db, BOOKS_COL)), {...r, storeId: sid, order: now - i, createdAt: fb.F.serverTimestamp(), updatedAt: fb.F.serverTimestamp()})));
-    await commitOps(ops); await recordAudit('create', 'item', sid, `استيراد Excel (${xlRows.length} منتج) في ${st.name}`, sid, null);
+    await commitOps(ops);
+    invalidateStoreCache(sid);
+    await recordAudit('create', 'item', sid, `استيراد Excel (${xlRows.length} منتج) في ${st.name}`, sid, null);
     $('#xlDlg').close(); toast(`تم استيراد ${xlRows.length} منتج`); xlRows = [];
   } catch (err) { $('#xlMsg').textContent = errMsg(err); } finally { $('#xlGo').disabled = false; }
 });
@@ -2600,10 +2697,12 @@ $('#storesStack').addEventListener('click', async e => {
     const sid = dl.dataset.delStore, stObj = state.dbStores.find(x => x.id === sid);
     if (!await askDeletePin(`حذف المتجر «${stObj?.name || ''}» وجميع منتجاته يتطلب كلمة السر.`)) return;
     try {
-      const storeBooks = state.dbBooks.filter(b => b.storeId === sid);
+      const snap = await fb.F.getDocs(fb.F.query(fb.F.collection(fb.db, BOOKS_COL), fb.F.where('storeId', '==', sid)));
+      const storeBooks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       const ops = storeBooks.map(b => bt => bt.delete(fb.F.doc(fb.db, BOOKS_COL, b.id)));
       ops.push(bt => bt.delete(fb.F.doc(fb.db, STORES_COL, sid)));
       await commitOps(ops);
+      delete state.storeBooksMap[sid];
       await recordAudit('delete', 'store', sid, stObj?.name || sid, sid, stObj ? cleanForCache([stObj])[0] : null);
       for (const bk of storeBooks) await recordAudit('delete', 'item', bk.id, bk.title, sid, cleanForCache([bk])[0]);
       toast('تم حذف المتجر');
@@ -2621,7 +2720,16 @@ $('#storeAdminBar').addEventListener('click', e => {
   if (b.dataset.act === 'excel') openXlDlg(b.dataset.id);
 });
 $('#catChips').addEventListener('click', e => { const c = e.target.closest('[data-cat]'); if (c) { state.cat = c.dataset.cat; renderStoreOrExplore(); } });
-$('#q').addEventListener('input', e => { state.q = e.target.value; updateViews(); });
+
+let searchDebounceT;
+$('#q').addEventListener('input', e => {
+  state.q = e.target.value;
+  clearTimeout(searchDebounceT);
+  searchDebounceT = setTimeout(() => {
+    if (state.q.trim() && !state.allBooksLoaded) ensureAllBooksLoaded();
+    updateViews();
+  }, 180);
+});
 
 $('#itemsGrid').addEventListener('click', async e => {
   const slideBtn = e.target.closest('[data-slide]');
@@ -2630,7 +2738,11 @@ $('#itemsGrid').addEventListener('click', async e => {
     if (!card || imgs.length < 2) return;
     const nextIdx = (Number(card.dataset.sidx || 0) + Number(slideBtn.dataset.dir || 1) + imgs.length) % imgs.length;
     card.dataset.sidx = String(nextIdx);
-    const imgEl = card.querySelector('.p-slide-img'); if (imgEl) imgEl.src = imgs[nextIdx];
+    const imgEl = card.querySelector('.p-slide-img');
+    if (imgEl) {
+      imgEl.loading = 'eager';
+      imgEl.src = imgs[nextIdx];
+    }
     card.querySelectorAll('.slider-dot').forEach((dot, idx) => dot.classList.toggle('on', idx === nextIdx));
     return;
   }
@@ -2638,9 +2750,14 @@ $('#itemsGrid').addEventListener('click', async e => {
   const ed = e.target.closest('[data-edit-item]'); if (ed) return openItemDlg(ed.dataset.editItem);
   const dl = e.target.closest('[data-del-item]');
   if (dl && fb) {
-    const bk = state.dbBooks.find(x => x.id === dl.dataset.delItem); if (!bk || !canManageStore(bk.storeId)) return;
+    const bk = byId(dl.dataset.delItem); if (!bk || !canManageStore(bk.storeId)) return;
     if (!await askDeletePin(`حذف المنتج «${bk.title}» يتطلب كلمة السر.`)) return;
-    try { await fb.F.deleteDoc(fb.F.doc(fb.db, BOOKS_COL, bk.id)); await recordAudit('delete', 'item', bk.id, bk.title, bk.storeId, cleanForCache([bk])[0]); toast('تم الحذف'); } catch (err) { toast(errMsg(err)); }
+    try {
+      await fb.F.deleteDoc(fb.F.doc(fb.db, BOOKS_COL, bk.id));
+      invalidateStoreCache(bk.storeId);
+      await recordAudit('delete', 'item', bk.id, bk.title, bk.storeId, cleanForCache([bk])[0]);
+      toast('تم الحذف');
+    } catch (err) { toast(errMsg(err)); }
   }
 });
 
